@@ -53,7 +53,7 @@
     body.wx-night { background: linear-gradient(180deg, #050a16 0%, #0b1730 60%, #112244 100%); }
 
     .app {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 18px 14px 96px;
     }
@@ -142,7 +142,7 @@
       border: 1px solid var(--card-border);
       color: #fff;
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -157,9 +157,25 @@
       margin-inline-start: auto;
     }
 
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
     #map {
       width: 100%;
-      height: 410px;
+      height: 430px;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--card-border);
@@ -167,19 +183,27 @@
 
     .city-tag { background: transparent !important; border: none !important; }
     .city-badge {
-      background: rgba(9, 22, 46, 0.9);
+      background: rgba(9, 22, 46, 0.92);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 3px 7px;
       border-radius: 9px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
-    .city-badge.rainy {
-      border-color: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+    .city-badge.rainy { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); }
+    .city-badge.snowy { border-color: #bae6fd; box-shadow: 0 0 10px rgba(186, 230, 253, 0.6); }
+    .city-badge.stormy { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.65); }
+
+    .quake-item {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+      font-size: 13px;
     }
 
     .lang-grid {
@@ -236,13 +260,14 @@
       <div class="hero">
         <div id="heroIcon" class="hero-icon">☁️</div>
         <div id="heroTemp" class="hero-temp">--°</div>
-        <div id="placeLabel" class="hero-place">دهۆک، عێراق</div>
+        <div id="placeLabel" class="hero-place">دهۆک، کوردستان</div>
       </div>
 
       <div class="pills">
         <div class="pill" id="nowLabel">نوکە</div>
         <div class="pill" id="nowCond">--</div>
         <div class="pill" id="nowTemp">--°</div>
+        <div class="pill" id="nearestQuakePill">🌋 --</div>
       </div>
 
       <div id="daysRow" class="days-row"></div>
@@ -274,21 +299,34 @@
 
     <section id="tab-cities" class="hidden">
       <div class="card">
-        <div class="stat-title">نەخشەیێ باژێران و ڕادارا بارانێ</div>
+        <div class="stat-title">نەخشەیێ کوردستانێ و هەمی دەولەتان (ڕادار + عەردلەرزە)</div>
+
+        <div class="search-row">
+          <input id="citySearchInput" class="search-input" type="text" placeholder="ل هەر باژێرەکێ کوردستانێ یان جیهانێ بگەڕێ..." />
+          <button type="button" id="btnSearchCity" class="map-btn active">🔎 گەڕان</button>
+        </div>
+
         <div class="map-toolbar">
           <button type="button" id="btnToggleRadar" class="map-btn active">🌧️ Radar: ON</button>
           <button type="button" id="btnPlayRadar" class="map-btn">▶️ Play</button>
-          <button type="button" id="btnScanArea" class="map-btn">🌡️ Scan All</button>
+          <button type="button" id="btnToggleQuakes" class="map-btn active">🌋 Quakes: ON</button>
+          <button type="button" id="btnScanArea" class="map-btn">🌡️ Scan View</button>
           <span id="radarTimeLabel" class="radar-time">--:--</span>
         </div>
+
         <div id="map"></div>
+      </div>
+
+      <div class="card">
+        <div class="stat-title">نێزیکترین عەردلەرزە (USGS Live)</div>
+        <div id="quakesList">چاڤەڕێ بە...</div>
       </div>
     </section>
 
     <section id="tab-news" class="hidden">
       <div class="card">
         <div class="stat-title">ئاگەهداری و نووی</div>
-        <div>داتایێن کەشوهەوایێ ب شێوەیەکێ ڕاستەوخۆ ژ Open-Meteo و ڕادار ژ RainViewer دهێن.</div>
+        <div>داتایێن کەشوهەوایێ ژ Open-Meteo، ڕادارا باران/بەفر/بروسکێ ژ RainViewer، و عەردلەرزە ژ USGS دهێن.</div>
       </div>
     </section>
 
@@ -323,48 +361,95 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const MAJOR_PLACES = [
-      { name: 'Duhok', country: 'Iraq', lat: 36.8669, lon: 42.9503 },
-      { name: 'Zakho', country: 'Iraq', lat: 37.1436, lon: 42.6819 },
-      { name: 'Akre', country: 'Iraq', lat: 36.7372, lon: 43.8894 },
-      { name: 'Amedi', country: 'Iraq', lat: 37.0922, lon: 43.4875 },
-      { name: 'Erbil', country: 'Iraq', lat: 36.1911, lon: 44.0092 },
-      { name: 'Sulaymaniyah', country: 'Iraq', lat: 35.5558, lon: 45.4351 },
-      { name: 'Mosul', country: 'Iraq', lat: 36.3350, lon: 43.1189 },
-      { name: 'Kirkuk', country: 'Iraq', lat: 35.4681, lon: 44.3922 },
+    // هەمی باژێرێن کوردستانێ + پایتەخت و باژێرێن هەمی دەولەتان
+    const GLOBAL_PLACES = [
+      // Kurdistan
+      { name: 'Duhok', country: 'Kurdistan', lat: 36.8669, lon: 42.9503 },
+      { name: 'Zakho', country: 'Kurdistan', lat: 37.1436, lon: 42.6819 },
+      { name: 'Akre', country: 'Kurdistan', lat: 36.7372, lon: 43.8894 },
+      { name: 'Amedi', country: 'Kurdistan', lat: 37.0922, lon: 43.4875 },
+      { name: 'Semel', country: 'Kurdistan', lat: 36.8622, lon: 42.8489 },
+      { name: 'Bardarash', country: 'Kurdistan', lat: 36.5064, lon: 43.5867 },
+      { name: 'Shekhan', country: 'Kurdistan', lat: 36.6950, lon: 43.3472 },
+      { name: 'Erbil', country: 'Kurdistan', lat: 36.1911, lon: 44.0092 },
+      { name: 'Sorani / Soran', country: 'Kurdistan', lat: 36.6531, lon: 44.5419 },
+      { name: 'Shaqlawa', country: 'Kurdistan', lat: 36.4050, lon: 44.3267 },
+      { name: 'Koya', country: 'Kurdistan', lat: 36.0828, lon: 44.6286 },
+      { name: 'Ranya', country: 'Kurdistan', lat: 36.2564, lon: 44.8839 },
+      { name: 'Qaladiza', country: 'Kurdistan', lat: 36.1833, lon: 45.1333 },
+      { name: 'Makhmour', country: 'Kurdistan', lat: 35.7689, lon: 43.5789 },
+      { name: 'Sulaymaniyah', country: 'Kurdistan', lat: 35.5558, lon: 45.4351 },
+      { name: 'Halabja', country: 'Kurdistan', lat: 35.1778, lon: 45.9861 },
+      { name: 'Chamchamal', country: 'Kurdistan', lat: 35.5322, lon: 44.8350 },
+      { name: 'Kalar', country: 'Kurdistan', lat: 34.6272, lon: 45.3256 },
+      { name: 'Darbandikhan', country: 'Kurdistan', lat: 35.1100, lon: 45.7000 },
+      { name: 'Penjwin', country: 'Kurdistan', lat: 35.6211, lon: 45.9469 },
+      { name: 'Kirkuk', country: 'Kurdistan', lat: 35.4681, lon: 44.3922 },
+      { name: 'Khanaqin', country: 'Kurdistan', lat: 34.3464, lon: 45.3831 },
+      { name: 'Sinjar', country: 'Kurdistan', lat: 36.3208, lon: 41.8686 },
+      { name: 'Diyarbakir', country: 'Kurdistan', lat: 37.9144, lon: 40.2306 },
+      { name: 'Mardin', country: 'Kurdistan', lat: 37.3122, lon: 40.7350 },
+      { name: 'Batman', country: 'Kurdistan', lat: 37.8812, lon: 41.1293 },
+      { name: 'Siirt', country: 'Kurdistan', lat: 37.9333, lon: 41.9500 },
+      { name: 'Sirnak', country: 'Kurdistan', lat: 37.5167, lon: 42.4500 },
+      { name: 'Van', country: 'Kurdistan', lat: 38.4891, lon: 43.4089 },
+      { name: 'Hakkari', country: 'Kurdistan', lat: 37.5744, lon: 43.7408 },
+      { name: 'Urfa', country: 'Kurdistan', lat: 37.1591, lon: 38.7969 },
+      { name: 'Urmia', country: 'Kurdistan', lat: 37.5527, lon: 45.0761 },
+      { name: 'Mahabad', country: 'Kurdistan', lat: 36.7631, lon: 45.7222 },
+      { name: 'Sanandaj', country: 'Kurdistan', lat: 35.3144, lon: 46.9988 },
+      { name: 'Mariwan', country: 'Kurdistan', lat: 35.5267, lon: 46.1761 },
+      { name: 'Kermanshah', country: 'Kurdistan', lat: 34.3142, lon: 47.0650 },
+      { name: 'Ilam', country: 'Kurdistan', lat: 33.6374, lon: 46.4227 },
+      { name: 'Qamishli', country: 'Kurdistan', lat: 37.0522, lon: 41.2314 },
+      { name: 'Hasakah', country: 'Kurdistan', lat: 36.5024, lon: 40.7477 },
+      { name: 'Kobani', country: 'Kurdistan', lat: 36.8897, lon: 38.3556 },
+      { name: 'Afrin', country: 'Kurdistan', lat: 36.5119, lon: 36.8694 },
+
+      // World Countries (Capitals & Major Cities)
       { name: 'Baghdad', country: 'Iraq', lat: 33.3152, lon: 44.3661 },
       { name: 'Basra', country: 'Iraq', lat: 30.5085, lon: 47.7804 },
-      { name: 'Mardin', country: 'Turkey', lat: 37.3122, lon: 40.7350 },
-      { name: 'Diyarbakir', country: 'Turkey', lat: 37.9144, lon: 40.2306 },
-      { name: 'Van', country: 'Turkey', lat: 38.4891, lon: 43.4089 },
-      { name: 'Gaziantep', country: 'Turkey', lat: 37.0662, lon: 37.3833 },
       { name: 'Ankara', country: 'Turkey', lat: 39.9334, lon: 32.8597 },
       { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784 },
-      { name: 'Urmia', country: 'Iran', lat: 37.5527, lon: 45.0761 },
-      { name: 'Sanandaj', country: 'Iran', lat: 35.3144, lon: 46.9988 },
-      { name: 'Kermanshah', country: 'Iran', lat: 34.3142, lon: 47.0650 },
-      { name: 'Tabriz', country: 'Iran', lat: 38.0962, lon: 46.2738 },
       { name: 'Tehran', country: 'Iran', lat: 35.6892, lon: 51.3890 },
-      { name: 'Qamishli', country: 'Syria', lat: 37.0522, lon: 41.2314 },
-      { name: 'Aleppo', country: 'Syria', lat: 36.2021, lon: 37.1343 },
       { name: 'Damascus', country: 'Syria', lat: 33.5138, lon: 36.2765 },
       { name: 'Amman', country: 'Jordan', lat: 31.9454, lon: 35.9284 },
       { name: 'Beirut', country: 'Lebanon', lat: 33.8938, lon: 35.5018 },
       { name: 'Riyadh', country: 'Saudi Arabia', lat: 24.7136, lon: 46.6753 },
-      { name: 'Dubai', country: 'UAE', lat: 25.2048, lon: 55.2708 },
+      { name: 'Abu Dhabi', country: 'UAE', lat: 24.4539, lon: 54.3773 },
       { name: 'Doha', country: 'Qatar', lat: 25.2854, lon: 51.5310 },
+      { name: 'Kuwait City', country: 'Kuwait', lat: 29.3759, lon: 47.9774 },
       { name: 'Cairo', country: 'Egypt', lat: 30.0444, lon: 31.2357 },
-      { name: 'Berlin', country: 'Germany', lat: 52.5200, lon: 13.4050 },
+      { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276 },
       { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522 },
-      { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276 }
+      { name: 'Berlin', country: 'Germany', lat: 52.5200, lon: 13.4050 },
+      { name: 'Rome', country: 'Italy', lat: 41.9028, lon: 12.4964 },
+      { name: 'Madrid', country: 'Spain', lat: 40.4168, lon: -3.7038 },
+      { name: 'Vienna', country: 'Austria', lat: 48.2082, lon: 16.3738 },
+      { name: 'Stockholm', country: 'Sweden', lat: 59.3293, lon: 18.0686 },
+      { name: 'Oslo', country: 'Norway', lat: 59.9139, lon: 10.7522 },
+      { name: 'Moscow', country: 'Russia', lat: 55.7558, lon: 37.6173 },
+      { name: 'Washington', country: 'USA', lat: 38.9072, lon: -77.0369 },
+      { name: 'Ottawa', country: 'Canada', lat: 45.4215, lon: -75.6972 },
+      { name: 'Brasilia', country: 'Brazil', lat: -15.8267, lon: -47.9218 },
+      { name: 'Buenos Aires', country: 'Argentina', lat: -34.6037, lon: -58.3816 },
+      { name: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503 },
+      { name: 'Seoul', country: 'South Korea', lat: 37.5665, lon: 126.9780 },
+      { name: 'Beijing', country: 'China', lat: 39.9042, lon: 116.4074 },
+      { name: 'New Delhi', country: 'India', lat: 28.6139, lon: 77.2090 },
+      { name: 'Canberra', country: 'Australia', lat: -35.2809, lon: 149.1300 },
+      { name: 'Pretoria', country: 'South Africa', lat: -25.7479, lon: 28.2293 },
+      { name: 'Nairobi', country: 'Kenya', lat: -1.2921, lon: 36.8219 },
+      { name: 'Rabat', country: 'Morocco', lat: 34.0209, lon: -6.8416 },
+      { name: 'Tunis', country: 'Tunisia', lat: 36.8065, lon: 10.1815 },
+      { name: 'Algiers', country: 'Algeria', lat: 36.7538, lon: 3.0588 }
     ];
 
     const TRANSLATIONS = {
       badini: {
         dir: 'rtl', lang: 'ku', title: 'Weather Map', now: 'نوکە',
         summaryTitle: 'پێشبینییا ناڤخۆیی', wind: 'با', rain: 'ئەگەرێ بارانێ',
-        sunrise: 'هەلاتنا ڕۆژێ', sunset: 'ئاڤابوونا ڕۆژێ', mapTitle: 'نەخشەیێ باژێران و ڕادارا بارانێ',
-        newsTitle: 'ئاگەهداری و نووی', newsBody: 'داتایێن کەشوهەوایێ ژ Open-Meteo و ڕادار ژ RainViewer دهێن.',
+        sunrise: 'هەلاتنا ڕۆژێ', sunset: 'ئاڤابوونا ڕۆژێ',
         settings: 'ڕێکخستن', gps: 'بکارئینانا جهێ من (GPS)', language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'باژێر', tabNews: 'نووچە', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/دەمژمێر',
@@ -374,8 +459,7 @@
       sorani: {
         dir: 'rtl', lang: 'ckb', title: 'Weather Map', now: 'ئێستا',
         summaryTitle: 'پێشبینی ناوخۆیی', wind: 'با', rain: 'ئەگەری باران',
-        sunrise: 'هەڵاتنی خۆر', sunset: 'ئاوابوونی خۆر', mapTitle: 'نەخشەی شارەکان و ڕاداری باران',
-        newsTitle: 'ئاگاداری و هەواڵ', newsBody: 'داتاکانی کەشوهەوا لە Open-Meteo و ڕادار لە RainViewer وەردەگیرێن.',
+        sunrise: 'هەڵاتنی خۆر', sunset: 'ئاوابوونی خۆر',
         settings: 'ڕێکخستن', gps: 'بەکارهێنانی شوێنی من (GPS)', language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'شارەکان', tabNews: 'هەواڵ', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/کاتژمێر',
@@ -385,8 +469,7 @@
       en: {
         dir: 'ltr', lang: 'en', title: 'Weather Map', now: 'Now',
         summaryTitle: 'Local Forecast', wind: 'Wind', rain: 'Rain Chance',
-        sunrise: 'Sunrise', sunset: 'Sunset', mapTitle: 'Cities & Live Rain Radar',
-        newsTitle: 'Alerts & Updates', newsBody: 'Live weather from Open-Meteo and radar from RainViewer.',
+        sunrise: 'Sunrise', sunset: 'Sunset',
         settings: 'Settings', gps: 'Use My Location (GPS)', language: 'Language',
         tabHome: 'Home', tabCities: 'Cities', tabNews: 'News', tabSettings: 'Settings',
         dayLabel: 'Day', nightLabel: 'Night', max: 'High', min: 'Low', windUnit: 'km/h',
@@ -396,8 +479,7 @@
       ar: {
         dir: 'rtl', lang: 'ar', title: 'Weather Map', now: 'الآن',
         summaryTitle: 'التوقعات المحلية', wind: 'الرياح', rain: 'احتمال المطر',
-        sunrise: 'الشروق', sunset: 'الغروب', mapTitle: 'خريطة المدن ورادار الأمطار',
-        newsTitle: 'تنبيهات وتحديثات', newsBody: 'بيانات الطقس من Open-Meteo والرادار من RainViewer.',
+        sunrise: 'الشروق', sunset: 'الغروب',
         settings: 'الإعدادات', gps: 'استخدام موقعي (GPS)', language: 'اللغة',
         tabHome: 'الرئيسية', tabCities: 'المدن', tabNews: 'الأخبار', tabSettings: 'الإعدادات',
         dayLabel: 'نهار', nightLabel: 'ليل', max: 'العظمى', min: 'الصغرى', windUnit: 'كم/س',
@@ -407,8 +489,7 @@
       tr: {
         dir: 'ltr', lang: 'tr', title: 'Weather Map', now: 'Şimdi',
         summaryTitle: 'Yerel Tahmin', wind: 'Rüzgar', rain: 'Yağış İhtimali',
-        sunrise: 'Gün Doğumu', sunset: 'Gün Batımı', mapTitle: 'Şehir Haritası ve Yağmur Radarı',
-        newsTitle: 'Uyarılar', newsBody: 'Open-Meteo hava durumu ve RainViewer radarı.',
+        sunrise: 'Gün Doğumu', sunset: 'Gün Batımı',
         settings: 'Ayarlar', gps: 'Konumumu Kullan (GPS)', language: 'Dil',
         tabHome: 'Ana Sayfa', tabCities: 'Şehirler', tabNews: 'Haberler', tabSettings: 'Ayarlar',
         dayLabel: 'Gündüz', nightLabel: 'Gece', max: 'En Yüksek', min: 'En Düşük', windUnit: 'km/sa',
@@ -418,8 +499,7 @@
       fa: {
         dir: 'rtl', lang: 'fa', title: 'Weather Map', now: 'اکنون',
         summaryTitle: 'پیش‌بینی محلی', wind: 'باد', rain: 'احتمال بارش',
-        sunrise: 'طلوع آفتاب', sunset: 'غروب آفتاب', mapTitle: 'نقشه شهرها و رادار باران',
-        newsTitle: 'هشدارها', newsBody: 'داده از Open-Meteo و رادار از RainViewer.',
+        sunrise: 'طلوع آفتاب', sunset: 'غروب آفتاب',
         settings: 'تنظیمات', gps: 'استفاده از موقعیت من (GPS)', language: 'زبان',
         tabHome: 'خانه', tabCities: 'شهرها', tabNews: 'اخبار', tabSettings: 'تنظیمات',
         dayLabel: 'روز', nightLabel: 'شب', max: 'بیشینه', min: 'کمینه', windUnit: 'کیلومتر/ساعت',
@@ -429,8 +509,7 @@
       de: {
         dir: 'ltr', lang: 'de', title: 'Weather Map', now: 'Jetzt',
         summaryTitle: 'Lokale Vorhersage', wind: 'Wind', rain: 'Regenwahrscheinlichkeit',
-        sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang', mapTitle: 'Städtekarte & Regenradar',
-        newsTitle: 'Hinweise', newsBody: 'Open-Meteo Wetter und RainViewer Radar.',
+        sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang',
         settings: 'Einstellungen', gps: 'Meinen Standort nutzen (GPS)', language: 'Sprache',
         tabHome: 'Start', tabCities: 'Städte', tabNews: 'News', tabSettings: 'Einstellungen',
         dayLabel: 'Tag', nightLabel: 'Nacht', max: 'Max', min: 'Min', windUnit: 'km/h',
@@ -440,8 +519,7 @@
       fr: {
         dir: 'ltr', lang: 'fr', title: 'Weather Map', now: 'Maintenant',
         summaryTitle: 'Prévisions locales', wind: 'Vent', rain: 'Risque de pluie',
-        sunrise: 'Lever du soleil', sunset: 'Coucher du soleil', mapTitle: 'Carte & Radar pluie',
-        newsTitle: 'Alertes', newsBody: 'Météo Open-Meteo et radar RainViewer.',
+        sunrise: 'Lever du soleil', sunset: 'Coucher du soleil',
         settings: 'Paramètres', gps: 'Utiliser ma position (GPS)', language: 'Langue',
         tabHome: 'Accueil', tabCities: 'Villes', tabNews: 'Actus', tabSettings: 'Paramètres',
         dayLabel: 'Jour', nightLabel: 'Nuit', max: 'Max', min: 'Min', windUnit: 'km/h',
@@ -491,8 +569,7 @@
           const grad = ctx.createRadialGradient(w * 0.82, h * 0.12, 10, w * 0.82, h * 0.12, Math.max(w, h) * 0.45);
           grad.addColorStop(0, 'rgba(255, 232, 150, 0.35)');
           grad.addColorStop(1, 'rgba(255, 232, 150, 0)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
         }
         if (mode === 'rain' || mode === 'sun-rain' || mode === 'storm') {
           ctx.strokeStyle = mode === 'sun-rain' ? 'rgba(255,255,255,0.35)' : 'rgba(180,220,255,0.42)';
@@ -527,18 +604,22 @@
     })();
 
     let weatherData = null;
-    let currentCoords = { lat: 36.8669, lon: 42.9503, label: 'دهۆک، عێراق' };
+    let currentCoords = { lat: 36.8669, lon: 42.9503, label: 'دهۆک، کوردستان' };
     let selectedDay = 0;
-    let map = null, marker = null, cityMarkersLayer = null;
+    let map = null, marker = null, cityMarkersLayer = null, quakeLayer = null;
 
-    // Radar state
-    let radarFrames = [];
-    let radarHost = 'https://tilecache.rainviewer.com';
-    let radarIndex = 0;
-    let radarLayer = null;
-    let radarEnabled = true;
-    let radarTimer = null;
+    let radarFrames = [], radarHost = 'https://tilecache.rainviewer.com', radarIndex = 0, radarLayer = null, radarEnabled = true, radarTimer = null;
+    let quakesEnabled = true, latestQuakes = [];
     const tempCache = new Map();
+
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
 
     function codeInfo(code, isDay = 1) {
       const c = tDict().cond;
@@ -557,7 +638,6 @@
       currentLang = TRANSLATIONS[lang] ? lang : 'badini';
       localStorage.setItem('wx_lang', currentLang);
       const d = tDict();
-
       document.documentElement.lang = d.lang;
       document.documentElement.dir = d.dir;
       document.title = d.title;
@@ -568,13 +648,9 @@
         statTitles[0].textContent = d.wind; statTitles[1].textContent = d.rain;
         statTitles[2].textContent = d.sunrise; statTitles[3].textContent = d.sunset;
       }
-      document.querySelector('#tab-cities .stat-title').textContent = d.mapTitle;
-      document.querySelector('#tab-news .stat-title').textContent = d.newsTitle;
-      document.querySelector('#tab-news .card div:last-child').textContent = d.newsBody;
       document.getElementById('settingsTitle').textContent = d.settings;
       document.getElementById('btnLocate').textContent = d.gps;
       document.getElementById('langLabel').textContent = d.language;
-
       const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
       document.querySelectorAll('.nav-btn').forEach(btn => { if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab]; });
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
@@ -601,29 +677,75 @@
       radarIndex = (idx + radarFrames.length) % radarFrames.length;
       const frame = radarFrames[radarIndex];
       const url = `${radarHost}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`;
-
       if (radarLayer) map.removeLayer(radarLayer);
-      if (radarEnabled) {
-        radarLayer = L.tileLayer(url, { opacity: 0.65, zIndex: 450 }).addTo(map);
-      }
-
+      if (radarEnabled) radarLayer = L.tileLayer(url, { opacity: 0.68, zIndex: 450 }).addTo(map);
       const dt = new Date(frame.time * 1000);
-      document.getElementById('radarTimeLabel').textContent =
-        dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('radarTimeLabel').textContent = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
     function toggleRadarPlay() {
       const btn = document.getElementById('btnPlayRadar');
       if (radarTimer) {
-        clearInterval(radarTimer);
-        radarTimer = null;
-        btn.textContent = '▶️ Play';
-        btn.classList.remove('active');
+        clearInterval(radarTimer); radarTimer = null;
+        btn.textContent = '▶️ Play'; btn.classList.remove('active');
       } else {
-        btn.textContent = '⏸️ Pause';
-        btn.classList.add('active');
+        btn.textContent = '⏸️ Pause'; btn.classList.add('active');
         radarTimer = setInterval(() => showRadarFrame(radarIndex + 1), 650);
       }
+    }
+
+    async function loadEarthquakes() {
+      try {
+        const res = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson');
+        const data = await res.json();
+        latestQuakes = (data.features || []).map(f => ({
+          mag: Number(f.properties?.mag ?? 0).toFixed(1),
+          place: f.properties?.place || 'Unknown',
+          time: f.properties?.time || 0,
+          lon: f.geometry?.coordinates?.[0],
+          lat: f.geometry?.coordinates?.[1]
+        })).filter(q => typeof q.lat === 'number' && typeof q.lon === 'number');
+
+        latestQuakes.forEach(q => {
+          q.distKm = distanceKm(currentCoords.lat, currentCoords.lon, q.lat, q.lon);
+        });
+        latestQuakes.sort((a, b) => a.distKm - b.distKm);
+
+        const nearest = latestQuakes[0];
+        document.getElementById('nearestQuakePill').textContent = nearest
+          ? `🌋 ${nearest.mag} (${nearest.distKm} km)`
+          : '🌋 --';
+
+        const listEl = document.getElementById('quakesList');
+        if (listEl) {
+          listEl.innerHTML = latestQuakes.slice(0, 6).map(q => `
+            <div class="quake-item">
+              <strong>M ${q.mag}</strong> — ${q.place}<br/>
+              <span style="color:var(--muted)">دووری ژ جهێ تە: ${q.distKm} km</span>
+            </div>
+          `).join('') || 'عەردلەرزەیەک نەهاتییە تۆمارکرن.';
+        }
+
+        renderQuakeMarkers();
+      } catch {}
+    }
+
+    function renderQuakeMarkers() {
+      if (!map) return;
+      if (quakeLayer) map.removeLayer(quakeLayer);
+      if (!quakesEnabled) return;
+      quakeLayer = L.layerGroup().addTo(map);
+      latestQuakes.slice(0, 80).forEach(q => {
+        const radius = Math.max(5, Math.min(18, Number(q.mag) * 3.2));
+        const circle = L.circleMarker([q.lat, q.lon], {
+          radius,
+          color: '#f97316',
+          fillColor: '#ef4444',
+          fillOpacity: 0.65,
+          weight: 2
+        }).bindPopup(`🌋 M ${q.mag} — ${q.place}<br/>${q.distKm} km ژ جهێ تە`);
+        circle.addTo(quakeLayer);
+      });
     }
 
     function initMap() {
@@ -632,19 +754,18 @@
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap'
       }).addTo(map);
-
       cityMarkersLayer = L.layerGroup().addTo(map);
       map.on('moveend', () => refreshNearbyCities(false));
-
       loadRadarFrames();
+      loadEarthquakes();
       refreshNearbyCities(true);
       updateMarker(currentCoords.lat, currentCoords.lon);
     }
 
     async function refreshNearbyCities(force = false) {
       if (!map || !cityMarkersLayer) return;
-      const bounds = map.getBounds().pad(0.15);
-      const visible = MAJOR_PLACES.filter(p => bounds.contains([p.lat, p.lon])).slice(0, 35);
+      const bounds = map.getBounds().pad(0.12);
+      const visible = GLOBAL_PLACES.filter(p => bounds.contains([p.lat, p.lon])).slice(0, 45);
       if (!visible.length) return;
 
       const missing = visible.filter(p => {
@@ -657,9 +778,7 @@
         const lats = missing.map(p => p.lat).join(',');
         const lons = missing.map(p => p.lon).join(',');
         try {
-          const r = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code`
-          );
+          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code`);
           const json = await r.json();
           const list = Array.isArray(json) ? json : [json];
           list.forEach((item, i) => {
@@ -679,16 +798,35 @@
         const cached = tempCache.get(`${p.lat},${p.lon}`);
         if (!cached) continue;
         const [icon] = codeInfo(cached.code, 1);
-        const isRainy = (cached.code >= 51 && cached.code <= 99);
+        const cls = cached.code >= 95 ? 'stormy'
+          : ((cached.code >= 71 && cached.code <= 77) || cached.code === 85 || cached.code === 86) ? 'snowy'
+          : (cached.code >= 51 && cached.code <= 82) ? 'rainy' : '';
         const tag = L.marker([p.lat, p.lon], {
           icon: L.divIcon({
             className: 'city-tag',
-            html: `<div class="city-badge ${isRainy ? 'rainy' : ''}">${icon} ${p.name} ${cached.temp}°</div>`
+            html: `<div class="city-badge ${cls}">${icon} ${p.name} ${cached.temp}°</div>`
           })
         });
         tag.on('click', () => loadWeather(p.lat, p.lon, `${p.name}, ${p.country}`, false));
         tag.addTo(cityMarkersLayer);
       }
+    }
+
+    async function searchAnyCity() {
+      const q = document.getElementById('citySearchInput').value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en`);
+        const data = await res.json();
+        const r = data.results?.[0];
+        if (!r) return;
+        const label = `${r.name}, ${r.country || ''}`.trim();
+        await loadWeather(r.latitude, r.longitude, label, false);
+        if (map) {
+          map.setView([r.latitude, r.longitude], 7);
+          refreshNearbyCities(true);
+        }
+      } catch {}
     }
 
     function updateMarker(lat, lon) {
@@ -703,7 +841,6 @@
       const dict = tDict();
       const row = document.getElementById('daysRow');
       row.innerHTML = '';
-
       d.time.forEach((iso, idx) => {
         const dt = new Date(iso + 'T12:00:00');
         const label = dict.days[dt.getDay()];
@@ -711,7 +848,6 @@
         const minT = Math.round(d.temperature_2m_min[idx]);
         const [dIcon] = codeInfo(d.weather_code[idx], 1);
         const [nIcon] = codeInfo(d.weather_code[idx], 0);
-
         const el = document.createElement('div');
         el.className = `day-card ${idx === selectedDay ? 'active' : ''}`;
         el.innerHTML = `
@@ -735,7 +871,6 @@
       const isDay = c.is_day ?? 1;
       const [cIcon, cText] = codeInfo(c.weather_code, isDay);
       const [dIcon, dText] = codeInfo(d.weather_code[idx], 1);
-
       applyTheme(idx === 0 ? c.weather_code : d.weather_code[idx], idx === 0 ? isDay : 1);
       const dayTemp = Math.round(d.temperature_2m_max[idx]);
       const nightTemp = Math.round(d.temperature_2m_min[idx]);
@@ -760,6 +895,7 @@
       const res = await fetch(url);
       weatherData = await res.json();
       renderDay(0);
+      loadEarthquakes();
       if (map) { map.setView([lat, lon], 7); updateMarker(lat, lon); }
       if (switchToHome) document.querySelector('.nav-btn[data-tab="home"]').click();
     }
@@ -790,6 +926,8 @@
       );
     }
 
+    document.getElementById('btnSearchCity').addEventListener('click', searchAnyCity);
+    document.getElementById('citySearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchAnyCity(); });
     document.getElementById('btnToggleRadar').addEventListener('click', e => {
       radarEnabled = !radarEnabled;
       e.currentTarget.classList.toggle('active', radarEnabled);
@@ -797,6 +935,12 @@
       showRadarFrame(radarIndex);
     });
     document.getElementById('btnPlayRadar').addEventListener('click', toggleRadarPlay);
+    document.getElementById('btnToggleQuakes').addEventListener('click', e => {
+      quakesEnabled = !quakesEnabled;
+      e.currentTarget.classList.toggle('active', quakesEnabled);
+      e.currentTarget.textContent = quakesEnabled ? '🌋 Quakes: ON' : '🌋 Quakes: OFF';
+      renderQuakeMarkers();
+    });
     document.getElementById('btnScanArea').addEventListener('click', () => refreshNearbyCities(true));
 
     document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
@@ -812,6 +956,7 @@
 
     applyLanguage(currentLang);
     locateAuto(false);
+    loadEarthquakes();
   </script>
 </body>
 </html>
