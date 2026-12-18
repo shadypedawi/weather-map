@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0b1730" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Weather Map" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Weather Map</title>
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
@@ -1521,6 +1522,12 @@
     locateAuto(false);
     loadEarthquakes().then(buildAutoNewsFeed);
     setInterval(() => { loadEarthquakes().then(buildAutoNewsFeed); refreshFloodMarkers(); }, 15 * 60 * 1000);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
