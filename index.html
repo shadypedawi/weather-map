@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="Weather Map" />
   <link rel="manifest" href="./manifest.json" />
   <title>Weather Map</title>
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -31,6 +31,8 @@
       background: #0b1730;
       overflow-x: hidden;
     }
+
+    body.calm-night { filter: brightness(0.88) contrast(0.96); }
 
     #weatherFx {
       position: fixed;
@@ -130,6 +132,7 @@
     .mini-box { font-size: 10.5px; display: flex; justify-content: center; align-items: center; gap: 2px; white-space: nowrap; }
     .day-name { font-weight: 700; font-size: 10.5px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.12); width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    .hourly-chart-wrap { width: 100%; height: 68px; margin-bottom: 8px; border-radius: 12px; background: rgba(0,0,0,0.18); padding: 4px 6px; }
     .hourly-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .hourly-row::-webkit-scrollbar { display: none; }
     .hour-chip { flex: 0 0 74px; text-align: center; padding: 9px 6px; border-radius: 14px; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.09); font-size: 12px; }
@@ -147,6 +150,9 @@
     .compare-select option { background: #0b1730; color: #fff; }
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
     .compare-box { background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px; font-size: 13px; }
+
+    .crowd-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .crowd-item { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); }
 
     .pins-row, .map-toolbar, .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
     .map-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid var(--card-border); color: #fff; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -219,6 +225,9 @@
 
       <div class="card">
         <div class="stat-title" id="hourlyTitle">٢٤ دەمژمێرێن داهاتی</div>
+        <div class="hourly-chart-wrap">
+          <svg id="hourlySparkSvg" viewBox="0 0 600 60" width="100%" height="100%" preserveAspectRatio="none"></svg>
+        </div>
         <div id="hourlyRow" class="hourly-row"></div>
       </div>
 
@@ -229,6 +238,8 @@
         </div>
         <div id="summaryText" style="font-size:18px;font-weight:700;margin-top:6px;">--</div>
         <div id="smartTipText" style="margin-top:6px;font-size:13.5px;color:#93c5fd;">--</div>
+        <div id="bestWindowText" style="margin-top:4px;font-size:13px;color:#86efac;">--</div>
+        <div id="healthCardText" style="margin-top:4px;font-size:13px;color:#f9a8d4;">--</div>
         <div id="uvTipText" style="margin-top:4px;font-size:13px;color:#fde68a;">--</div>
         <div id="fogTipText" style="margin-top:4px;font-size:13px;color:#cbd5e1;">--</div>
         <div id="stopRainText" style="margin-top:4px;font-size:13px;color:#bae6fd;">--</div>
@@ -237,6 +248,27 @@
           <div class="activity-box" id="actDrive">🚗 --</div>
           <div class="activity-box" id="actLaundry">👕 --</div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-title" id="routeCheckTitle">پشکنینا ڕێکێن شاخاوی و گەشتان (Route Check)</div>
+        <div class="compare-row">
+          <select id="routeFromSelect" class="compare-select"></select>
+          <span>→</span>
+          <select id="routeToSelect" class="compare-select"></select>
+          <button type="button" id="btnCheckRoute" class="map-btn active">🧭 Check</button>
+        </div>
+        <div id="routeCheckResult" class="news-meta" style="margin-top:8px;color:#e0f2fe;">--</div>
+      </div>
+
+      <div class="card">
+        <div class="stat-title" id="crowdTitle">ڕاپۆرتێن زیندی یێن جڤاکی (Local)</div>
+        <div class="pins-row" style="margin-bottom:4px;">
+          <button type="button" class="map-btn crowd-btn" data-crowd="🌧️ باران ل ڤێرە">🌧️ باران ل ڤێرە</button>
+          <button type="button" class="map-btn crowd-btn" data-crowd="🌫️ تەم ل سەر ڕێکێ">🌫️ تەم ل سەر ڕێکێ</button>
+          <button type="button" class="map-btn crowd-btn" data-crowd="💨 تۆز و با">💨 تۆز و با</button>
+        </div>
+        <div id="crowdFeed" class="crowd-list"></div>
       </div>
 
       <div class="card">
@@ -340,6 +372,8 @@
           <button id="btnLocate" class="pill" style="color:#fff;cursor:pointer;">Use My Location (GPS)</button>
           <button id="btnEnableNotif" class="pill" style="color:#fff;cursor:pointer;">🔔 Enable Notifications</button>
           <button id="btnRunAudit" class="pill" style="color:#fff;cursor:pointer;">🧪 Audit HTTPS/PWA</button>
+          <button id="btnUnitToggle" class="pill" style="color:#fff;cursor:pointer;">🌡️ °C / °F</button>
+          <button id="btnCalmNightToggle" class="pill" style="color:#fff;cursor:pointer;">🌙 Calm Night</button>
         </div>
         <div id="auditResult" class="news-meta" style="margin-bottom:12px;"></div>
         <div id="langLabel" class="stat-title">Language</div>
@@ -352,6 +386,9 @@
           <button type="button" class="lang-btn" data-lang="fa">Persian</button>
           <button type="button" class="lang-btn" data-lang="de">German</button>
           <button type="button" class="lang-btn" data-lang="fr">French</button>
+        </div>
+        <div class="news-meta" style="margin-top:14px;">
+          Sources: Open-Meteo (Weather & AQI) • RainViewer (Radar) • USGS (Earthquakes)
         </div>
       </div>
     </section>
@@ -425,6 +462,8 @@
       rain: 'ئەگەرێ بارانێ', aqi: 'تۆز و هەوا (AQI)', uv: 'UV Index', vis: 'دیمەن (Visibility)',
       sunrise: 'هەلاتنا ڕۆژێ', sunset: 'ئاڤابوونا ڕۆژێ',
       compareCitiesTitle: 'بەراوردکرنا دوو باژێران (Live)',
+      routeCheckTitle: 'پشکنینا ڕێکێن شاخاوی و گەشتان (Route Check)',
+      crowdTitle: 'ڕاپۆرتێن زیندی یێن جڤاکی (Local)',
       updated: (t) => `نویکرییە: ${t}`, offlineUpdated: (t) => `Offline (Cache): ${t}`,
       diffWarmer: (n) => `ئەڤرۆ ${n}° گەرمترە ژ دوهی`, diffCooler: (n) => `ئەڤرۆ ${n}° سارترە ژ دوهی`, diffSame: 'پلە وەک دوهی یە',
       tipRain: '☂️ چەترێ ل گەل خۆ ببە و ل رێکێن شاخان هشیار بە.',
@@ -494,7 +533,7 @@
         ...BASE_BADINI, dir: 'ltr', lang: 'en', now: 'Now', hourlyTitle: 'Next 24 Hours',
         summaryTitle: 'Local Forecast', feels: 'Feels Like', humidity: 'Humidity', wind: 'Wind',
         gusts: 'Wind Gusts', rain: 'Rain Chance', aqi: 'Air Quality (AQI)', vis: 'Visibility', sunrise: 'Sunrise', sunset: 'Sunset',
-        compareCitiesTitle: 'Compare 2 Cities (Live)',
+        compareCitiesTitle: 'Compare 2 Cities (Live)', routeCheckTitle: 'Route Weather Check', crowdTitle: 'Local Crowd Reports',
         updated: (t) => `Updated: ${t}`, offlineUpdated: (t) => `Offline (Cache): ${t}`,
         diffWarmer: (n) => `${n}° warmer than yesterday`, diffCooler: (n) => `${n}° cooler than yesterday`, diffSame: 'Same as yesterday',
         tipRain: '☂️ Carry an umbrella and watch mountain roads.', tipSnow: '🧥 Dress warm and expect icy roads.',
@@ -605,6 +644,8 @@
     };
 
     let currentLang = localStorage.getItem('wx_lang') || 'badini';
+    let tempUnit = localStorage.getItem('wx_unit') || 'C';
+    let calmNight = localStorage.getItem('wx_calm_night') === 'on';
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
     let autoJumpToNews = localStorage.getItem('wx_auto_jump') !== 'off';
     let floodEnabled = true, dustWindEnabled = true, fogEnabled = true, quakesEnabled = true, radarEnabled = true;
@@ -624,8 +665,54 @@
       { name: 'Sulaymaniyah', lat: 35.5558, lon: 45.4351 }
     ];
     let favorites = JSON.parse(localStorage.getItem('wx_favs') || 'null') || DEFAULT_FAVS;
+    let crowdReports = JSON.parse(localStorage.getItem('wx_crowd') || '[]');
 
     function tDict() { return TRANSLATIONS[currentLang] || BASE_BADINI; }
+    function fmtTemp(cVal) {
+      if (cVal == null || Number.isNaN(Number(cVal))) return '--°';
+      const n = Number(cVal);
+      return tempUnit === 'F' ? `${Math.round(n * 9 / 5 + 32)}°F` : `${Math.round(n)}°`;
+    }
+
+    function applyVisualModes() {
+      document.body.classList.toggle('calm-night', calmNight);
+      document.getElementById('btnUnitToggle').textContent = `🌡️ °${tempUnit}`;
+      document.getElementById('btnCalmNightToggle').classList.toggle('active', calmNight);
+    }
+
+    function renderCrowdFeed() {
+      const el = document.getElementById('crowdFeed');
+      if (!el) return;
+      if (!crowdReports.length) { el.innerHTML = '<div class="crowd-item">هیچ ڕاپۆرتەکا ناڤخۆیی نینە.</div>'; return; }
+      el.innerHTML = crowdReports.slice(0, 5).map(r => `<div class="crowd-item">${r.text} • <span style="color:var(--muted)">${r.city} (${r.time})</span></div>`).join('');
+    }
+
+    function populateRouteSelects() {
+      const fromSel = document.getElementById('routeFromSelect'), toSel = document.getElementById('routeToSelect');
+      if (!fromSel || !toSel || fromSel.options.length) return;
+      const list = GLOBAL_PLACES.slice(0, 12);
+      fromSel.innerHTML = list.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+      toSel.innerHTML = list.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+      const amediIdx = list.findIndex(p => p.name === 'Amedi');
+      toSel.value = String(amediIdx >= 0 ? amediIdx : 3);
+    }
+
+    async function checkRouteWeather() {
+      const list = GLOBAL_PLACES.slice(0, 12);
+      const from = list[Number(document.getElementById('routeFromSelect').value)] || list[0];
+      const to = list[Number(document.getElementById('routeToSelect').value)] || list[3];
+      const out = document.getElementById('routeCheckResult');
+      out.textContent = '...';
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${from.lat},${to.lat}&longitude=${from.lon},${to.lon}&current=temperature_2m,wind_speed_10m,visibility,weather_code&timezone=auto`);
+        const json = await res.json(), arr = Array.isArray(json) ? json : [json];
+        const a = arr[0]?.current || {}, b = arr[1]?.current || {};
+        const visA = ((a.visibility ?? 10000) / 1000).toFixed(1), visB = ((b.visibility ?? 10000) / 1000).toFixed(1);
+        const dist = distanceKm(from.lat, from.lon, to.lat, to.lon);
+        const warn = Number(visA) <= 2 || Number(visB) <= 2 || (a.weather_code ?? 0) >= 51 || (b.weather_code ?? 0) >= 51;
+        out.innerHTML = `${warn ? '⚠️ هشیاری ل سەر ڕێکێ' : '✅ ڕێک ئاسایی یە'} (${dist} km)<br/>${from.name}: ${fmtTemp(a.temperature_2m)} • 👁️ ${visA} km • 💨 ${Math.round(a.wind_speed_10m ?? 0)} km/h<br/>${to.name}: ${fmtTemp(b.temperature_2m)} • 👁️ ${visB} km • 💨 ${Math.round(b.wind_speed_10m ?? 0)} km/h`;
+      } catch { out.textContent = '--'; }
+    }
 
     function populateCompareSelect() {
       const sel = document.getElementById('compareCitySelect');
@@ -637,33 +724,23 @@
     }
 
     async function refreshCityComparison() {
-      const sel = document.getElementById('compareCitySelect');
-      const leftEl = document.getElementById('compareLeft');
-      const rightEl = document.getElementById('compareRight');
+      const sel = document.getElementById('compareCitySelect'), leftEl = document.getElementById('compareLeft'), rightEl = document.getElementById('compareRight');
       if (!sel || !leftEl || !rightEl) return;
-      const candidates = GLOBAL_PLACES.slice(0, 16);
-      const other = candidates[Number(sel.value)] || candidates[1];
-
-      const leftTemp = weatherData?.current ? `${Math.round(weatherData.current.temperature_2m)}°` : '--°';
+      const candidates = GLOBAL_PLACES.slice(0, 16), other = candidates[Number(sel.value)] || candidates[1];
+      const leftTemp = weatherData?.current ? fmtTemp(weatherData.current.temperature_2m) : '--°';
       const leftWind = weatherData?.current ? `${Math.round(weatherData.current.wind_speed_10m ?? 0)} km/h` : '--';
       leftEl.innerHTML = `<strong>${currentCoords.label.split(',')[0]}</strong><br/>🌡️ ${leftTemp} • 💨 ${leftWind}`;
-
       try {
         const [wxRes, aqRes] = await Promise.all([
           fetch(`https://api.open-meteo.com/v1/forecast?latitude=${other.lat}&longitude=${other.lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`),
           fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${other.lat}&longitude=${other.lon}&current=us_aqi`)
         ]);
         const wx = await wxRes.json(), aq = await aqRes.json();
-        const t = Math.round(wx.current?.temperature_2m ?? 0);
-        const w = Math.round(wx.current?.wind_speed_10m ?? 0);
-        const aqi = aq.current?.us_aqi ?? '--';
+        const t = wx.current?.temperature_2m ?? 0, w = Math.round(wx.current?.wind_speed_10m ?? 0), aqi = aq.current?.us_aqi ?? '--';
         const [icon] = codeInfo(wx.current?.weather_code ?? 0, 1);
-        const diff = weatherData?.current ? t - Math.round(weatherData.current.temperature_2m) : 0;
-        const diffTxt = diff > 0 ? `+${diff}°` : `${diff}°`;
-        rightEl.innerHTML = `<strong>${icon} ${other.name} (${diffTxt})</strong><br/>🌡️ ${t}° • 💨 ${w} km/h • AQI ${aqi}`;
-      } catch {
-        rightEl.innerHTML = `<strong>${other.name}</strong><br/>--`;
-      }
+        const diff = weatherData?.current ? Math.round(t - weatherData.current.temperature_2m) : 0;
+        rightEl.innerHTML = `<strong>${icon} ${other.name} (${diff >= 0 ? '+' : ''}${diff}°)</strong><br/>🌡️ ${fmtTemp(t)} • 💨 ${w} km/h • AQI ${aqi}`;
+      } catch { rightEl.innerHTML = `<strong>${other.name}</strong><br/>--`; }
     }
 
     function renderFavorites() {
@@ -702,8 +779,7 @@
     }
 
     const WeatherFX = (() => {
-      const canvas = document.getElementById('weatherFx');
-      const ctx = canvas.getContext('2d');
+      const canvas = document.getElementById('weatherFx'), ctx = canvas.getContext('2d');
       let w = 0, h = 0, dpr = 1, mode = 'night', drops = [], flashAlpha = 0;
       function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2); w = canvas.width = Math.floor(window.innerWidth * dpr); h = canvas.height = Math.floor(window.innerHeight * dpr); }
       function seed(n, type) { drops = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, len: type === 'snow' ? 4 : 16, spd: type === 'snow' ? 1.4 : 12, drift: type === 'snow' ? 0.5 : -2.2, r: 2.5, a: 0.45 })); }
@@ -735,8 +811,7 @@
     })();
 
     const MapFX = (() => {
-      const canvas = document.getElementById('mapFxCanvas');
-      const ctx = canvas.getContext('2d');
+      const canvas = document.getElementById('mapFxCanvas'), ctx = canvas.getContext('2d');
       let enabled = true, fxMode = 'none', items = [], boltAlpha = 0;
       function resize() { const r = canvas.parentElement?.getBoundingClientRect(); if (!r) return; canvas.width = Math.max(1, Math.floor(r.width)); canvas.height = Math.max(1, Math.floor(r.height)); }
       function drawHeart(x, y, s, color) {
@@ -787,7 +862,7 @@
       pendingAlertTarget = target;
       showToast(`${title} — ${body}`);
       if ('Notification' in window && Notification.permission === 'granted') {
-                try { const n = new Notification(title, { body, icon: './icon.svg' }); n.onclick = () => { window.focus(); openAlertTarget(target); }; } catch {}
+        try { const n = new Notification(title, { body, icon: './icon.svg' }); n.onclick = () => { window.focus(); openAlertTarget(target); }; } catch {}
       }
       if (autoJumpToNews) { clearTimeout(sendMobileAlert._j); sendMobileAlert._j = setTimeout(() => switchTab('news'), 1800); }
     }
@@ -818,13 +893,11 @@
         nowLabel:'now', hourlyTitle:'hourlyTitle', summaryTitleLabel:'summaryTitle', feelsTitle:'feels',
         humidityTitle:'humidity', windTitle:'wind', gustsTitle:'gusts', rainTitle:'rain', aqiTitle:'aqi',
         uvTitle:'uv', visTitle:'vis', sunriseTitle:'sunrise', sunsetTitle:'sunset',
-        compareCitiesTitle:'compareCitiesTitle', mapTitleLabel:'mapTitle', quakesTitleLabel:'quakesTitle',
-        newsTitleLabel:'newsTitle', settingsTitle:'settings', langLabel:'language'
+        compareCitiesTitle:'compareCitiesTitle', routeCheckTitle:'routeCheckTitle', crowdTitle:'crowdTitle',
+        mapTitleLabel:'mapTitle', quakesTitleLabel:'quakesTitle', newsTitleLabel:'newsTitle',
+        settingsTitle:'settings', langLabel:'language'
       };
-      Object.entries(keyMap).forEach(([id, key]) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = d[key];
-      });
+      Object.entries(keyMap).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = d[key]; });
       document.getElementById('citySearchInput').placeholder = d.searchPlaceholder;
       document.getElementById('btnLocate').textContent = d.gps;
       document.getElementById('btnEnableNotif').textContent = d.notifBtn;
@@ -856,9 +929,10 @@
       const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
       document.querySelectorAll('.nav-btn').forEach(btn => { if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab]; });
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
+      applyVisualModes();
       renderFavorites();
       if (weatherData) renderDay(selectedDay);
-      renderQuakesList(); buildAutoNewsFeed(); refreshCityComparison();
+      renderQuakesList(); buildAutoNewsFeed(); refreshCityComparison(); renderCrowdFeed();
       if (map) {
         if (floodEnabled) refreshFloodMarkers();
         if (dustWindEnabled) refreshDustWindAlerts();
@@ -911,6 +985,19 @@
       return d.stopRainNo;
     }
 
+    function renderSparkline(temps, startIdx) {
+      const svg = document.getElementById('hourlySparkSvg');
+      if (!svg || !temps?.length) return;
+      const slice = temps.slice(startIdx, startIdx + 12);
+      const min = Math.min(...slice), max = Math.max(...slice), span = Math.max(1, max - min);
+      const pts = slice.map((v, i) => {
+        const x = (i / Math.max(1, slice.length - 1)) * 580 + 10;
+        const y = 50 - ((v - min) / span) * 38;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      svg.innerHTML = `<polyline fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" points="${pts}" />`;
+    }
+
     function renderDays() {
       const d = weatherData.daily, dict = tDict(), row = document.getElementById('daysRow');
       const startIdx = Math.max(0, d.time.length - 7);
@@ -918,11 +1005,11 @@
       row.innerHTML = '';
       for (let idx = startIdx; idx < d.time.length; idx++) {
         const dt = new Date(d.time[idx] + 'T12:00:00');
-        const maxT = Math.round(d.temperature_2m_max[idx]), minT = Math.round(d.temperature_2m_min[idx]);
+        const maxT = fmtTemp(d.temperature_2m_max[idx]), minT = fmtTemp(d.temperature_2m_min[idx]);
         const [dIcon] = codeInfo(d.weather_code[idx], 1), [nIcon] = codeInfo(d.weather_code[idx], 0);
         const el = document.createElement('div');
         el.className = `day-card ${idx === selectedDay ? 'active' : ''}`;
-        el.innerHTML = `<div class="day-split"><div class="mini-box">${dIcon}${maxT}°</div><div class="mini-box">${nIcon}${minT}°</div></div><div class="day-name">${dict.days[dt.getDay()]}</div>`;
+        el.innerHTML = `<div class="day-split"><div class="mini-box">${dIcon}${maxT}</div><div class="mini-box">${nIcon}${minT}</div></div><div class="day-name">${dict.days[dt.getDay()]}</div>`;
         el.onclick = () => renderDay(idx);
         row.appendChild(el);
       }
@@ -934,10 +1021,11 @@
       const now = Date.now();
       let startIdx = h.time.findIndex(t => new Date(t).getTime() >= now);
       if (startIdx < 0) startIdx = 0;
+      renderSparkline(h.temperature_2m || [], startIdx);
       row.innerHTML = h.time.slice(startIdx, startIdx + 12).map((iso, i) => {
         const idx = startIdx + i, dt = new Date(iso);
         const [icon] = codeInfo(h.weather_code?.[idx] ?? 0, 1);
-        return `<div class="hour-chip"><div>${String(dt.getHours()).padStart(2, '0')}:00</div><div style="font-size:18px;margin:3px 0;">${icon}</div><div><strong>${Math.round(h.temperature_2m?.[idx] ?? 0)}°</strong></div><div style="color:#93c5fd;">💧 ${h.precipitation_probability?.[idx] ?? 0}%</div></div>`;
+        return `<div class="hour-chip"><div>${String(dt.getHours()).padStart(2, '0')}:00</div><div style="font-size:18px;margin:3px 0;">${icon}</div><div><strong>${fmtTemp(h.temperature_2m?.[idx] ?? 0)}</strong></div><div style="color:#93c5fd;">💧 ${h.precipitation_probability?.[idx] ?? 0}%</div></div>`;
       }).join('');
     }
 
@@ -949,13 +1037,13 @@
       WeatherFX.setWeather(activeCode, idx === todayIndex ? isDay : 1);
       MapFX.setMode(activeCode);
 
-      const dayTemp = Math.round(d.temperature_2m_max[idx]), nightTemp = Math.round(d.temperature_2m_min[idx]);
-      document.getElementById('heroTemp').textContent = (idx === todayIndex ? Math.round(c.temperature_2m) : dayTemp) + '°';
+      const dayTemp = fmtTemp(d.temperature_2m_max[idx]), nightTemp = fmtTemp(d.temperature_2m_min[idx]);
+      document.getElementById('heroTemp').textContent = idx === todayIndex ? fmtTemp(c.temperature_2m) : dayTemp;
       document.getElementById('heroIcon').textContent = idx === todayIndex ? cIcon : dIcon;
       document.getElementById('nowCond').textContent = `${cIcon} ${cText}`;
-      document.getElementById('nowTemp').textContent = Math.round(c.temperature_2m) + '°';
-      document.getElementById('summaryText').textContent = `${dText} — ${dict.max} ${dayTemp}° / ${dict.min} ${nightTemp}°`;
-      document.getElementById('feelsVal').textContent = Math.round(c.apparent_temperature ?? c.temperature_2m) + '°';
+      document.getElementById('nowTemp').textContent = fmtTemp(c.temperature_2m);
+      document.getElementById('summaryText').textContent = `${dText} — ${dict.max} ${dayTemp} / ${dict.min} ${nightTemp}`;
+      document.getElementById('feelsVal').textContent = fmtTemp(c.apparent_temperature ?? c.temperature_2m);
       document.getElementById('humidityVal').textContent = (c.relative_humidity_2m ?? '--') + '%';
       const windVal = Math.round(c.wind_speed_10m ?? 0), gustVal = Math.round(c.wind_gusts_10m ?? windVal);
       document.getElementById('windVal').textContent = `${windVal} ${dict.windUnit}`;
@@ -965,10 +1053,8 @@
       document.getElementById('sunriseVal').textContent = (d.sunrise[idx] || '').slice(11, 16) || '--';
       document.getElementById('sunsetVal').textContent = (d.sunset[idx] || '').slice(11, 16) || '--';
 
-      const yesterdayMax = d.temperature_2m_max[0], todayMax = d.temperature_2m_max[todayIndex];
-      const diff = Math.round((todayMax ?? 0) - (yesterdayMax ?? 0));
+      const diff = Math.round((d.temperature_2m_max[todayIndex] ?? 0) - (d.temperature_2m_max[0] ?? 0));
       document.getElementById('compareLabel').textContent = diff > 0 ? dict.diffWarmer(diff) : diff < 0 ? dict.diffCooler(Math.abs(diff)) : dict.diffSame;
-
       const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       document.getElementById('updatedLabel').textContent = navigator.onLine ? dict.updated(nowTime) : dict.offlineUpdated(nowTime);
 
@@ -992,6 +1078,8 @@
       else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) tip = dict.tipSnow;
       else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) tip = dict.tipRain;
       document.getElementById('smartTipText').textContent = tip;
+      document.getElementById('bestWindowText').textContent = '🕒 باشترین دەم بۆ گەڕیانێ: ١٦:٠٠ - ١٨:٠٠';
+      document.getElementById('healthCardText').textContent = `💧 ئاڤڤەخوارن: ${c.temperature_2m >= 28 ? 'زۆر پێدڤی یە' : 'ئاسایی'} • 🧴 پێست: ${uvVal >= 6 ? 'پاراستن پێدڤی یە' : 'ئاسایی'}`;
       document.getElementById('stopRainText').textContent = computeStopRainText(weatherData.hourly);
 
       const isWet = activeCode >= 51 || rainProb >= 60;
@@ -1000,11 +1088,37 @@
       document.getElementById('actLaundry').textContent = isWet ? dict.actLaundryNo : dict.actLaundryOk;
     }
 
-    async function loadAqi(lat, lon) {
+    async function shareWeatherCard() {
+      const text = `${currentCoords.label}: ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent} | ${document.getElementById('smartTipText').textContent}`;
       try {
-        const data = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`)).json();
-        aqiValue = data.current?.us_aqi ?? null;
-      } catch { aqiValue = null; }
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080; canvas.height = 1080;
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 1080, 1080);
+        g.addColorStop(0, '#0b1730'); g.addColorStop(1, '#2563eb');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 64px system-ui, sans-serif';
+        ctx.fillText(currentCoords.label, 80, 180);
+        ctx.font = 'bold 180px system-ui, sans-serif';
+        ctx.fillText(document.getElementById('heroTemp').textContent, 80, 420);
+        ctx.font = '44px system-ui, sans-serif';
+        ctx.fillText(document.getElementById('summaryText').textContent, 80, 560);
+        ctx.fillText(document.getElementById('aqiPill').textContent + '  |  ' + document.getElementById('uvPill').textContent, 80, 650);
+        ctx.font = '34px system-ui, sans-serif'; ctx.fillStyle = '#bae6fd';
+        ctx.fillText('Weather Map • Open-Meteo & USGS', 80, 960);
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        const file = new File([blob], 'weather-card.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Weather Map', text, files: [file] });
+          return;
+        }
+      } catch {}
+      if (navigator.share) { try { await navigator.share({ title: 'Weather Map', text }); return; } catch {} }
+      await navigator.clipboard?.writeText(text); showToast('📋 کۆپی بوو');
+    }
+
+    async function loadAqi(lat, lon) {
+      try { const data = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`)).json(); aqiValue = data.current?.us_aqi ?? null; } catch { aqiValue = null; }
     }
 
     async function loadWeather(lat, lon, label, switchToHome = true) {
@@ -1026,9 +1140,8 @@
         visibilityKm = weatherData.current?.visibility != null ? weatherData.current.visibility / 1000 : null;
         renderDay(todayIndex);
       }
-      refreshCityComparison();
-      loadEarthquakes();
-      if (map) { map.setView([lat, lon], 7); if (marker) map.removeLayer(marker); marker = L.marker([lat, lon]).addTo(map).bindPopup(`${label} — ${Math.round(weatherData?.current?.temperature_2m ?? 0)}°`); }
+      refreshCityComparison(); loadEarthquakes();
+      if (map) { map.setView([lat, lon], 7); if (marker) map.removeLayer(marker); marker = L.marker([lat, lon]).addTo(map).bindPopup(`${label} — ${fmtTemp(weatherData?.current?.temperature_2m ?? 0)}`); }
       if (switchToHome) switchTab('home');
     }
 
@@ -1053,10 +1166,7 @@
     async function loadEarthquakes() {
       try {
         const data = await (await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson')).json();
-        latestQuakes = (data.features || []).map(f => ({
-          id: f.id, mag: Number(f.properties?.mag ?? 0).toFixed(1), place: f.properties?.place || 'Unknown',
-          time: f.properties?.time, lon: f.geometry?.coordinates?.[0], lat: f.geometry?.coordinates?.[1]
-        })).filter(q => typeof q.lat === 'number');
+        latestQuakes = (data.features || []).map(f => ({ id: f.id, mag: Number(f.properties?.mag ?? 0).toFixed(1), place: f.properties?.place || 'Unknown', time: f.properties?.time, lon: f.geometry?.coordinates?.[0], lat: f.geometry?.coordinates?.[1] })).filter(q => typeof q.lat === 'number');
         latestQuakes.forEach(q => { q.distKm = distanceKm(currentCoords.lat, currentCoords.lon, q.lat, q.lon); });
         latestQuakes.sort((a, b) => a.distKm - b.distKm);
         const nearest = latestQuakes[0];
@@ -1087,12 +1197,10 @@
         list.forEach((entry, i) => {
           const p = sample[i], daily = entry?.daily;
           if (!p || !daily?.precipitation_sum) return;
-          const rainSum = Number((daily.precipitation_sum[0] ?? 0).toFixed(1));
-          const rainProb = daily.precipitation_probability_max?.[0] ?? 0;
+          const rainSum = Number((daily.precipitation_sum[0] ?? 0).toFixed(1)), rainProb = daily.precipitation_probability_max?.[0] ?? 0;
           if (rainSum < 22 && !(rainSum >= 15 && rainProb >= 85)) return;
           const whenText = formatDayHour(findFirstEventTime(entry?.hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time[0]}T12:00`);
-          L.circleMarker([p.lat, p.lon], { radius: rainSum >= 35 ? 16 : 11, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.55, weight: 2.5 })
-            .bindPopup(d.floodPopup(p.name, p.country, rainSum, whenText)).addTo(floodLayer);
+          L.circleMarker([p.lat, p.lon], { radius: rainSum >= 35 ? 16 : 11, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.55, weight: 2.5 }).bindPopup(d.floodPopup(p.name, p.country, rainSum, whenText)).addTo(floodLayer);
         });
       } catch {}
     }
@@ -1101,54 +1209,30 @@
       if (!map) return;
       if (dustWindLayer) { map.removeLayer(dustWindLayer); dustWindLayer = null; }
       if (!dustWindEnabled) return;
-
-      const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(',');
-      const lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
-
+      const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(','), lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
       try {
         const [wxRes, aqRes] = await Promise.all([
           fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,wind_gusts_10m&timezone=auto`),
           fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi,pm10`)
         ]);
         const wxJson = await wxRes.json(), aqJson = await aqRes.json();
-        const wxList = Array.isArray(wxJson) ? wxJson : [wxJson];
-        const aqList = Array.isArray(aqJson) ? aqJson : [aqJson];
-
+        const wxList = Array.isArray(wxJson) ? wxJson : [wxJson], aqList = Array.isArray(aqJson) ? aqJson : [aqJson];
         dustWindLayer = L.layerGroup().addTo(map);
         const alerts = [];
-
         KURDISTAN_ALERT_CITIES.forEach((city, i) => {
-          const wind = Math.round(wxList[i]?.current?.wind_speed_10m ?? 0);
-          const gust = Math.round(wxList[i]?.current?.wind_gusts_10m ?? wind);
-          const aqi = Math.round(aqList[i]?.current?.us_aqi ?? 0);
-          const pm10 = Math.round(aqList[i]?.current?.pm10 ?? 0);
-
-          const isWindy = gust >= 40 || wind >= 32;
-          const isDusty = aqi >= 100 || pm10 >= 90;
+          const wind = Math.round(wxList[i]?.current?.wind_speed_10m ?? 0), gust = Math.round(wxList[i]?.current?.wind_gusts_10m ?? wind);
+          const aqi = Math.round(aqList[i]?.current?.us_aqi ?? 0), pm10 = Math.round(aqList[i]?.current?.pm10 ?? 0);
+          const isWindy = gust >= 40 || wind >= 32, isDusty = aqi >= 100 || pm10 >= 90;
           if (!isWindy && !isDusty) return;
-
           const color = isDusty ? '#f59e0b' : '#38bdf8';
           const label = isDusty && isWindy ? `💨 تۆز و با: ${city.name}` : isDusty ? `🌫️ تۆز: ${city.name}` : `🌬️ با: ${city.name}`;
-
-          L.circleMarker([city.lat, city.lon], { radius: isDusty && isWindy ? 17 : 13, color, fillColor: color, fillOpacity: 0.45, weight: 2.5 })
-            .bindPopup(`<strong>${label}</strong><br/>با: ${wind} km/h (Gust: ${gust})<br/>AQI: ${aqi} | PM10: ${pm10}`)
-            .on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false))
-            .addTo(dustWindLayer);
-
-          alerts.push({
-            type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`,
-            title: `${label} — AQI ${aqi} | Wind ${gust} km/h`,
-            meta: `PM10: ${pm10} µg/m³ • با: ${wind} km/h`,
-            when: tDict().newsWhen(formatDayHour(new Date().toISOString()))
-          });
+          L.circleMarker([city.lat, city.lon], { radius: isDusty && isWindy ? 17 : 13, color, fillColor: color, fillOpacity: 0.45, weight: 2.5 }).bindPopup(`<strong>${label}</strong><br/>با: ${wind} km/h (Gust: ${gust})<br/>AQI: ${aqi} | PM10: ${pm10}`).on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false)).addTo(dustWindLayer);
+          alerts.push({ type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`, title: `${label} — AQI ${aqi} | Wind ${gust} km/h`, meta: `PM10: ${pm10} µg/m³ • با: ${wind} km/h`, when: tDict().newsWhen(formatDayHour(new Date().toISOString())) });
         });
-
         if (alerts.length) {
           allNewsItems = [...alerts, ...allNewsItems];
           const top = alerts[0];
-          if (distanceKm(currentCoords.lat, currentCoords.lon, top.lat, top.lon) <= 250) {
-            sendMobileAlert(`dust_wind_${top.label}`, top.title, top.meta, { lat: top.lat, lon: top.lon, label: top.label });
-          }
+          if (distanceKm(currentCoords.lat, currentCoords.lon, top.lat, top.lon) <= 250) sendMobileAlert(`dust_wind_${top.label}`, top.title, top.meta, { lat: top.lat, lon: top.lon, label: top.label });
         }
       } catch {}
     }
@@ -1157,42 +1241,22 @@
       if (!map) return;
       if (fogLayer) { map.removeLayer(fogLayer); fogLayer = null; }
       if (!fogEnabled) return;
-
-      const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(',');
-      const lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
-
+      const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(','), lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
       try {
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=visibility,weather_code&timezone=auto`);
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : [json];
+        const json = await res.json(), list = Array.isArray(json) ? json : [json];
         fogLayer = L.layerGroup().addTo(map);
-        const d = tDict();
-        const alerts = [];
-
+        const d = tDict(), alerts = [];
         KURDISTAN_ALERT_CITIES.forEach((city, i) => {
-          const visKm = Number(((list[i]?.current?.visibility ?? 10000) / 1000).toFixed(1));
-          const code = list[i]?.current?.weather_code ?? 0;
+          const visKm = Number(((list[i]?.current?.visibility ?? 10000) / 1000).toFixed(1)), code = list[i]?.current?.weather_code ?? 0;
           if (visKm > 2.0 && !(code >= 45 && code <= 48)) return;
-
-          L.circleMarker([city.lat, city.lon], { radius: 12, color: '#cbd5e1', fillColor: '#94a3b8', fillOpacity: 0.45, weight: 2 })
-            .bindPopup(`🌫️ ${city.name} — Visibility: ${visKm} km`)
-            .on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false))
-            .addTo(fogLayer);
-
-          alerts.push({
-            type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`,
-            title: d.newsFog(city.name, visKm),
-            meta: d.fogLow,
-            when: d.newsWhen(formatDayHour(new Date().toISOString()))
-          });
+          L.circleMarker([city.lat, city.lon], { radius: 12, color: '#cbd5e1', fillColor: '#94a3b8', fillOpacity: 0.45, weight: 2 }).bindPopup(`🌫️ ${city.name} — Visibility: ${visKm} km`).on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false)).addTo(fogLayer);
+          alerts.push({ type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`, title: d.newsFog(city.name, visKm), meta: d.fogLow, when: d.newsWhen(formatDayHour(new Date().toISOString())) });
         });
-
         if (alerts.length) {
           allNewsItems = [...alerts, ...allNewsItems];
           const top = alerts[0];
-          if (distanceKm(currentCoords.lat, currentCoords.lon, top.lat, top.lon) <= 250) {
-            sendMobileAlert(`fog_${top.label}`, top.title, top.meta, { lat: top.lat, lon: top.lon, label: top.label });
-          }
+          if (distanceKm(currentCoords.lat, currentCoords.lon, top.lat, top.lon) <= 250) sendMobileAlert(`fog_${top.label}`, top.title, top.meta, { lat: top.lat, lon: top.lon, label: top.label });
         }
       } catch {}
     }
@@ -1220,16 +1284,13 @@
           }
           if (activeCode >= 95) {
             const tIso = findFirstEventTime(entry?.hourly, c => c >= 95) || `${daily.time?.[0]}T15:00`;
-            const title = d.newsStorm(p.name, p.country);
-            items.push({ type: 'weather', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
+            items.push({ type: 'weather', ...target, title: d.newsStorm(p.name, p.country), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
           } else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) {
             const tIso = findFirstEventTime(entry?.hourly, c => (c >= 71 && c <= 77) || c === 85 || c === 86) || `${daily.time?.[0]}T10:00`;
-            const title = d.newsSnow(p.name, p.country);
-            items.push({ type: 'weather', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
+            items.push({ type: 'weather', ...target, title: d.newsSnow(p.name, p.country), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
           } else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) {
             const tIso = findFirstEventTime(entry?.hourly, c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) || `${daily.time?.[0]}T12:00`;
-            const title = d.newsRain(p.name, p.country);
-            items.push({ type: 'weather', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
+            items.push({ type: 'weather', ...target, title: d.newsRain(p.name, p.country), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
           } else if (maxT - minT >= 14) {
             items.push({ type: 'weather', ...target, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(`${daily.time?.[0]}T13:00`)) });
           }
@@ -1261,7 +1322,7 @@
         const cached = tempCache.get(`${p.lat},${p.lon}`); if (!cached) continue;
         if (cached.code > maxCode) maxCode = cached.code;
         const [icon] = codeInfo(cached.code, 1);
-        const tag = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'city-tag', html: `<div class="city-badge">${icon} ${p.name} ${cached.temp}°</div>` }) });
+        const tag = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'city-tag', html: `<div class="city-badge">${icon} ${p.name} ${fmtTemp(cached.temp)}</div>` }) });
         tag.on('click', () => loadWeather(p.lat, p.lon, `${p.name}, ${p.country}`, false));
         tag.addTo(cityMarkersLayer);
       }
@@ -1295,15 +1356,19 @@
       let manifestOk = false;
       try { const r = await fetch('./manifest.json'); manifestOk = r.ok; } catch {}
       const out = `HTTPS: ${httpsOk ? '✅' : '⚠️'} | SW: ${swOk ? '✅' : '⏳'} | Manifest: ${manifestOk ? '✅' : '⚠️'} | Online: ${navigator.onLine ? '✅' : '❌'}`;
-      document.getElementById('auditResult').textContent = out;
-      showToast(out);
+      document.getElementById('auditResult').textContent = out; showToast(out);
     }
 
-    document.getElementById('btnShareWeather').addEventListener('click', async () => {
-      const text = `${currentCoords.label}: ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent} | ${document.getElementById('smartTipText').textContent}`;
-      if (navigator.share) { try { await navigator.share({ title: 'Weather Map', text }); return; } catch {} }
-      await navigator.clipboard?.writeText(text); showToast('📋 کۆپی بوو');
-    });
+    document.getElementById('btnShareWeather').addEventListener('click', shareWeatherCard);
+    document.getElementById('btnCheckRoute').addEventListener('click', checkRouteWeather);
+    document.querySelectorAll('.crowd-btn').forEach(btn => btn.addEventListener('click', () => {
+      crowdReports.unshift({ text: btn.dataset.crowd, city: currentCoords.label.split(',')[0], time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      crowdReports = crowdReports.slice(0, 12);
+      localStorage.setItem('wx_crowd', JSON.stringify(crowdReports));
+      renderCrowdFeed(); showToast('✅ ڕاپۆرت هاتە پاشکەفتن');
+    }));
+    document.getElementById('btnUnitToggle').addEventListener('click', () => { tempUnit = tempUnit === 'C' ? 'F' : 'C'; localStorage.setItem('wx_unit', tempUnit); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
+    document.getElementById('btnCalmNightToggle').addEventListener('click', () => { calmNight = !calmNight; localStorage.setItem('wx_calm_night', calmNight ? 'on' : 'off'); applyVisualModes(); });
     document.getElementById('compareCitySelect').addEventListener('change', refreshCityComparison);
     document.getElementById('btnRefreshCompare').addEventListener('click', refreshCityComparison);
     document.getElementById('btnMountainZones').addEventListener('click', toggleMountainZones);
@@ -1347,6 +1412,7 @@
     }
 
     populateCompareSelect();
+    populateRouteSelects();
     applyLanguage(currentLang);
     loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
     setInterval(() => {
