@@ -7,20 +7,39 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #071226;
+      --bg-top: #0b1d3d;
+      --bg-bot: #071226;
       --card: #122240;
-      --card-2: #172b52;
       --accent: #1d6ef2;
       --text: #f1f5f9;
       --muted: #94a3b8;
+    }
+    body.theme-day-clear {
+      --bg-top: #1d6fd6;
+      --bg-bot: #0f3b78;
+      --card: rgba(15, 45, 92, 0.72);
+      --accent: #2563eb;
+    }
+    body.theme-rain {
+      --bg-top: #1e293b;
+      --bg-bot: #090d16;
+      --card: rgba(30, 41, 59, 0.78);
+      --accent: #0284c7;
+    }
+    body.theme-night {
+      --bg-top: #060b19;
+      --bg-bot: #02040a;
+      --card: #0f1a33;
+      --accent: #3b82f6;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: linear-gradient(180deg, #0b1d3d 0%, var(--bg) 55%);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 65%);
       color: var(--text);
       padding-bottom: 84px;
+      transition: background 0.5s ease;
     }
     .wrap { max-width: 520px; margin: 0 auto; padding: 14px; }
     .hero { text-align: center; padding: 10px 0 16px; }
@@ -41,7 +60,7 @@
       padding: 10px 8px;
       text-align: center;
       font-size: 14px;
-      border: 1px solid rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
     }
     .pill-blue { background: var(--accent); font-weight: 600; border: none; }
     .days-row {
@@ -59,20 +78,20 @@
       border-radius: 16px;
       padding: 10px 8px;
       text-align: center;
-      border: 1px solid rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.08);
       cursor: pointer;
       flex-shrink: 0;
     }
-    .day-card.active { background: var(--accent); border-color: #60a5fa; }
+    .day-card.active { background: var(--accent); border-color: #93c5fd; }
     .day-name { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
     .day-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .half { background: rgba(0,0,0,.22); border-radius: 10px; padding: 6px 4px; font-size: 12px; }
+    .half { background: rgba(0,0,0,.25); border-radius: 10px; padding: 6px 4px; font-size: 12px; }
     .panel {
       background: var(--card);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      border: 1px solid rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
     }
     .panel-title { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
     .panel-val { font-size: 18px; font-weight: 600; }
@@ -84,7 +103,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border: 1px solid rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
     }
     .stat-icon {
       width: 38px; height: 38px; border-radius: 50%;
@@ -96,7 +115,8 @@
     }
     input { flex: 1; background: var(--card); color: var(--text); border: 1px solid #334155; }
     button.btn { background: var(--accent); color: #fff; font-weight: 600; }
-    #map { height: 360px; width: 100%; border-radius: 16px; overflow: hidden; }
+    #map { height: 420px; width: 100%; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+    .map-bar { display: flex; gap: 8px; margin-bottom: 10px; }
     .tab { display: none; }
     .tab.active { display: block; }
     .nav {
@@ -121,7 +141,7 @@
           <div class="hero-temp" id="heroTemp">--°</div>
           <div class="hero-icon" id="heroIcon">⛅</div>
         </div>
-        <div class="city-label" id="cityLabel">دهۆک، عێراق</div>
+        <div class="city-label" id="cityLabel">شوێن دیاری دەکرێت...</div>
       </div>
 
       <div class="status-bar">
@@ -174,8 +194,12 @@
         <input id="cityInput" placeholder="ناڤێ باژێری (Duhok, Erbil, London)" />
         <button class="btn" onclick="searchCity()">گەڕان</button>
       </div>
+      <div class="map-bar">
+        <button class="btn" style="flex:1;" onclick="useMyLocation(true)">📍 شوێنی ئێستام لەسەر نەخشە</button>
+        <button class="btn" onclick="toggleLayer()" id="layerBtn">🛰️ سەتەلایت</button>
+      </div>
       <div id="map"></div>
-      <p class="notice" style="margin-top:8px;">کلیک ل سەر هەر جهەکێ نەخشەی بکە دا کەشوهەوایێ وی بێتە گوهۆڕین.</p>
+      <p class="notice" style="margin-top:8px;">کلیک لەسەر هەر شوێنێکی نەخشە بکە بۆ نوێکردنەوەی کەشوهەوا و ڕۆژەکانی هەفتە.</p>
     </section>
 
     <section id="tab-news" class="tab">
@@ -188,7 +212,8 @@
     <section id="tab-settings" class="tab">
       <div class="panel">
         <div class="panel-title">ڕێکخستن</div>
-        <p class="notice">سەرچاوەیا داتایان: Open-Meteo (بێ بەرامبەر). نەخشە: OpenStreetMap / Leaflet.</p>
+        <button class="btn" style="width:100%;margin-bottom:10px;" onclick="useMyLocation(true)">📍 دۆزینا جهێ من ب GPS</button>
+        <p class="notice">سەرچاوەیا داتایان: Open-Meteo (بێ بەرامبەر). نەخشە: OpenStreetMap / CartoDB / Leaflet.</p>
       </div>
     </section>
   </div>
@@ -205,17 +230,29 @@
     const DAY_NAMES = ['ئێکشەمبی', 'دووشەمبی', 'سێشەمبی', 'چوارشەمبی', 'پێنجشەمبی', 'ئەینی', 'شەمبی'];
     let weatherData = null;
     let selectedDay = 0;
-    let map, marker;
+    let map, marker, baseLayer, satLayer, isSat = false;
+    let currentCoords = { lat: 36.86, lon: 42.99, label: 'دهۆک، عێراق' };
 
-    function codeInfo(code) {
-      if (code === 0) return ['☀️', 'ساماڵ'];
-      if ([1, 2].includes(code)) return ['⛅', 'کەمەک عەور'];
+    function codeInfo(code, isDay = 1) {
+      if (code === 0) return [isDay ? '☀️' : '🌙', isDay ? 'ساماڵ' : 'شەڤا ساماڵ'];
+      if ([1, 2].includes(code)) return [isDay ? '⛅' : '☁️', isDay ? 'کەمەک عەور' : 'کەمەک عەور'];
       if (code === 3) return ['☁️', 'عەور'];
       if ([45, 48].includes(code)) return ['🌫️', 'مژ'];
       if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return ['🌧️', 'باران'];
       if ([71, 73, 75, 85, 86].includes(code)) return ['❄️', 'بەفر'];
       if ([95, 96, 99].includes(code)) return ['⛈️', 'هەتاڤ و بروسک'];
       return ['🌤️', 'گۆڕاو'];
+    }
+
+    function applyTheme(code, isDay) {
+      document.body.classList.remove('theme-day-clear', 'theme-rain', 'theme-night');
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) {
+        document.body.classList.add('theme-rain');
+      } else if (!isDay) {
+        document.body.classList.add('theme-night');
+      } else if (code === 0 || code === 1) {
+        document.body.classList.add('theme-day-clear');
+      }
     }
 
     function fmtTime(iso) {
@@ -229,34 +266,73 @@
       btn.classList.add('active');
       if (name === 'cities') {
         initMap();
-        setTimeout(() => map.invalidateSize(), 150);
+        setTimeout(() => {
+          map.invalidateSize();
+          map.setView([currentCoords.lat, currentCoords.lon], map.getZoom() || 8);
+        }, 160);
       }
     }
 
     function initMap() {
       if (map) return;
-      map = L.map('map').setView([36.86, 42.99], 6);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OSM' }).addTo(map);
-      map.on('click', e => loadWeather(e.latlng.lat, e.latlng.lng));
+      map = L.map('map').setView([currentCoords.lat, currentCoords.lon], 8);
+      baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OSM &copy; CARTO'
+      }).addTo(map);
+      satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '&copy; Esri'
+      });
+      map.on('click', e => loadWeather(e.latlng.lat, e.latlng.lng, '', true));
+      if (weatherData) updateMarker(currentCoords.lat, currentCoords.lon);
+    }
+
+    function toggleLayer() {
+      if (!map) initMap();
+      if (!isSat) {
+        map.removeLayer(baseLayer);
+        satLayer.addTo(map);
+        document.getElementById('layerBtn').textContent = '🗺️ نەخشە';
+        isSat = true;
+      } else {
+        map.removeLayer(satLayer);
+        baseLayer.addTo(map);
+        document.getElementById('layerBtn').textContent = '🛰️ سەتەلایت';
+        isSat = false;
+      }
+    }
+
+    function updateMarker(lat, lon) {
+      if (!map || !weatherData) return;
+      if (marker) map.removeLayer(marker);
+      marker = L.marker([lat, lon])
+        .addTo(map)
+        .bindPopup(`${currentCoords.label} — ${Math.round(weatherData.current.temperature_2m)}°`)
+        .openPopup();
     }
 
     function renderDay(idx) {
       selectedDay = idx;
       const d = weatherData.daily;
       const c = weatherData.current;
-      const [cIcon, cText] = codeInfo(c.weather_code);
+      const isDay = c.is_day ?? 1;
+      const [cIcon, cText] = codeInfo(c.weather_code, isDay);
+
+      applyTheme(idx === 0 ? c.weather_code : d.weather_code[idx], idx === 0 ? isDay : 1);
 
       const dayTemp = Math.round(d.temperature_2m_max[idx]);
       const nightTemp = Math.round(d.temperature_2m_min[idx]);
-      const [dIcon, dText] = codeInfo(d.weather_code[idx]);
+      const [dIcon, dText] = codeInfo(d.weather_code[idx], 1);
+
+      const activeWind = idx === 0 ? c.wind_speed_10m : d.wind_speed_10m_max[idx];
+      const activeRain = d.precipitation_probability_max[idx] ?? 0;
 
       document.getElementById('heroTemp').textContent = (idx === 0 ? Math.round(c.temperature_2m) : dayTemp) + '°';
       document.getElementById('heroIcon').textContent = idx === 0 ? cIcon : dIcon;
       document.getElementById('nowCond').textContent = `${cIcon} ${cText}`;
       document.getElementById('nowTemp').textContent = Math.round(c.temperature_2m) + '°';
       document.getElementById('summaryText').textContent = `${dText} — بەرزترین ${dayTemp}° / نزمترین ${nightTemp}°`;
-      document.getElementById('windVal').textContent = `${Math.round(c.wind_speed_10m)} کم/دەژمێر`;
-      document.getElementById('rainVal').textContent = `${d.precipitation_probability_max[idx] ?? 0}%`;
+      document.getElementById('windVal').textContent = `${Math.round(activeWind)} کم/دەژمێر`;
+      document.getElementById('rainVal').textContent = `${activeRain}%`;
       document.getElementById('sunriseVal').textContent = fmtTime(d.sunrise[idx]);
       document.getElementById('sunsetVal').textContent = fmtTime(d.sunset[idx]);
 
@@ -265,30 +341,46 @@
       d.time.forEach((dateStr, i) => {
         const dt = new Date(dateStr + 'T12:00:00');
         const name = DAY_NAMES[dt.getDay()];
-        const [ic] = codeInfo(d.weather_code[i]);
+        const [icDay] = codeInfo(d.weather_code[i], 1);
+        const [icNight] = codeInfo(d.weather_code[i], 0);
         const card = document.createElement('div');
         card.className = 'day-card' + (i === idx ? ' active' : '');
         card.innerHTML = `
           <div class="day-name">${name}</div>
           <div class="day-halves">
-            <div class="half">شەڤ<br>${ic}<br><b>${Math.round(d.temperature_2m_min[i])}°</b></div>
-            <div class="half">ڕۆژ<br>${ic}<br><b>${Math.round(d.temperature_2m_max[i])}°</b></div>
+            <div class="half">شەڤ<br>${icNight}<br><b>${Math.round(d.temperature_2m_min[i])}°</b></div>
+            <div class="half">ڕۆژ<br>${icDay}<br><b>${Math.round(d.temperature_2m_max[i])}°</b></div>
           </div>`;
         card.onclick = () => renderDay(i);
         row.appendChild(card);
       });
     }
 
-    async function loadWeather(lat, lon, label = '') {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto`;
+    async function reverseGeocode(lat, lon) {
+      try {
+        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&count=1&language=en`);
+        const j = await r.json();
+        const item = j.results?.[0];
+        if (!item) return `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+        return [item.name, item.country].filter(Boolean).join(', ');
+      } catch {
+        return `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+      }
+    }
+
+    async function loadWeather(lat, lon, label = '', centerMap = false) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,wind_speed_10m_max&timezone=auto`;
       const res = await fetch(url);
       weatherData = await res.json();
-      if (label) document.getElementById('cityLabel').textContent = label;
-      else document.getElementById('cityLabel').textContent = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+
+      const resolvedLabel = label || await reverseGeocode(lat, lon);
+      currentCoords = { lat, lon, label: resolvedLabel };
+      document.getElementById('cityLabel').textContent = resolvedLabel;
+
       renderDay(0);
       if (map) {
-        if (marker) map.removeLayer(marker);
-        marker = L.marker([lat, lon]).addTo(map).bindPopup(`${Math.round(weatherData.current.temperature_2m)}°`).openPopup();
+        if (centerMap) map.setView([lat, lon], Math.max(map.getZoom(), 8));
+        updateMarker(lat, lon);
       }
     }
 
@@ -300,11 +392,32 @@
       if (!data.results?.length) return alert('باژێر نەهاتە دیتن');
       const p = data.results[0];
       initMap();
-      map.setView([p.latitude, p.longitude], 9);
-      loadWeather(p.latitude, p.longitude, `${p.name}, ${p.country}`);
+      loadWeather(p.latitude, p.longitude, `${p.name}, ${p.country}`, true);
     }
 
-    loadWeather(36.86, 42.99, 'دهۆک، عێراق');
+    function useMyLocation(showAlertOnFail = false) {
+      if (!navigator.geolocation) {
+        if (showAlertOnFail) alert('GPS ل سەر ڤی براوزەری کار ناکەت');
+        loadWeather(36.86, 42.99, 'دهۆک، عێراق');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => loadWeather(pos.coords.latitude, pos.coords.longitude, '', true),
+        () => {
+          if (showAlertOnFail) alert('مۆلەتا جهی نەهاتە دان؛ دهۆک وەک بنەڕەت هاتە دانان');
+          loadWeather(36.86, 42.99, 'دهۆک، عێراق');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    // دۆزینەوەی خۆکارانەی شوێن لە کاتی کردنەوەی وێبسایت
+    useMyLocation(false);
+
+    // نوێبوونەوەی خۆکارانەی کەشوهەوا و ڕۆژەکان هەر 15 خولەک جارێک
+    setInterval(() => {
+      loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label);
+    }, 15 * 60 * 1000);
   </script>
 </body>
 </html>
