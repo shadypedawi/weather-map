@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wx-map-v6';
+const CACHE_NAME = 'wx-map-v7';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
