@@ -514,8 +514,8 @@ async function refreshNearbyCities() {
       const temp = Math.round(j.current?.temperature_2m ?? 0);
       const tag = L.marker([p.lat, p.lon], {
         icon: L.divIcon({
-          className: 'city-tag',
-          html: `<div style="background:rgba(9,22,46,.88);color:#fff;padding:3px 7px;border-radius:8px;font-size:11px;white-space:nowrap;border:1px solid rgba(255,255,255,.25);">${p.name}, ${p.country} • ${temp}°</div>`
+          className: 'city-tag',  html: `<div style="background:rgba(9,22,46,.88);color:#fff;padding:3px 7px;border-radius:8px;font-size:12px;white-space:nowrap">${p.name} ${temp}°</div>`
+          
         })
       });
       tag.on('click', () => loadWeather(p.lat, p.lon, `${p.name}, ${p.country}`, false));
