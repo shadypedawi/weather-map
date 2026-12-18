@@ -335,6 +335,7 @@
           <button type="button" id="btnPlayRadar" class="map-btn">▶️ Play</button>
           <button type="button" id="btnToggleFx" class="map-btn active">✨ FX: ON</button>
           <button type="button" id="btnToggleQuakes" class="map-btn active">🌋 Quakes: ON</button>
+          <button type="button" id="btnToggleFlood" class="map-btn active">🌊 Flood: ON</button>
           <button type="button" id="btnScanArea" class="map-btn">🌡️ Scan View</button>
           <span id="radarTimeLabel" class="radar-time">--:--</span>
         </div>
@@ -436,7 +437,10 @@
         mapTitle: 'نەخشەیێ کوردستانێ، تورکیا و ئەوروپا', searchPlaceholder: 'ل باژێرەکێ بگەڕێ...',
         quakesTitle: 'نێزیکترین عەردلەرزە (USGS Live)', newsTitle: 'نووچەیێن خۆکار',
         settings: 'ڕێکخستن', gps: 'بکارئینانا جهێ من (GPS)', notifBtn: '🔔 چالاککرنا نۆتیفیکەیشنێ',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'زمان',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 مەترسییا لافاوێ: ${city} (${country})<br/>باران: ${mm} mm<br/>کەنگی: ${whenText}`,
+        language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'باژێر', tabNews: 'نووچە', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/دەمژمێر',
         days: ['ئێکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'ئەینی', 'شەمبی'],
@@ -459,7 +463,10 @@
         mapTitle: 'نەخشەی کوردستان، تورکیا و ئەوروپا', searchPlaceholder: 'بەدوای شارێکدا بگەڕێ...',
         quakesTitle: 'نزیکترین بوومەلەرزە (USGS Live)', newsTitle: 'هەواڵە خۆکارەکان',
         settings: 'ڕێکخستن', gps: 'بەکارهێنانی شوێنی من (GPS)', notifBtn: '🔔 چالاککردنی ئاگاداری',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'زمان',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 مەترسی لافاو: ${city} (${country})<br/>باران: ${mm} mm<br/>کەی: ${whenText}`,
+        language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'شارەکان', tabNews: 'هەواڵ', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/کاتژمێر',
         days: ['یەکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'هەینی', 'شەممە'],
@@ -482,7 +489,10 @@
         mapTitle: 'Kurdistan, Turkey & Europe Map', searchPlaceholder: 'Search any city...',
         quakesTitle: 'Nearest Earthquakes (USGS Live)', newsTitle: 'Auto Weather & Quake Alerts',
         settings: 'Settings', gps: 'Use My Location (GPS)', notifBtn: '🔔 Enable Notifications',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Language',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 Flood Risk: ${city} (${country})<br/>Rain: ${mm} mm<br/>When: ${whenText}`,
+        language: 'Language',
         tabHome: 'Home', tabCities: 'Cities', tabNews: 'News', tabSettings: 'Settings',
         dayLabel: 'Day', nightLabel: 'Night', max: 'High', min: 'Low', windUnit: 'km/h',
         days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
@@ -505,7 +515,10 @@
         mapTitle: 'خريطة كردستان وتركيا وأوروبا', searchPlaceholder: 'ابحث عن مدينة...',
         quakesTitle: 'أقرب الزلازل (USGS مباشر)', newsTitle: 'تنبيهات الطقس والزلازل التلقائية',
         settings: 'الإعدادات', gps: 'استخدام موقعي (GPS)', notifBtn: '🔔 تفعيل الإشعارات',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'اللغة',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 خطر فيضانات: ${city} (${country})<br/>أمطار: ${mm} mm<br/>الموعد: ${whenText}`,
+        language: 'اللغة',
         tabHome: 'الرئيسية', tabCities: 'المدن', tabNews: 'الأخبار', tabSettings: 'الإعدادات',
         dayLabel: 'نهار', nightLabel: 'ليل', max: 'العظمى', min: 'الصغرى', windUnit: 'كم/س',
         days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
@@ -528,7 +541,10 @@
         mapTitle: 'Kürdistan, Türkiye ve Avrupa Haritası', searchPlaceholder: 'Şehir ara...',
         quakesTitle: 'En Yakın Depremler (USGS Canlı)', newsTitle: 'Otomatik Hava ve Deprem Haberleri',
         settings: 'Ayarlar', gps: 'Konumumu Kullan (GPS)', notifBtn: '🔔 Bildirimleri Aç',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Dil',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 Sel Riski: ${city} (${country})<br/>Yağış: ${mm} mm<br/>Zaman: ${whenText}`,
+        language: 'Dil',
         tabHome: 'Ana Sayfa', tabCities: 'Şehirler', tabNews: 'Haberler', tabSettings: 'Ayarlar',
         dayLabel: 'Gündüz', nightLabel: 'Gece', max: 'En Yüksek', min: 'En Düşük', windUnit: 'km/sa',
         days: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
@@ -551,7 +567,10 @@
         mapTitle: 'نقشه کردستان، ترکیه و اروپا', searchPlaceholder: 'جستجوی شهر...',
         quakesTitle: 'نزدیک‌ترین زلزله‌ها (USGS زنده)', newsTitle: 'اخبار خودکار هوا و زلزله',
         settings: 'تنظیمات', gps: 'استفاده از موقعیت من (GPS)', notifBtn: '🔔 فعال‌سازی اعلان‌ها',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'زبان',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 خطر سیل: ${city} (${country})<br/>بارش: ${mm} mm<br/>زمان: ${whenText}`,
+        language: 'زبان',
         tabHome: 'خانه', tabCities: 'شهرها', tabNews: 'اخبار', tabSettings: 'تنظیمات',
         dayLabel: 'روز', nightLabel: 'شب', max: 'بیشینه', min: 'کمینه', windUnit: 'کیلومتر/ساعت',
         days: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'],
@@ -574,7 +593,10 @@
         mapTitle: 'Karte Kurdistan, Türkei & Europa', searchPlaceholder: 'Stadt suchen...',
         quakesTitle: 'Nächste Erdbeben (USGS Live)', newsTitle: 'Automatische Wetter- & Beben-News',
         settings: 'Einstellungen', gps: 'Meinen Standort nutzen (GPS)', notifBtn: '🔔 Benachrichtigungen aktivieren',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Sprache',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 Hochwasser: ${city} (${country})<br/>Regen: ${mm} mm<br/>Wann: ${whenText}`,
+        language: 'Sprache',
         tabHome: 'Start', tabCities: 'Städte', tabNews: 'News', tabSettings: 'Einstellungen',
         dayLabel: 'Tag', nightLabel: 'Nacht', max: 'Max', min: 'Min', windUnit: 'km/h',
         days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
@@ -597,7 +619,10 @@
         mapTitle: 'Carte Kurdistan, Turquie & Europe', searchPlaceholder: 'Rechercher une ville...',
         quakesTitle: 'Séismes proches (USGS Direct)', newsTitle: 'Alertes météo & séismes auto',
         settings: 'Paramètres', gps: 'Utiliser ma position (GPS)', notifBtn: '🔔 Activer les notifications',
-        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Langue',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
+        floodPopup: (city, country, mm, whenText) => `🌊 Inondation : ${city} (${country})<br/>Pluie : ${mm} mm<br/>Quand : ${whenText}`,
+        language: 'Langue',
         tabHome: 'Accueil', tabCities: 'Villes', tabNews: 'Actus', tabSettings: 'Paramètres',
         dayLabel: 'Jour', nightLabel: 'Nuit', max: 'Max', min: 'Min', windUnit: 'km/h',
         days: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
@@ -617,6 +642,10 @@
 
     let currentLang = localStorage.getItem('wx_lang') || 'badini';
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
+    let floodEnabled = true;
+    let floodLayer = null;
+    let floodAlerts = [];
+
     function tDict() { return TRANSLATIONS[currentLang] || TRANSLATIONS.badini; }
 
     function formatDayHour(isoStr) {
@@ -821,6 +850,7 @@
       document.getElementById('btnLocate').textContent = d.gps;
       document.getElementById('btnEnableNotif').textContent = d.notifBtn;
       document.getElementById('btnAlertsToggle').textContent = alertsEnabled ? d.alertsOn : d.alertsOff;
+      document.getElementById('btnToggleFlood').textContent = floodEnabled ? d.floodOn : d.floodOff;
       document.getElementById('langLabel').textContent = d.language;
       const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
       document.querySelectorAll('.nav-btn').forEach(btn => { if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab]; });
@@ -828,6 +858,7 @@
       if (weatherData) renderDay(selectedDay);
       renderQuakesList();
       buildAutoNewsFeed();
+      if (map && floodEnabled) refreshFloodMarkers();
     }
 
     async function loadRadarFrames() {
@@ -918,6 +949,49 @@
       return null;
     }
 
+    async function refreshFloodMarkers() {
+      if (!map) return;
+      if (floodLayer) { map.removeLayer(floodLayer); floodLayer = null; }
+      if (!floodEnabled) return;
+
+      const sample = GLOBAL_PLACES.slice(0, 30);
+      try {
+        const lats = sample.map(p => p.lat).join(','), lons = sample.map(p => p.lon).join(',');
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=weather_code,precipitation&daily=precipitation_sum,precipitation_probability_max,time&timezone=auto`);
+        const json = await res.json();
+        const list = Array.isArray(json) ? json : [json];
+
+        floodLayer = L.layerGroup().addTo(map);
+        floodAlerts = [];
+        const d = tDict();
+
+        list.forEach((entry, i) => {
+          const p = sample[i], daily = entry?.daily, hourly = entry?.hourly;
+          if (!p || !daily?.precipitation_sum) return;
+
+          const rainSum = Number((daily.precipitation_sum[0] ?? 0).toFixed(1));
+          const rainProb = daily.precipitation_probability_max?.[0] ?? 0;
+          if (rainSum < 22 && !(rainSum >= 15 && rainProb >= 85)) return;
+
+          const firstRainIso = findFirstEventTime(hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time?.[0]}T12:00`;
+          const whenText = formatDayHour(firstRainIso);
+          const isSevere = rainSum >= 35;
+
+          floodAlerts.push({ place: p, rainSum, whenText, isSevere });
+
+          const circle = L.circleMarker([p.lat, p.lon], {
+            radius: isSevere ? 16 : 11,
+            color: isSevere ? '#38bdf8' : '#0ea5e9',
+            fillColor: isSevere ? '#0284c7' : '#38bdf8',
+            fillOpacity: 0.55,
+            weight: 2.5
+          });
+
+          circle.bindPopup(d.floodPopup(p.name, p.country, rainSum, whenText)).addTo(floodLayer);
+        });
+      } catch {}
+    }
+
     async function buildAutoNewsFeed() {
       const feedEl = document.getElementById('autoNewsFeed');
       if (!feedEl) return;
@@ -951,8 +1025,8 @@
           const isNear = p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250;
 
           if (rainSum >= 35 || (rainSum >= 22 && rainProb >= 80)) {
-            const firstRainTime = findFirstEventTime(hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82));
-            const whenStr = formatDayHour(firstRainTime || `${daily.time?.[0]}T12:00`);
+            const firstRainTime = findFirstEventTime(hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time?.[0]}T12:00`;
+            const whenStr = formatDayHour(firstRainTime);
             const title = d.newsFlood(p.name, p.country, rainSum);
             items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
             if (isNear) sendMobileAlert(`flood_${p.name}_${daily.time?.[0]}`, title, d.newsWhen(whenStr));
@@ -1002,7 +1076,7 @@
           if (!it) return;
           loadWeather(it.lat, it.lon, it.label, false);
           document.querySelector('.nav-btn[data-tab="cities"]').click();
-          setTimeout(() => { if (map) map.setView([it.lat, it.lon], 7); }, 180);
+          setTimeout(() => { if (map) map.setView([it.lat, it.lon], 8); }, 180);
         });
       });
     }
@@ -1013,7 +1087,7 @@
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
       cityMarkersLayer = L.layerGroup().addTo(map);
       map.on('moveend', () => refreshNearbyCities(false));
-      loadRadarFrames(); loadEarthquakes(); refreshNearbyCities(true);
+      loadRadarFrames(); loadEarthquakes(); refreshFloodMarkers(); refreshNearbyCities(true);
       updateMarker(currentCoords.lat, currentCoords.lon);
       MapFX.resize();
     }
@@ -1158,8 +1232,16 @@
     document.getElementById('btnPlayRadar').addEventListener('click', toggleRadarPlay);
     document.getElementById('btnToggleFx').addEventListener('click', e => { const on = !e.currentTarget.classList.contains('active'); e.currentTarget.classList.toggle('active', on); e.currentTarget.textContent = on ? '✨ FX: ON' : '✨ FX: OFF'; MapFX.setEnabled(on); if (weatherData) MapFX.setMode(weatherData.current.weather_code); });
     document.getElementById('btnToggleQuakes').addEventListener('click', e => { quakesEnabled = !quakesEnabled; e.currentTarget.classList.toggle('active', quakesEnabled); e.currentTarget.textContent = quakesEnabled ? '🌋 Quakes: ON' : '🌋 Quakes: OFF'; renderQuakeMarkers(); });
-    document.getElementById('btnScanArea').addEventListener('click', () => refreshNearbyCities(true));
-    document.getElementById('btnRefreshNews').addEventListener('click', async () => { await loadEarthquakes(); buildAutoNewsFeed(); });
+    document.getElementById('btnToggleFlood').addEventListener('click', e => {
+      floodEnabled = !floodEnabled;
+      const d = tDict();
+      e.currentTarget.classList.toggle('active', floodEnabled);
+      e.currentTarget.textContent = floodEnabled ? d.floodOn : d.floodOff;
+      if (floodEnabled) refreshFloodMarkers();
+      else if (floodLayer) { map.removeLayer(floodLayer); floodLayer = null; }
+    });
+    document.getElementById('btnScanArea').addEventListener('click', () => { refreshNearbyCities(true); refreshFloodMarkers(); });
+    document.getElementById('btnRefreshNews').addEventListener('click', async () => { await loadEarthquakes(); buildAutoNewsFeed(); refreshFloodMarkers(); });
 
     document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1176,7 +1258,7 @@
     applyLanguage(currentLang);
     locateAuto(false);
     loadEarthquakes().then(buildAutoNewsFeed);
-    setInterval(() => { loadEarthquakes().then(buildAutoNewsFeed); }, 15 * 60 * 1000);
+    setInterval(() => { loadEarthquakes().then(buildAutoNewsFeed); refreshFloodMarkers(); }, 15 * 60 * 1000);
   </script>
 </body>
 </html>
