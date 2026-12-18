@@ -226,8 +226,10 @@
       margin-bottom: 10px;
       cursor: pointer;
     }
+    .news-card:hover { border-color: rgba(59, 130, 246, 0.7); }
     .news-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px; }
     .news-meta { font-size: 12px; color: var(--muted); }
+    .news-time { font-size: 12px; color: #93c5fd; margin-top: 4px; font-weight: 600; }
 
     .quake-item {
       padding: 9px 10px;
@@ -442,11 +444,13 @@
         newsRain: (city, country) => `🌧️ ل ${city} (${country}) دێ باران باریت`,
         newsSnow: (city, country) => `❄️ ل ${city} (${country}) دێ بەفر باریت`,
         newsStorm: (city, country) => `⛈️ ل ${city} (${country}) دێ بروسکە و باران بیت`,
+        newsFlood: (city, country, mm) => `🌊 مەترسییا لافاوێ ل ${city} (${country}) — بارانا چاوەڕێکری: ${mm} mm`,
         newsTempSwing: (city) => `🌡️ گوهۆڕینا مەزن یا پلەیا گەرمیێ ل ${city}`,
         newsQuake: (mag, place) => `🌋 بیڤەلەرزە ب هێزا ${mag} ل ${place}`,
+        newsWhen: (whenText) => `کەنگی: ${whenText}`,
         newsDist: (km) => `دووری ژ جهێ تە: ${km} km`,
         newsTempRange: (minT, maxT) => `پلە: ${minT}° / ${maxT}°`,
-        newsEmpty: 'نۆکە هیچ باران، بەفر یان بیڤەلەرزەیەکا مەترسیدار نەهاتییە تۆمارکرن.'
+        newsEmpty: 'نۆکە هیچ باران، بەفر، لافاو یان بیڤەلەرزەیەکا مەترسیدار نەهاتییە تۆمارکرن.'
       },
       sorani: {
         dir: 'rtl', lang: 'ckb', title: 'Weather Map', now: 'ئێستا',
@@ -463,11 +467,13 @@
         newsRain: (city, country) => `🌧️ لە ${city} (${country}) باران دەبارێت`,
         newsSnow: (city, country) => `❄️ لە ${city} (${country}) بەفر دەبارێت`,
         newsStorm: (city, country) => `⛈️ لە ${city} (${country}) هەورەتریشقە و باران دەبێت`,
+        newsFlood: (city, country, mm) => `🌊 مەترسی لافاو لە ${city} (${country}) — بارانی چاوەڕوانکراو: ${mm} mm`,
         newsTempSwing: (city) => `🌡️ گۆڕانکاری بەرچاوی پلەی گەرما لە ${city}`,
         newsQuake: (mag, place) => `🌋 بوومەلەرزە بە گوڕی ${mag} لە ${place}`,
+        newsWhen: (whenText) => `کەی: ${whenText}`,
         newsDist: (km) => `دووری لە شوێنی تۆ: ${km} km`,
         newsTempRange: (minT, maxT) => `پلە: ${minT}° / ${maxT}°`,
-        newsEmpty: 'لە ئێستادا هیچ ئاگادارییەکی باران، بەفر یان بوومەلەرزە نییە.'
+        newsEmpty: 'لە ئێستادا هیچ ئاگادارییەکی باران، بەفر، لافاو یان بوومەلەرزە نییە.'
       },
       en: {
         dir: 'ltr', lang: 'en', title: 'Weather Map', now: 'Now',
@@ -484,11 +490,13 @@
         newsRain: (city, country) => `🌧️ Rain expected in ${city} (${country})`,
         newsSnow: (city, country) => `❄️ Snow expected in ${city} (${country})`,
         newsStorm: (city, country) => `⛈️ Thunderstorms expected in ${city} (${country})`,
+        newsFlood: (city, country, mm) => `🌊 Flood risk in ${city} (${country}) — expected rain: ${mm} mm`,
         newsTempSwing: (city) => `🌡️ Big temperature swing in ${city}`,
         newsQuake: (mag, place) => `🌋 M ${mag} earthquake near ${place}`,
+        newsWhen: (whenText) => `When: ${whenText}`,
         newsDist: (km) => `${km} km from your location`,
         newsTempRange: (minT, maxT) => `Temp: ${minT}° / ${maxT}°`,
-        newsEmpty: 'No major rain, snow, or seismic alerts right now.'
+        newsEmpty: 'No major rain, snow, flood, or seismic alerts right now.'
       },
       ar: {
         dir: 'rtl', lang: 'ar', title: 'Weather Map', now: 'الآن',
@@ -505,11 +513,13 @@
         newsRain: (city, country) => `🌧️ أمطار متوقعة في ${city} (${country})`,
         newsSnow: (city, country) => `❄️ ثلوج متوقعة في ${city} (${country})`,
         newsStorm: (city, country) => `⛈️ عواصف رعدية متوقعة في ${city} (${country})`,
+        newsFlood: (city, country, mm) => `🌊 خطر سيول/فيضانات في ${city} (${country}) — أمطار: ${mm} mm`,
         newsTempSwing: (city) => `🌡️ تقلب كبير في درجات الحرارة في ${city}`,
         newsQuake: (mag, place) => `🌋 زلزال بقوة ${mag} قرب ${place}`,
+        newsWhen: (whenText) => `الموعد: ${whenText}`,
         newsDist: (km) => `المسافة من موقعك: ${km} km`,
         newsTempRange: (minT, maxT) => `الحرارة: ${minT}° / ${maxT}°`,
-        newsEmpty: 'لا توجد تنبيهات مهمة للأمطار أو الثلوج أو الزلازل حالياً.'
+        newsEmpty: 'لا توجد تنبيهات مهمة للأمطار أو الثلوج أو الفيضانات أو الزلازل حالياً.'
       },
       tr: {
         dir: 'ltr', lang: 'tr', title: 'Weather Map', now: 'Şimdi',
@@ -526,11 +536,13 @@
         newsRain: (city, country) => `🌧️ ${city} (${country}) bölgesinde yağmur bekleniyor`,
         newsSnow: (city, country) => `❄️ ${city} (${country}) bölgesinde kar bekleniyor`,
         newsStorm: (city, country) => `⛈️ ${city} (${country}) bölgesinde fırtına bekleniyor`,
+        newsFlood: (city, country, mm) => `🌊 ${city} (${country}) sel riski — yağış: ${mm} mm`,
         newsTempSwing: (city) => `🌡️ ${city} şehrinde büyük sıcaklık farkı`,
         newsQuake: (mag, place) => `🌋 ${place} yakınında ${mag} büyüklüğünde deprem`,
+        newsWhen: (whenText) => `Zaman: ${whenText}`,
         newsDist: (km) => `Konumunuza uzaklık: ${km} km`,
         newsTempRange: (minT, maxT) => `Sıcaklık: ${minT}° / ${maxT}°`,
-        newsEmpty: 'Şu anda önemli yağış, kar veya deprem uyarısı yok.'
+        newsEmpty: 'Şu anda önemli yağış, kar, sel veya deprem uyarısı yok.'
       },
       fa: {
         dir: 'rtl', lang: 'fa', title: 'Weather Map', now: 'اکنون',
@@ -547,11 +559,13 @@
         newsRain: (city, country) => `🌧️ بارش باران در ${city} (${country})`,
         newsSnow: (city, country) => `❄️ بارش برف در ${city} (${country})`,
         newsStorm: (city, country) => `⛈️ رعدوبرق در ${city} (${country})`,
+        newsFlood: (city, country, mm) => `🌊 خطر سیل در ${city} (${country}) — بارش: ${mm} mm`,
         newsTempSwing: (city) => `🌡️ تغییر شدید دما در ${city}`,
         newsQuake: (mag, place) => `🌋 زلزله ${mag} ریشتری نزدیک ${place}`,
+        newsWhen: (whenText) => `زمان: ${whenText}`,
         newsDist: (km) => `فاصله از موقعیت شما: ${km} km`,
         newsTempRange: (minT, maxT) => `دما: ${minT}° / ${maxT}°`,
-        newsEmpty: 'در حال حاضر هشدار مهمی برای بارش، برف یا زلزله وجود ندارد.'
+        newsEmpty: 'در حال حاضر هشدار مهمی برای بارش، برف، سیل یا زلزله وجود ندارد.'
       },
       de: {
         dir: 'ltr', lang: 'de', title: 'Weather Map', now: 'Jetzt',
@@ -568,11 +582,13 @@
         newsRain: (city, country) => `🌧️ Regen in ${city} (${country}) erwartet`,
         newsSnow: (city, country) => `❄️ Schnee in ${city} (${country}) erwartet`,
         newsStorm: (city, country) => `⛈️ Gewitter in ${city} (${country}) erwartet`,
+        newsFlood: (city, country, mm) => `🌊 Hochwassergefahr in ${city} (${country}) — Regen: ${mm} mm`,
         newsTempSwing: (city) => `🌡️ Starker Temperaturwechsel in ${city}`,
         newsQuake: (mag, place) => `🌋 Beben M ${mag} bei ${place}`,
+        newsWhen: (whenText) => `Wann: ${whenText}`,
         newsDist: (km) => `Entfernung: ${km} km`,
         newsTempRange: (minT, maxT) => `Temp: ${minT}° / ${maxT}°`,
-        newsEmpty: 'Aktuell keine größeren Regen-, Schnee- oder Bebenwarnungen.'
+        newsEmpty: 'Aktuell keine größeren Regen-, Schnee-, Hochwasser- oder Bebenwarnungen.'
       },
       fr: {
         dir: 'ltr', lang: 'fr', title: 'Weather Map', now: 'Maintenant',
@@ -589,17 +605,31 @@
         newsRain: (city, country) => `🌧️ Pluie prévue à ${city} (${country})`,
         newsSnow: (city, country) => `❄️ Neige prévue à ${city} (${country})`,
         newsStorm: (city, country) => `⛈️ Orages prévus à ${city} (${country})`,
+        newsFlood: (city, country, mm) => `🌊 Risque d'inondation à ${city} (${country}) — pluie : ${mm} mm`,
         newsTempSwing: (city) => `🌡️ Grand écart de température à ${city}`,
         newsQuake: (mag, place) => `🌋 Séisme M ${mag} près de ${place}`,
+        newsWhen: (whenText) => `Quand : ${whenText}`,
         newsDist: (km) => `Distance : ${km} km`,
         newsTempRange: (minT, maxT) => `Temp : ${minT}° / ${maxT}°`,
-        newsEmpty: 'Aucune alerte météo ou sismique majeure pour le moment.'
+        newsEmpty: 'Aucune alerte météo, inondation ou sismique majeure pour le moment.'
       }
     };
 
     let currentLang = localStorage.getItem('wx_lang') || 'badini';
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
     function tDict() { return TRANSLATIONS[currentLang] || TRANSLATIONS.badini; }
+
+    function formatDayHour(isoStr) {
+      if (!isoStr) return '--';
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return isoStr;
+      const dayName = tDict().days[dt.getDay()];
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mo = String(dt.getMonth() + 1).padStart(2, '0');
+      return `${dayName} (${dd}/${mo}) ${hh}:${mm}`;
+    }
 
     const WeatherFX = (() => {
       const canvas = document.getElementById('weatherFx');
@@ -735,14 +765,11 @@
       document.getElementById('toastText').textContent = msg;
       banner.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => banner.classList.add('hidden'), 6000);
+      showToast._t = setTimeout(() => banner.classList.add('hidden'), 6500);
     }
 
     async function requestNotificationPermission() {
-      if (!('Notification' in window)) {
-        showToast('Notifications API is not supported on this browser.');
-        return;
-      }
+      if (!('Notification' in window)) { showToast('Notifications API is not supported on this browser.'); return; }
       const perm = await Notification.requestPermission();
       showToast(perm === 'granted' ? '🔔 Notifications enabled!' : '🔕 Permission not granted.');
     }
@@ -753,7 +780,6 @@
       const last = Number(localStorage.getItem(seenKey) || 0);
       if (Date.now() - last < 6 * 60 * 60 * 1000) return;
       localStorage.setItem(seenKey, String(Date.now()));
-
       showToast(`${title} — ${body}`);
       if ('Notification' in window && Notification.permission === 'granted') {
         try { new Notification(title, { body, icon: './icon.png' }); } catch {}
@@ -838,7 +864,7 @@
       const listEl = document.getElementById('quakesList');
       if (listEl) {
         listEl.innerHTML = latestQuakes.slice(0, 6).map(q => `
-          <div class="quake-item"><strong>M ${q.mag}</strong> — ${q.place}<br/><span style="color:var(--muted)">${d.newsDist(q.distKm)}</span></div>
+          <div class="quake-item"><strong>M ${q.mag}</strong> — ${q.place}<br/><span style="color:var(--muted)">${d.newsDist(q.distKm)} • ${formatDayHour(q.time)}</span></div>
         `).join('') || d.newsEmpty;
       }
     }
@@ -851,6 +877,7 @@
           id: f.id,
           mag: Number(f.properties?.mag ?? 0).toFixed(1),
           place: f.properties?.place || 'Unknown',
+          time: f.properties?.time,
           lon: f.geometry?.coordinates?.[0], lat: f.geometry?.coordinates?.[1]
         })).filter(q => typeof q.lat === 'number' && typeof q.lon === 'number');
 
@@ -860,7 +887,7 @@
         const nearest = latestQuakes[0];
         if (nearest && nearest.distKm <= 600 && Number(nearest.mag) >= 3.0) {
           const d = tDict();
-          sendMobileAlert(`quake_${nearest.id}`, d.newsQuake(nearest.mag, nearest.place), d.newsDist(nearest.distKm));
+          sendMobileAlert(`quake_${nearest.id}`, d.newsQuake(nearest.mag, nearest.place), `${d.newsDist(nearest.distKm)} | ${d.newsWhen(formatDayHour(nearest.time))}`);
         }
 
         renderQuakesList();
@@ -877,8 +904,18 @@
         L.circleMarker([q.lat, q.lon], {
           radius: Math.max(5, Math.min(18, Number(q.mag) * 3.2)),
           color: '#f97316', fillColor: '#ef4444', fillOpacity: 0.65, weight: 2
-        }).bindPopup(`🌋 M ${q.mag} — ${q.place}<br/>${q.distKm} km`).addTo(quakeLayer);
+        }).bindPopup(`🌋 M ${q.mag} — ${q.place}<br/>${q.distKm} km<br/>${formatDayHour(q.time)}`).addTo(quakeLayer);
       });
+    }
+
+    function findFirstEventTime(hourly, predicate) {
+      if (!hourly?.time || !hourly?.weather_code) return null;
+      for (let i = 0; i < hourly.time.length; i++) {
+        if (predicate(hourly.weather_code[i], hourly.precipitation?.[i] ?? 0)) {
+          return hourly.time[i];
+        }
+      }
+      return null;
     }
 
     async function buildAutoNewsFeed() {
@@ -888,42 +925,60 @@
       const items = [];
 
       latestQuakes.slice(0, 4).forEach(q => {
-        items.push({ lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm) });
+        const whenStr = formatDayHour(q.time);
+        items.push({
+          lat: q.lat, lon: q.lon, label: q.place,
+          title: d.newsQuake(q.mag, q.place),
+          meta: d.newsDist(q.distKm),
+          when: d.newsWhen(whenStr)
+        });
       });
 
-      const sample = GLOBAL_PLACES.slice(0, 30);
+      const sample = GLOBAL_PLACES.slice(0, 24);
       try {
         const lats = sample.map(p => p.lat).join(','), lons = sample.map(p => p.lon).join(',');
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=weather_code,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto`);
         const json = await res.json();
         const list = Array.isArray(json) ? json : [json];
 
         list.forEach((entry, i) => {
-          const p = sample[i], daily = entry?.daily;
+          const p = sample[i], daily = entry?.daily, hourly = entry?.hourly;
           if (!p || !daily?.weather_code) return;
           const activeCode = Math.max(daily.weather_code[0] ?? 0, daily.weather_code[1] ?? 0);
           const maxT = Math.round(daily.temperature_2m_max?.[0] ?? 0), minT = Math.round(daily.temperature_2m_min?.[0] ?? 0);
+          const rainSum = Number((daily.precipitation_sum?.[0] ?? 0).toFixed(1));
+          const rainProb = daily.precipitation_probability_max?.[0] ?? 0;
+          const isNear = p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250;
+
+          if (rainSum >= 35 || (rainSum >= 22 && rainProb >= 80)) {
+            const firstRainTime = findFirstEventTime(hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82));
+            const whenStr = formatDayHour(firstRainTime || `${daily.time?.[0]}T12:00`);
+            const title = d.newsFlood(p.name, p.country, rainSum);
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`flood_${p.name}_${daily.time?.[0]}`, title, d.newsWhen(whenStr));
+          }
 
           if (activeCode >= 95) {
+            const tIso = findFirstEventTime(hourly, c => c >= 95) || `${daily.time?.[0]}T15:00`;
+            const whenStr = formatDayHour(tIso);
             const title = d.newsStorm(p.name, p.country);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT) });
-            if (p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250) {
-              sendMobileAlert(`storm_${p.name}`, title, d.newsTempRange(minT, maxT));
-            }
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`storm_${p.name}_${tIso}`, title, d.newsWhen(whenStr));
           } else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) {
+            const tIso = findFirstEventTime(hourly, c => (c >= 71 && c <= 77) || c === 85 || c === 86) || `${daily.time?.[0]}T10:00`;
+            const whenStr = formatDayHour(tIso);
             const title = d.newsSnow(p.name, p.country);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT) });
-            if (p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250) {
-              sendMobileAlert(`snow_${p.name}`, title, d.newsTempRange(minT, maxT));
-            }
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`snow_${p.name}_${tIso}`, title, d.newsWhen(whenStr));
           } else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) {
+            const tIso = findFirstEventTime(hourly, c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) || `${daily.time?.[0]}T12:00`;
+            const whenStr = formatDayHour(tIso);
             const title = d.newsRain(p.name, p.country);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT) });
-            if (p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250) {
-              sendMobileAlert(`rain_${p.name}`, title, d.newsTempRange(minT, maxT));
-            }
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`rain_${p.name}_${tIso}`, title, d.newsWhen(whenStr));
           } else if (maxT - minT >= 14) {
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT) });
+            const whenStr = formatDayHour(`${daily.time?.[0]}T13:00`);
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
           }
         });
       } catch {}
@@ -933,10 +988,11 @@
         return;
       }
 
-      feedEl.innerHTML = items.slice(0, 25).map((it, idx) => `
+      feedEl.innerHTML = items.slice(0, 28).map((it, idx) => `
         <div class="news-card" data-idx="${idx}">
           <div class="news-head"><span>${it.title}</span><span>🗺️</span></div>
           <div class="news-meta">${it.meta}</div>
+          <div class="news-time">${it.when}</div>
         </div>
       `).join('');
 
