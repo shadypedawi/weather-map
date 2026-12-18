@@ -140,6 +140,31 @@
     .stat-title { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
     .stat-val { font-size: 22px; font-weight: 700; }
 
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #fff;
+    }
+
     #map {
       width: 100%;
       height: 360px;
@@ -233,8 +258,22 @@
 
     <section id="tab-settings" class="hidden">
       <div class="card">
-        <div class="stat-title">ڕێکخستن</div>
-        <button id="btnLocate" class="pill" style="color:#fff;cursor:pointer;">بکارئینانا جهێ من (GPS)</button>
+        <div id="settingsTitle" class="stat-title">Settings</div>
+        <button id="btnLocate" class="pill" style="color:#fff;cursor:pointer;margin-bottom:14px;">
+          Use My Location (GPS)
+        </button>
+
+        <div id="langLabel" class="stat-title" style="margin-top:6px;">Language</div>
+        <div id="langGrid" class="lang-grid">
+          <button type="button" class="lang-btn" data-lang="badini">Kurdish Badini</button>
+          <button type="button" class="lang-btn" data-lang="sorani">Kurdish Sorani</button>
+          <button type="button" class="lang-btn" data-lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="ar">Arabic</button>
+          <button type="button" class="lang-btn" data-lang="tr">Turkish</button>
+          <button type="button" class="lang-btn" data-lang="fa">Persian</button>
+          <button type="button" class="lang-btn" data-lang="de">German</button>
+          <button type="button" class="lang-btn" data-lang="fr">French</button>
+        </div>
       </div>
     </section>
   </main>
@@ -262,6 +301,239 @@
       { name: 'Cairo', country: 'Egypt', lat: 30.0444, lon: 31.2357 },
       { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276 }
     ];
+
+    const TRANSLATIONS = {
+      badini: {
+        dir: 'rtl',
+        lang: 'ku',
+        title: 'کەشوهەوا — Weather Map',
+        now: 'نوکە',
+        summaryTitle: 'پێشبینییا ناڤخۆیی',
+        wind: 'با',
+        rain: 'ئەگەرێ بارانێ',
+        sunrise: 'هەلاتنا ڕۆژێ',
+        sunset: 'ئاڤابوونا ڕۆژێ',
+        mapTitle: 'نەخشەیێ باژێران',
+        newsTitle: 'ئاگەهداری و نووی',
+        newsBody: 'داتایێن کەشوهەوایێ ب شێوەیەکێ ڕاستەوخۆ ژ Open-Meteo دهێن.',
+        settings: 'ڕێکخستن',
+        gps: 'بکارئینانا جهێ من (GPS)',
+        language: 'زمان',
+        tabHome: 'سەرەکی',
+        tabCities: 'باژێر',
+        tabNews: 'نووچە',
+        tabSettings: 'ڕێکخستن',
+        dayLabel: 'ڕۆژ',
+        nightLabel: 'شەو',
+        max: 'بەرزترین',
+        min: 'نزمترین',
+        windUnit: 'کم/دەمژمێر',
+        days: ['ئێکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'ئەینی', 'شەمبی'],
+        cond: { clear: 'سامال', nightClear: 'شەڤا سامال', cloud: 'کەمەک عەور', fog: 'تەم', rain: 'باران', snow: 'بەفر', storm: 'بروسکە و باران', overcast: 'عەور' }
+      },
+      sorani: {
+        dir: 'rtl',
+        lang: 'ckb',
+        title: 'کەشوهەوا — Weather Map',
+        now: 'ئێستا',
+        summaryTitle: 'پێشبینی ناوخۆیی',
+        wind: 'با',
+        rain: 'ئەگەری باران',
+        sunrise: 'هەڵاتنی خۆر',
+        sunset: 'ئاوابوونی خۆر',
+        mapTitle: 'نەخشەی شارەکان',
+        newsTitle: 'ئاگاداری و هەواڵ',
+        newsBody: 'داتاکانی کەشوهەوا ڕاستەوخۆ لە Open-Meteo وەردەگیرێن.',
+        settings: 'ڕێکخستن',
+        gps: 'بەکارهێنانی شوێنی من (GPS)',
+        language: 'زمان',
+        tabHome: 'سەرەکی',
+        tabCities: 'شارەکان',
+        tabNews: 'هەواڵ',
+        tabSettings: 'ڕێکخستن',
+        dayLabel: 'ڕۆژ',
+        nightLabel: 'شەو',
+        max: 'بەرزترین',
+        min: 'نزمترین',
+        windUnit: 'کم/کاتژمێر',
+        days: ['یەکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'هەینی', 'شەممە'],
+        cond: { clear: 'ساماڵ', nightClear: 'شەوی ساماڵ', cloud: 'کەمێک هەور', fog: 'تەم', rain: 'باران', snow: 'بەفر', storm: 'هەورەتریشقە و باران', overcast: 'هەور' }
+      },
+      en: {
+        dir: 'ltr',
+        lang: 'en',
+        title: 'Weather Map',
+        now: 'Now',
+        summaryTitle: 'Local Forecast',
+        wind: 'Wind',
+        rain: 'Rain Chance',
+        sunrise: 'Sunrise',
+        sunset: 'Sunset',
+        mapTitle: 'Cities Map',
+        newsTitle: 'Alerts & Updates',
+        newsBody: 'Weather data is fetched live from Open-Meteo.',
+        settings: 'Settings',
+        gps: 'Use My Location (GPS)',
+        language: 'Language',
+        tabHome: 'Home',
+        tabCities: 'Cities',
+        tabNews: 'News',
+        tabSettings: 'Settings',
+        dayLabel: 'Day',
+        nightLabel: 'Night',
+        max: 'High',
+        min: 'Low',
+        windUnit: 'km/h',
+        days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        cond: { clear: 'Clear', nightClear: 'Clear Night', cloud: 'Partly Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', overcast: 'Cloudy' }
+      },
+      ar: {
+        dir: 'rtl',
+        lang: 'ar',
+        title: 'خريطة الطقس',
+        now: 'الآن',
+        summaryTitle: 'التوقعات المحلية',
+        wind: 'الرياح',
+        rain: 'احتمال المطر',
+        sunrise: 'الشروق',
+        sunset: 'الغروب',
+        mapTitle: 'خريطة المدن',
+        newsTitle: 'تنبيهات وتحديثات',
+        newsBody: 'يتم جلب بيانات الطقس مباشرة من Open-Meteo.',
+        settings: 'الإعدادات',
+        gps: 'استخدام موقعي (GPS)',
+        language: 'اللغة',
+        tabHome: 'الرئيسية',
+        tabCities: 'المدن',
+        tabNews: 'الأخبار',
+        tabSettings: 'الإعدادات',
+        dayLabel: 'نهار',
+        nightLabel: 'ليل',
+        max: 'العظمى',
+        min: 'الصغرى',
+        windUnit: 'كم/س',
+        days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+        cond: { clear: 'صافي', nightClear: 'ليل صافٍ', cloud: 'غائم جزئياً', fog: 'ضباب', rain: 'أمطار', snow: 'ثلوج', storm: 'عواصف رعدية', overcast: 'غائم' }
+      },
+      tr: {
+        dir: 'ltr',
+        lang: 'tr',
+        title: 'Hava Durumu Haritası',
+        now: 'Şimdi',
+        summaryTitle: 'Yerel Tahmin',
+        wind: 'Rüzgar',
+        rain: 'Yağış İhtimali',
+        sunrise: 'Gün Doğumu',
+        sunset: 'Gün Batımı',
+        mapTitle: 'Şehir Haritası',
+        newsTitle: 'Uyarılar ve Güncellemeler',
+        newsBody: 'Hava durumu verileri Open-Meteo üzerinden canlı alınır.',
+        settings: 'Ayarlar',
+        gps: 'Konumumu Kullan (GPS)',
+        language: 'Dil',
+        tabHome: 'Ana Sayfa',
+        tabCities: 'Şehirler',
+        tabNews: 'Haberler',
+        tabSettings: 'Ayarlar',
+        dayLabel: 'Gündüz',
+        nightLabel: 'Gece',
+        max: 'En Yüksek',
+        min: 'En Düşük',
+        windUnit: 'km/sa',
+        days: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
+        cond: { clear: 'Açık', nightClear: 'Açık Gece', cloud: 'Parçalı Bulutlu', fog: 'Sisli', rain: 'Yağmurlu', snow: 'Karlı', storm: 'Fırtına', overcast: 'Bulutlu' }
+      },
+      fa: {
+        dir: 'rtl',
+        lang: 'fa',
+        title: 'نقشه آب‌وهوا',
+        now: 'اکنون',
+        summaryTitle: 'پیش‌بینی محلی',
+        wind: 'باد',
+        rain: 'احتمال بارش',
+        sunrise: 'طلوع آفتاب',
+        sunset: 'غروب آفتاب',
+        mapTitle: 'نقشه شهرها',
+        newsTitle: 'هشدارها و اخبار',
+        newsBody: 'داده‌های آب‌وهوا به‌صورت زنده از Open-Meteo دریافت می‌شوند.',
+        settings: 'تنظیمات',
+        gps: 'استفاده از موقعیت من (GPS)',
+        language: 'زبان',
+        tabHome: 'خانه',
+        tabCities: 'شهرها',
+        tabNews: 'اخبار',
+        tabSettings: 'تنظیمات',
+        dayLabel: 'روز',
+        nightLabel: 'شب',
+        max: 'بیشینه',
+        min: 'کمینه',
+        windUnit: 'کیلومتر/ساعت',
+        days: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'],
+        cond: { clear: 'صاف', nightClear: 'شب صاف', cloud: 'نیمه‌ابری', fog: 'مه', rain: 'بارانی', snow: 'برفی', storm: 'رعدوبرق', overcast: 'ابری' }
+      },
+      de: {
+        dir: 'ltr',
+        lang: 'de',
+        title: 'Wetterkarte',
+        now: 'Jetzt',
+        summaryTitle: 'Lokale Vorhersage',
+        wind: 'Wind',
+        rain: 'Regenwahrscheinlichkeit',
+        sunrise: 'Sonnenaufgang',
+        sunset: 'Sonnenuntergang',
+        mapTitle: 'Städtekarte',
+        newsTitle: 'Hinweise & Updates',
+        newsBody: 'Wetterdaten werden live von Open-Meteo geladen.',
+        settings: 'Einstellungen',
+        gps: 'Meinen Standort nutzen (GPS)',
+        language: 'Sprache',
+        tabHome: 'Start',
+        tabCities: 'Städte',
+        tabNews: 'News',
+        tabSettings: 'Einstellungen',
+        dayLabel: 'Tag',
+        nightLabel: 'Nacht',
+        max: 'Max',
+        min: 'Min',
+        windUnit: 'km/h',
+        days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+        cond: { clear: 'Klar', nightClear: 'Klare Nacht', cloud: 'Teilweise bewölkt', fog: 'Nebel', rain: 'Regen', snow: 'Schnee', storm: 'Gewitter', overcast: 'Bewölkt' }
+      },
+      fr: {
+        dir: 'ltr',
+        lang: 'fr',
+        title: 'Carte Météo',
+        now: 'Maintenant',
+        summaryTitle: 'Prévisions locales',
+        wind: 'Vent',
+        rain: 'Risque de pluie',
+        sunrise: 'Lever du soleil',
+        sunset: 'Coucher du soleil',
+        mapTitle: 'Carte des villes',
+        newsTitle: 'Alertes & Nouveautés',
+        newsBody: 'Les données météo proviennent en direct d’Open-Meteo.',
+        settings: 'Paramètres',
+        gps: 'Utiliser ma position (GPS)',
+        language: 'Langue',
+        tabHome: 'Accueil',
+        tabCities: 'Villes',
+        tabNews: 'Actus',
+        tabSettings: 'Paramètres',
+        dayLabel: 'Jour',
+        nightLabel: 'Nuit',
+        max: 'Max',
+        min: 'Min',
+        windUnit: 'km/h',
+        days: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+        cond: { clear: 'Clair', nightClear: 'Nuit claire', cloud: 'Partiellement nuageux', fog: 'Brouillard', rain: 'Pluie', snow: 'Neige', storm: 'Orage', overcast: 'Nuageux' }
+      }
+    };
+
+    let currentLang = localStorage.getItem('wx_lang') || 'badini';
+
+    function tDict() {
+      return TRANSLATIONS[currentLang] || TRANSLATIONS.badini;
+    }
 
     const WeatherFX = (() => {
       const canvas = document.getElementById('weatherFx');
@@ -403,8 +675,6 @@
       return { setWeather };
     })();
 
-    const DAY_NAMES = ['ئێکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'ئەینی', 'شەمبی'];
-
     let weatherData = null;
     let currentCoords = { lat: 36.8669, lon: 42.9503, label: 'دهۆک، عێراق' };
     let selectedDay = 0;
@@ -413,17 +683,57 @@
     let cityMarkersLayer = null;
 
     function codeInfo(code, isDay = 1) {
-      if (code === 0) return [isDay ? '☀️' : '🌙', isDay ? 'سامال' : 'شەڤا سامال'];
-      if (code <= 3) return [isDay ? '⛅' : '☁️', 'کەمەک عەور'];
-      if (code <= 48) return ['🌫️', 'تەم'];
-      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return ['🌧️', 'باران'];
-      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['❄️', 'بەفر'];
-      if (code >= 95) return ['⛈️', 'بروسکە و باران'];
-      return ['☁️', 'عەور'];
+      const c = tDict().cond;
+      if (code === 0) return [isDay ? '☀️' : '🌙', isDay ? c.clear : c.nightClear];
+      if (code <= 3) return [isDay ? '⛅' : '☁️', c.cloud];
+      if (code <= 48) return ['🌫️', c.fog];
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return ['🌧️', c.rain];
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['❄️', c.snow];
+      if (code >= 95) return ['⛈️', c.storm];
+      return ['☁️', c.overcast];
     }
 
     function applyTheme(code, isDay) {
       WeatherFX.setWeather(code, isDay);
+    }
+
+    function applyLanguage(lang) {
+      currentLang = TRANSLATIONS[lang] ? lang : 'badini';
+      localStorage.setItem('wx_lang', currentLang);
+      const d = tDict();
+
+      document.documentElement.lang = d.lang;
+      document.documentElement.dir = d.dir;
+      document.title = d.title;
+
+      document.getElementById('nowLabel').textContent = d.now;
+      document.querySelector('#tab-home .card .stat-title').textContent = d.summaryTitle;
+      const statTitles = document.querySelectorAll('#tab-home .grid-2 .stat-title');
+      if (statTitles.length >= 4) {
+        statTitles[0].textContent = d.wind;
+        statTitles[1].textContent = d.rain;
+        statTitles[2].textContent = d.sunrise;
+        statTitles[3].textContent = d.sunset;
+      }
+      document.querySelector('#tab-cities .stat-title').textContent = d.mapTitle;
+      document.querySelector('#tab-news .stat-title').textContent = d.newsTitle;
+      document.querySelector('#tab-news .card div:last-child').textContent = d.newsBody;
+      document.getElementById('settingsTitle').textContent = d.settings;
+      document.getElementById('btnLocate').textContent = d.gps;
+      document.getElementById('langLabel').textContent = d.language;
+
+      const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab];
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+
+      if (weatherData) {
+        renderDay(selectedDay);
+      }
     }
 
     function initMap() {
@@ -470,12 +780,13 @@
 
     function renderDays() {
       const d = weatherData.daily;
+      const dict = tDict();
       const row = document.getElementById('daysRow');
       row.innerHTML = '';
 
       d.time.forEach((iso, idx) => {
         const dt = new Date(iso + 'T12:00:00');
-        const label = DAY_NAMES[dt.getDay()];
+        const label = dict.days[dt.getDay()];
         const maxT = Math.round(d.temperature_2m_max[idx]);
         const minT = Math.round(d.temperature_2m_min[idx]);
         const [dIcon] = codeInfo(d.weather_code[idx], 1);
@@ -486,8 +797,8 @@
         el.innerHTML = `
           <div class="day-name">${label}</div>
           <div class="day-split">
-            <div class="mini-box"><div>ڕۆژ</div><div>${dIcon}</div><div>${maxT}°</div></div>
-            <div class="mini-box"><div>شەو</div><div>${nIcon}</div><div>${minT}°</div></div>
+            <div class="mini-box"><div>${dict.dayLabel}</div><div>${dIcon}</div><div>${maxT}°</div></div>
+            <div class="mini-box"><div>${dict.nightLabel}</div><div>${nIcon}</div><div>${minT}°</div></div>
           </div>
         `;
         el.onclick = () => renderDay(idx);
@@ -499,6 +810,7 @@
       selectedDay = idx;
       renderDays();
 
+      const dict = tDict();
       const d = weatherData.daily;
       const c = weatherData.current;
       const isDay = c.is_day ?? 1;
@@ -516,8 +828,8 @@
       document.getElementById('heroIcon').textContent = idx === 0 ? cIcon : dIcon;
       document.getElementById('nowCond').textContent = `${cIcon} ${cText}`;
       document.getElementById('nowTemp').textContent = Math.round(c.temperature_2m) + '°';
-      document.getElementById('summaryText').textContent = `${dText} — بەرزترین ${dayTemp}° / نزمترین ${nightTemp}°`;
-      document.getElementById('windVal').textContent = `${Math.round(activeWind)} کم/دەمژمێر`;
+      document.getElementById('summaryText').textContent = `${dText} — ${dict.max} ${dayTemp}° / ${dict.min} ${nightTemp}°`;
+      document.getElementById('windVal').textContent = `${Math.round(activeWind)} ${dict.windUnit}`;
       document.getElementById('rainVal').textContent = `${activeRain}%`;
       document.getElementById('sunriseVal').textContent = (d.sunrise[idx] || '').slice(11, 16) || '--';
       document.getElementById('sunsetVal').textContent = (d.sunset[idx] || '').slice(11, 16) || '--';
@@ -541,6 +853,10 @@
       }
     }
 
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
@@ -558,10 +874,11 @@
     document.getElementById('btnLocate').addEventListener('click', () => {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(pos => {
-        loadWeather(pos.coords.latitude, pos.coords.longitude, 'جهێ من (GPS)');
+        loadWeather(pos.coords.latitude, pos.coords.longitude, 'GPS');
       });
     });
 
+    applyLanguage(currentLang);
     loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
   </script>
 </body>
