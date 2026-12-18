@@ -183,7 +183,7 @@
     <button type="button" id="btnCloseToast" class="map-btn">✕</button>
   </div>
   <div id="pwaUpdateBar" class="pwa-update-bar hidden">
-    <span>🔄 وەشانەکا نوو یا ئەپێ هەیە</span>
+    <span id="pwaUpdateText">🔄 وەشانەکا نوو یا ئەپێ هەیە</span>
     <button type="button" id="btnApplyUpdate" class="map-btn active">نویکە</button>
   </div>
 
@@ -270,10 +270,10 @@
           <canvas id="mapFxCanvas"></canvas>
         </div>
         <div class="map-legend">
-          <span>🔵 Flood Risk</span>
-          <span>🔴 Earthquakes</span>
-          <span>🌧️ Radar</span>
-          <span>⛰️ Mountain Zones</span>
+          <span id="legendFlood">🔵 Flood Risk</span>
+          <span id="legendQuake">🔴 Earthquakes</span>
+          <span id="legendRadar">🌧️ Radar</span>
+          <span id="legendMountain">⛰️ Mountain Zones</span>
         </div>
       </div>
 
@@ -409,7 +409,13 @@
       newsTempSwing: (city) => `🌡️ گوهۆڕینا مەزن یا پلەیا گەرمیێ ل ${city}`,
       newsQuake: (mag, place) => `🌋 بیڤەلەرزە ب هێزا ${mag} ل ${place}`,
       newsWhen: (whenText) => `کەنگی: ${whenText}`, newsDist: (km) => `دووری ژ جهێ تە: ${km} km`,
-      newsTempRange: (minT, maxT) => `پلە: ${minT}° / ${maxT}°`, newsEmpty: 'نۆکە هیچ ئاگەهدارییەکا مەترسیدار نینە.'
+      newsTempRange: (minT, maxT) => `پلە: ${minT}° / ${maxT}°`, newsEmpty: 'نۆکە هیچ ئاگەهدارییەکا مەترسیدار نینە.',
+      pwaUpdateText: '🔄 وەشانەکا نوو یا ئەپێ هەیە', pwaUpdateBtn: 'نویکە', shareBtn: '📤 بەلاڤەکرن',
+      mountainBtn: '⛰️ شاخاوی', radarOn: '🌧️ ڕادار: چالاک', radarOff: '🌧️ ڕادار: ناچالاک',
+      playBtn: '▶️ لێدان', pauseBtn: '⏸️ ڕاوەستان', fxOn: '✨ FX: چالاک', fxOff: '✨ FX: ناچالاک',
+      quakesOn: '🌋 عەردلەرزە: چالاک', quakesOff: '🌋 عەردلەرزە: ناچالاک', darkMapBtn: '🌑 نەخشەیێ تاریک',
+      scanBtn: '🌡️ پشکنین', filterAll: 'هەمی', filterFlood: '🌊 لافاو', filterQuake: '🌋 عەردلەرزە', filterWeather: '🌧️ کەشوهەوا',
+      legendFlood: '🔵 مەترسییا لافاوێ', legendQuake: '🔴 عەردلەرزە', legendRadar: '🌧️ ڕادار', legendMountain: '⛰️ دەڤەرێن شاخاوی'
     };
 
     const TRANSLATIONS = {
@@ -421,7 +427,13 @@
         updated: (t) => `نوێکرایەوە: ${t}`, mapTitle: 'نەخشەی کوردستان، تورکیا و ئەوروپا',
         newsTitle: 'هەواڵە خۆکارەکان', settings: 'ڕێکخستن', language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'شارەکان', tabNews: 'هەواڵ', tabSettings: 'ڕێکخستن',
-        days: ['یەکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'هەینی', 'شەممە']
+        days: ['یەکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'هەینی', 'شەممە'],
+        pwaUpdateText: '🔄 وەشانێکی نوێی ئەپ بەردەستە', pwaUpdateBtn: 'نوێکردنەوە', shareBtn: '📤 هاوبەشکردن',
+        mountainBtn: '⛰️ ناوچەی شاخاوی', radarOn: '🌧️ ڕادار: چالاک', radarOff: '🌧️ ڕادار: ناچالاک',
+        playBtn: '▶️ لێدان', pauseBtn: '⏸️ وەستان', fxOn: '✨ FX: چالاک', fxOff: '✨ FX: ناچالاک',
+        quakesOn: '🌋 بوومەلەرزە: چالاک', quakesOff: '🌋 بوومەلەرزە: ناچالاک', darkMapBtn: '🌑 نەخشەی تاریک',
+        scanBtn: '🌡️ پشکنین', filterAll: 'هەمووی', filterFlood: '🌊 لافاو', filterQuake: '🌋 بوومەلەرزە', filterWeather: '🌧️ کەشوهەوا',
+        legendFlood: '🔵 مەترسی لافاو', legendQuake: '🔴 بوومەلەرزە', legendRadar: '🌧️ ڕادار', legendMountain: '⛰️ ناوچەی شاخاوی'
       },
       en: {
         ...BASE_BADINI, dir: 'ltr', lang: 'en', now: 'Now', hourlyTitle: 'Next 24 Hours',
@@ -443,7 +455,13 @@
         newsRain: (c, co) => `🌧️ Rain expected in ${c} (${co})`, newsSnow: (c, co) => `❄️ Snow expected in ${c} (${co})`,
         newsStorm: (c, co) => `⛈️ Thunderstorms in ${c} (${co})`, newsFlood: (c, co, mm) => `🌊 Flood risk in ${c} (${co}) — ${mm} mm`,
         newsTempSwing: (c) => `🌡️ Big temp swing in ${c}`, newsQuake: (m, p) => `🌋 M ${m} quake near ${p}`,
-        newsWhen: (w) => `When: ${w}`, newsDist: (k) => `${k} km away`, newsTempRange: (a, b) => `Temp: ${a}° / ${b}°`, newsEmpty: 'No major alerts right now.'
+        newsWhen: (w) => `When: ${w}`, newsDist: (k) => `${k} km away`, newsTempRange: (a, b) => `Temp: ${a}° / ${b}°`, newsEmpty: 'No major alerts right now.',
+        pwaUpdateText: '🔄 A new app version is available', pwaUpdateBtn: 'Update', shareBtn: '📤 Share',
+        mountainBtn: '⛰️ Mountain', radarOn: '🌧️ Radar: ON', radarOff: '🌧️ Radar: OFF',
+        playBtn: '▶️ Play', pauseBtn: '⏸️ Pause', fxOn: '✨ FX: ON', fxOff: '✨ FX: OFF',
+        quakesOn: '🌋 Quakes: ON', quakesOff: '🌋 Quakes: OFF', darkMapBtn: '🌑 Dark Map',
+        scanBtn: '🌡️ Scan View', filterAll: 'All', filterFlood: '🌊 Flood', filterQuake: '🌋 Quakes', filterWeather: '🌧️ Weather',
+        legendFlood: '🔵 Flood Risk', legendQuake: '🔴 Earthquakes', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Mountain Zones'
       },
       ar: {
         ...BASE_BADINI, lang: 'ar', now: 'الآن', hourlyTitle: 'الساعات الـ 24 القادمة',
@@ -454,7 +472,13 @@
         favSave: '⭐ حفظ', favSaved: '★ مفضل', mapTitle: 'خريطة كردستان وتركيا وأوروبا',
         newsTitle: 'تنبيهات الطقس والزلازل التلقائية', settings: 'الإعدادات', language: 'اللغة',
         tabHome: 'الرئيسية', tabCities: 'المدن', tabNews: 'الأخبار', tabSettings: 'الإعدادات',
-        days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+        days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+        pwaUpdateText: '🔄 يتوفر تحديث جديد للتطبيق', pwaUpdateBtn: 'تحديث', shareBtn: '📤 مشاركة',
+        mountainBtn: '⛰️ جبال', radarOn: '🌧️ الرادار: مفعل', radarOff: '🌧️ الرادار: متوقف',
+        playBtn: '▶️ تشغيل', pauseBtn: '⏸️ إيقاف', fxOn: '✨ FX: مفعل', fxOff: '✨ FX: متوقف',
+        quakesOn: '🌋 الزلازل: مفعل', quakesOff: '🌋 الزلازل: متوقف', darkMapBtn: '🌑 خريطة داكنة',
+        scanBtn: '🌡️ مسح', filterAll: 'الكل', filterFlood: '🌊 فيضانات', filterQuake: '🌋 زلازل', filterWeather: '🌧️ طقس',
+        legendFlood: '🔵 خطر فيضانات', legendQuake: '🔴 زلازل', legendRadar: '🌧️ رادار', legendMountain: '⛰️ مناطق جبلية'
       },
       tr: {
         ...BASE_BADINI, dir: 'ltr', lang: 'tr', now: 'Şimdi', hourlyTitle: 'Sonraki 24 Saat',
@@ -464,7 +488,13 @@
         favSave: '⭐ Kaydet', favSaved: '★ Favori', mapTitle: 'Kürdistan, Türkiye ve Avrupa Haritası',
         newsTitle: 'Otomatik Hava ve Deprem Haberleri', settings: 'Ayarlar', language: 'Dil',
         tabHome: 'Ana Sayfa', tabCities: 'Şehirler', tabNews: 'Haberler', tabSettings: 'Ayarlar',
-        days: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
+        days: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
+        pwaUpdateText: '🔄 Yeni uygulama sürümü mevcut', pwaUpdateBtn: 'Güncelle', shareBtn: '📤 Paylaş',
+        mountainBtn: '⛰️ Dağlık', radarOn: '🌧️ Radar: AÇIK', radarOff: '🌧️ Radar: KAPALI',
+        playBtn: '▶️ Oynat', pauseBtn: '⏸️ Duraklat', fxOn: '✨ FX: AÇIK', fxOff: '✨ FX: KAPALI',
+        quakesOn: '🌋 Deprem: AÇIK', quakesOff: '🌋 Deprem: KAPALI', darkMapBtn: '🌑 Koyu Harita',
+        scanBtn: '🌡️ Tara', filterAll: 'Tümü', filterFlood: '🌊 Sel', filterQuake: '🌋 Deprem', filterWeather: '🌧️ Hava',
+        legendFlood: '🔵 Sel Riski', legendQuake: '🔴 Depremler', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Dağlık Alanlar'
       },
       fa: {
         ...BASE_BADINI, lang: 'fa', now: 'اکنون', hourlyTitle: '۲۴ ساعت آینده',
@@ -474,7 +504,13 @@
         favSave: '⭐ ذخیره', favSaved: '★ منتخب', mapTitle: 'نقشه کردستان، ترکیه و اروپا',
         newsTitle: 'اخبار خودکار هوا و زلزله', settings: 'تنظیمات', language: 'زبان',
         tabHome: 'خانه', tabCities: 'شهرها', tabNews: 'اخبار', tabSettings: 'تنظیمات',
-        days: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه']
+        days: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'],
+        pwaUpdateText: '🔄 نسخه جدید برنامه موجود است', pwaUpdateBtn: 'به‌روزرسانی', shareBtn: '📤 اشتراک‌گذاری',
+        mountainBtn: '⛰️ کوهستانی', radarOn: '🌧️ رادار: روشن', radarOff: '🌧️ رادار: خاموش',
+        playBtn: '▶️ پخش', pauseBtn: '⏸️ توقف', fxOn: '✨ FX: روشن', fxOff: '✨ FX: خاموش',
+        quakesOn: '🌋 زلزله: روشن', quakesOff: '🌋 زلزله: خاموش', darkMapBtn: '🌑 نقشه تیره',
+        scanBtn: '🌡️ اسکن', filterAll: 'همه', filterFlood: '🌊 سیل', filterQuake: '🌋 زلزله', filterWeather: '🌧️ هوا',
+        legendFlood: '🔵 خطر سیل', legendQuake: '🔴 زلزله', legendRadar: '🌧️ رادار', legendMountain: '⛰️ مناطق کوهستانی'
       },
       de: {
         ...BASE_BADINI, dir: 'ltr', lang: 'de', now: 'Jetzt', hourlyTitle: 'Nächste 24 Stunden',
@@ -484,7 +520,13 @@
         favSave: '⭐ Speichern', favSaved: '★ Favorit', mapTitle: 'Karte Kurdistan, Türkei & Europa',
         newsTitle: 'Automatische Wetter- & Beben-News', settings: 'Einstellungen', language: 'Sprache',
         tabHome: 'Start', tabCities: 'Städte', tabNews: 'News', tabSettings: 'Einstellungen',
-        days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
+        days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+        pwaUpdateText: '🔄 Neue App-Version verfügbar', pwaUpdateBtn: 'Aktualisieren', shareBtn: '📤 Teilen',
+        mountainBtn: '⛰️ Berge', radarOn: '🌧️ Radar: AN', radarOff: '🌧️ Radar: AUS',
+        playBtn: '▶️ Start', pauseBtn: '⏸️ Pause', fxOn: '✨ FX: AN', fxOff: '✨ FX: AUS',
+        quakesOn: '🌋 Beben: AN', quakesOff: '🌋 Beben: AUS', darkMapBtn: '🌑 Dunkle Karte',
+        scanBtn: '🌡️ Scannen', filterAll: 'Alle', filterFlood: '🌊 Hochwasser', filterQuake: '🌋 Beben', filterWeather: '🌧️ Wetter',
+        legendFlood: '🔵 Hochwasser', legendQuake: '🔴 Erdbeben', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Bergregionen'
       },
       fr: {
         ...BASE_BADINI, dir: 'ltr', lang: 'fr', now: 'Maintenant', hourlyTitle: 'Prochaines 24 heures',
@@ -494,7 +536,13 @@
         favSave: '⭐ Enregistrer', favSaved: '★ Favori', mapTitle: 'Carte Kurdistan, Turquie & Europe',
         newsTitle: 'Alertes météo & séismes auto', settings: 'Paramètres', language: 'Langue',
         tabHome: 'Accueil', tabCities: 'Villes', tabNews: 'Actus', tabSettings: 'Paramètres',
-        days: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
+        days: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+        pwaUpdateText: '🔄 Nouvelle version disponible', pwaUpdateBtn: 'Mettre à jour', shareBtn: '📤 Partager',
+        mountainBtn: '⛰️ Montagnes', radarOn: '🌧️ Radar : ACTIF', radarOff: '🌧️ Radar : INACTIF',
+        playBtn: '▶️ Lecture', pauseBtn: '⏸️ Pause', fxOn: '✨ FX : ACTIF', fxOff: '✨ FX : INACTIF',
+        quakesOn: '🌋 Séismes : ACTIF', quakesOff: '🌋 Séismes : INACTIF', darkMapBtn: '🌑 Carte sombre',
+        scanBtn: '🌡️ Scanner', filterAll: 'Tout', filterFlood: '🌊 Inondation', filterQuake: '🌋 Séismes', filterWeather: '🌧️ Météo',
+        legendFlood: '🔵 Inondations', legendQuake: '🔴 Séismes', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Zones montagneuses'
       }
     };
 
@@ -685,6 +733,24 @@
       document.getElementById('btnAlertsToggle').textContent = alertsEnabled ? d.alertsOn : d.alertsOff;
       document.getElementById('btnAutoJumpToggle').textContent = autoJumpToNews ? d.autoJumpOn : d.autoJumpOff;
       document.getElementById('btnToggleFlood').textContent = floodEnabled ? d.floodOn : d.floodOff;
+      document.getElementById('pwaUpdateText').textContent = d.pwaUpdateText;
+      document.getElementById('btnApplyUpdate').textContent = d.pwaUpdateBtn;
+      document.getElementById('btnShareWeather').textContent = d.shareBtn;
+      document.getElementById('btnMountainZones').textContent = d.mountainBtn;
+      document.getElementById('btnToggleRadar').textContent = radarEnabled ? d.radarOn : d.radarOff;
+      document.getElementById('btnPlayRadar').textContent = radarTimer ? d.pauseBtn : d.playBtn;
+      document.getElementById('btnToggleFx').textContent = document.getElementById('btnToggleFx').classList.contains('active') ? d.fxOn : d.fxOff;
+      document.getElementById('btnToggleQuakes').textContent = quakesEnabled ? d.quakesOn : d.quakesOff;
+      document.getElementById('btnMapTheme').textContent = d.darkMapBtn;
+      document.getElementById('btnScanArea').textContent = d.scanBtn;
+      document.querySelector('.news-filter[data-filter="all"]').textContent = d.filterAll;
+      document.querySelector('.news-filter[data-filter="flood"]').textContent = d.filterFlood;
+      document.querySelector('.news-filter[data-filter="quake"]').textContent = d.filterQuake;
+      document.querySelector('.news-filter[data-filter="weather"]').textContent = d.filterWeather;
+      document.getElementById('legendFlood').textContent = d.legendFlood;
+      document.getElementById('legendQuake').textContent = d.legendQuake;
+      document.getElementById('legendRadar').textContent = d.legendRadar;
+      document.getElementById('legendMountain').textContent = d.legendMountain;
       const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
       document.querySelectorAll('.nav-btn').forEach(btn => { if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab]; });
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
@@ -714,9 +780,9 @@
     }
 
     function toggleRadarPlay() {
-      const btn = document.getElementById('btnPlayRadar');
-      if (radarTimer) { clearInterval(radarTimer); radarTimer = null; btn.textContent = '▶️ Play'; btn.classList.remove('active'); }
-      else { btn.textContent = '⏸️ Pause'; btn.classList.add('active'); radarTimer = setInterval(() => showRadarFrame(radarIndex + 1), 650); }
+      const btn = document.getElementById('btnPlayRadar'), d = tDict();
+      if (radarTimer) { clearInterval(radarTimer); radarTimer = null; btn.textContent = d.playBtn; btn.classList.remove('active'); }
+      else { btn.textContent = d.pauseBtn; btn.classList.add('active'); radarTimer = setInterval(() => showRadarFrame(radarIndex + 1), 650); }
     }
 
     function findFirstEventTime(hourly, predicate) {
@@ -1020,10 +1086,10 @@
     document.querySelectorAll('.pin-city').forEach(b => b.addEventListener('click', async () => { await loadWeather(Number(b.dataset.lat), Number(b.dataset.lon), b.dataset.label, false); if (map) { map.setView([Number(b.dataset.lat), Number(b.dataset.lon)], 7); refreshNearbyCities(true); } }));
     document.getElementById('btnSearchCity').addEventListener('click', searchAnyCity);
     document.getElementById('citySearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchAnyCity(); });
-    document.getElementById('btnToggleRadar').addEventListener('click', e => { radarEnabled = !radarEnabled; e.currentTarget.classList.toggle('active', radarEnabled); e.currentTarget.textContent = radarEnabled ? '🌧️ Radar: ON' : '🌧️ Radar: OFF'; showRadarFrame(radarIndex); });
+    document.getElementById('btnToggleRadar').addEventListener('click', e => { radarEnabled = !radarEnabled; e.currentTarget.classList.toggle('active', radarEnabled); e.currentTarget.textContent = radarEnabled ? tDict().radarOn : tDict().radarOff; showRadarFrame(radarIndex); });
     document.getElementById('btnPlayRadar').addEventListener('click', toggleRadarPlay);
-    document.getElementById('btnToggleFx').addEventListener('click', e => { const on = !e.currentTarget.classList.contains('active'); e.currentTarget.classList.toggle('active', on); e.currentTarget.textContent = on ? '✨ FX: ON' : '✨ FX: OFF'; MapFX.setEnabled(on); if (weatherData) MapFX.setMode(weatherData.current.weather_code); });
-    document.getElementById('btnToggleQuakes').addEventListener('click', e => { quakesEnabled = !quakesEnabled; e.currentTarget.classList.toggle('active', quakesEnabled); e.currentTarget.textContent = quakesEnabled ? '🌋 Quakes: ON' : '🌋 Quakes: OFF'; loadEarthquakes(); });
+    document.getElementById('btnToggleFx').addEventListener('click', e => { const on = !e.currentTarget.classList.contains('active'); e.currentTarget.classList.toggle('active', on); e.currentTarget.textContent = on ? tDict().fxOn : tDict().fxOff; MapFX.setEnabled(on); if (weatherData) MapFX.setMode(weatherData.current.weather_code); });
+    document.getElementById('btnToggleQuakes').addEventListener('click', e => { quakesEnabled = !quakesEnabled; e.currentTarget.classList.toggle('active', quakesEnabled); e.currentTarget.textContent = quakesEnabled ? tDict().quakesOn : tDict().quakesOff; loadEarthquakes(); });
     document.getElementById('btnToggleFlood').addEventListener('click', e => { floodEnabled = !floodEnabled; e.currentTarget.classList.toggle('active', floodEnabled); e.currentTarget.textContent = floodEnabled ? tDict().floodOn : tDict().floodOff; if (floodEnabled) refreshFloodMarkers(); else if (floodLayer) { map.removeLayer(floodLayer); floodLayer = null; } });
     document.getElementById('btnMapTheme').addEventListener('click', () => { darkMapTiles = !darkMapTiles; localStorage.setItem('wx_dark_map', darkMapTiles ? 'on' : 'off'); document.body.classList.toggle('dark-tiles', darkMapTiles); });
     document.getElementById('btnScanArea').addEventListener('click', () => { refreshNearbyCities(true); refreshFloodMarkers(); });
