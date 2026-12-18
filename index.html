@@ -309,7 +309,9 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
           <button id="btnLocate" class="pill" style="color:#fff;cursor:pointer;">Use My Location (GPS)</button>
           <button id="btnEnableNotif" class="pill" style="color:#fff;cursor:pointer;">🔔 Enable Notifications</button>
+          <button id="btnRunAudit" class="pill" style="color:#fff;cursor:pointer;">🧪 Audit HTTPS/PWA</button>
         </div>
+        <div id="auditResult" class="news-meta" style="margin-bottom:12px;"></div>
         <div id="langLabel" class="stat-title">Language</div>
         <div id="langGrid" class="lang-grid">
           <button type="button" class="lang-btn" data-lang="badini">Kurdish Badini</button>
@@ -1072,6 +1074,16 @@
       MapFX.resize();
     }
 
+    async function runHttpsPwaAudit() {
+      const httpsOk = location.protocol === 'https:' || location.hostname === 'localhost';
+      const swOk = 'serviceWorker' in navigator && Boolean(navigator.serviceWorker.controller);
+      let manifestOk = false;
+      try { const r = await fetch('./manifest.json'); manifestOk = r.ok; } catch {}
+      const out = `HTTPS: ${httpsOk ? '✅' : '⚠️'} | SW: ${swOk ? '✅' : '⏳'} | Manifest: ${manifestOk ? '✅' : '⚠️'} | Online: ${navigator.onLine ? '✅' : '❌'}`;
+      document.getElementById('auditResult').textContent = out;
+      showToast(out);
+    }
+
     document.getElementById('btnShareWeather').addEventListener('click', async () => {
       const text = `${currentCoords.label}: ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent} | ${document.getElementById('smartTipText').textContent}`;
       if (navigator.share) { try { await navigator.share({ title: 'Weather Map', text }); return; } catch {} }
@@ -1081,6 +1093,7 @@
     document.getElementById('btnCloseToast').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
     document.getElementById('toastText').addEventListener('click', () => { document.getElementById('toastBanner').classList.add('hidden'); openAlertTarget(pendingAlertTarget); });
     document.getElementById('btnEnableNotif').addEventListener('click', () => Notification?.requestPermission?.().then(p => showToast(p === 'granted' ? '🔔 ON' : '🔕 OFF')));
+    document.getElementById('btnRunAudit').addEventListener('click', runHttpsPwaAudit);
     document.getElementById('btnAlertsToggle').addEventListener('click', e => { alertsEnabled = !alertsEnabled; localStorage.setItem('wx_alerts', alertsEnabled ? 'on' : 'off'); e.currentTarget.classList.toggle('active', alertsEnabled); e.currentTarget.textContent = alertsEnabled ? tDict().alertsOn : tDict().alertsOff; });
     document.getElementById('btnAutoJumpToggle').addEventListener('click', e => { autoJumpToNews = !autoJumpToNews; localStorage.setItem('wx_auto_jump', autoJumpToNews ? 'on' : 'off'); e.currentTarget.classList.toggle('active', autoJumpToNews); e.currentTarget.textContent = autoJumpToNews ? tDict().autoJumpOn : tDict().autoJumpOff; });
     document.querySelectorAll('.pin-city').forEach(b => b.addEventListener('click', async () => { await loadWeather(Number(b.dataset.lat), Number(b.dataset.lon), b.dataset.label, false); if (map) { map.setView([Number(b.dataset.lat), Number(b.dataset.lon)], 7); refreshNearbyCities(true); } }));
