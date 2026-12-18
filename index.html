@@ -78,10 +78,19 @@
       gap: 10px;
     }
 
-    .hero { text-align: center; margin-bottom: 14px; }
+    .hero-glass {
+      text-align: center;
+      padding: 20px 16px;
+      border-radius: 24px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(14, 165, 233, 0.12), rgba(13, 27, 52, 0.72));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(14px);
+    }
     .hero-icon { font-size: 56px; line-height: 1.1; }
     .hero-temp { font-size: 56px; font-weight: 700; }
     .hero-place { color: var(--muted); font-size: 15px; margin-top: 4px; }
+    .hero-updated { font-size: 12px; color: #93c5fd; margin-top: 6px; }
 
     .pills {
       display: flex;
@@ -96,7 +105,7 @@
       backdrop-filter: blur(10px);
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     /* لاکێشەی یەکپارچە بۆ ڕۆژان و ناڤێ ڕۆژان د بنکی دا */
@@ -154,6 +163,24 @@
       width: 100%;
     }
 
+    .hourly-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .hourly-row::-webkit-scrollbar { display: none; }
+    .hour-chip {
+      flex: 0 0 74px;
+      text-align: center;
+      padding: 9px 6px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12px;
+    }
+
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -170,7 +197,14 @@
     }
 
     .stat-title { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
-    .stat-val { font-size: 22px; font-weight: 700; }
+    .stat-val { font-size: 21px; font-weight: 700; }
+
+    .pins-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
 
     .map-toolbar {
       display: flex;
@@ -220,6 +254,9 @@
       border: 1px solid var(--card-border);
     }
     #map { width: 100%; height: 100%; }
+    body.dark-tiles .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);
+    }
     #mapFxCanvas {
       position: absolute;
       inset: 0;
@@ -227,6 +264,15 @@
       height: 100%;
       pointer-events: none;
       z-index: 500;
+    }
+
+    .map-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
     }
 
     .city-tag { background: transparent !important; border: none !important; }
@@ -238,6 +284,13 @@
       font-weight: 700;
       white-space: nowrap;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
     .news-card {
@@ -317,10 +370,11 @@
 
   <main class="app">
     <section id="tab-home">
-      <div class="hero">
+      <div class="hero-glass">
         <div id="heroIcon" class="hero-icon">☁️</div>
         <div id="heroTemp" class="hero-temp">--°</div>
         <div id="placeLabel" class="hero-place">دهۆک، کوردستان</div>
+        <div id="updatedLabel" class="hero-updated">--</div>
       </div>
 
       <div class="pills">
@@ -333,21 +387,35 @@
       <div id="daysRow" class="days-row"></div>
 
       <div class="card">
-        <div class="stat-title">پێشبینییا ناڤخۆیی</div>
+        <div class="stat-title" id="hourlyTitle">٢٤ دەمژمێرێن داهاتی</div>
+        <div id="hourlyRow" class="hourly-row"></div>
+      </div>
+
+      <div class="card">
+        <div class="stat-title" id="summaryTitleLabel">پێشبینییا ناڤخۆیی</div>
         <div id="summaryText" style="font-size:18px;font-weight:700;">--</div>
+        <div id="smartTipText" style="margin-top:6px;font-size:13.5px;color:#93c5fd;">--</div>
       </div>
 
       <div class="grid-2">
-        <div class="card"><div class="stat-title">با</div><div id="windVal" class="stat-val">--</div></div>
-        <div class="card"><div class="stat-title">ئەگەرێ بارانێ</div><div id="rainVal" class="stat-val">--</div></div>
-        <div class="card"><div class="stat-title">هەلاتنا ڕۆژێ</div><div id="sunriseVal" class="stat-val">--</div></div>
-        <div class="card"><div class="stat-title">ئاڤابوونا ڕۆژێ</div><div id="sunsetVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title" id="feelsTitle">هەستێ پلەیێ</div><div id="feelsVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title" id="humidityTitle">شێداری</div><div id="humidityVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title" id="windTitle">با</div><div id="windVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title" id="rainTitle">ئەگەرێ بارانێ</div><div id="rainVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title" id="sunriseTitle">هەلاتنا ڕۆژێ</div><div id="sunriseVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title" id="sunsetTitle">ئاڤابوونا ڕۆژێ</div><div id="sunsetVal" class="stat-val">--</div></div>
       </div>
     </section>
 
     <section id="tab-cities" class="hidden">
       <div class="card">
         <div id="mapTitleLabel" class="stat-title">نەخشەیێ کوردستانێ، تورکیا و ئەوروپا</div>
+        <div class="pins-row">
+          <button type="button" class="map-btn pin-city" data-lat="36.8669" data-lon="42.9503" data-label="Duhok, Kurdistan">📍 Duhok</button>
+          <button type="button" class="map-btn pin-city" data-lat="36.1911" data-lon="44.0092" data-label="Erbil, Kurdistan">📍 Erbil</button>
+          <button type="button" class="map-btn pin-city" data-lat="35.5558" data-lon="45.4351" data-label="Sulaymaniyah, Kurdistan">📍 Sulaymaniyah</button>
+          <button type="button" class="map-btn pin-city" data-lat="41.0082" data-lon="28.9784" data-label="Istanbul, Turkey">📍 Istanbul</button>
+        </div>
         <div class="search-row">
           <input id="citySearchInput" class="search-input" type="text" placeholder="Search city..." />
           <button type="button" id="btnSearchCity" class="map-btn active">🔎</button>
@@ -358,12 +426,18 @@
           <button type="button" id="btnToggleFx" class="map-btn active">✨ FX: ON</button>
           <button type="button" id="btnToggleQuakes" class="map-btn active">🌋 Quakes: ON</button>
           <button type="button" id="btnToggleFlood" class="map-btn active">🌊 Flood: ON</button>
+          <button type="button" id="btnMapTheme" class="map-btn active">🌑 Dark Map</button>
           <button type="button" id="btnScanArea" class="map-btn">🌡️ Scan View</button>
           <span id="radarTimeLabel" class="radar-time">--:--</span>
         </div>
         <div class="map-wrap">
           <div id="map"></div>
           <canvas id="mapFxCanvas"></canvas>
+        </div>
+        <div class="map-legend">
+          <span>🔵 Flood Risk (Blue)</span>
+          <span>🔴 Earthquakes (Red)</span>
+          <span>🌧️ Radar (RainViewer)</span>
         </div>
       </div>
 
@@ -382,6 +456,12 @@
             <button type="button" id="btnAlertsToggle" class="map-btn active">🔔 Alerts: ON</button>
             <button type="button" id="btnRefreshNews" class="map-btn active">🔄</button>
           </div>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="map-btn active news-filter" data-filter="all">All</button>
+          <button type="button" class="map-btn news-filter" data-filter="flood">🌊 Flood</button>
+          <button type="button" class="map-btn news-filter" data-filter="quake">🌋 Quakes</button>
+          <button type="button" class="map-btn news-filter" data-filter="weather">🌧️ Weather</button>
         </div>
         <div id="autoNewsFeed">...</div>
       </div>
@@ -455,8 +535,14 @@
     const TRANSLATIONS = {
       badini: {
         dir: 'rtl', lang: 'ku', title: 'Weather Map', now: 'نوکە',
-        summaryTitle: 'پێشبینییا ناڤخۆیی', wind: 'با', rain: 'ئەگەرێ بارانێ',
+        hourlyTitle: '٢٤ دەمژمێرێن داهاتی', summaryTitle: 'پێشبینییا ناڤخۆیی',
+        feels: 'هەستێ پلەیێ', humidity: 'شێداری', wind: 'با', rain: 'ئەگەرێ بارانێ',
         sunrise: 'هەلاتنا ڕۆژێ', sunset: 'ئاڤابوونا ڕۆژێ',
+        updated: (t) => `نویکرییە: ${t}`,
+        tipRain: '☂️ چەترێ ل گەل خۆ ببە و ل رێکێن شاخان هشیار بە.',
+        tipSnow: '🧥 جلكێن گەرم لەبەر بکە و رێکێن بەفرێ خلیسکن.',
+        tipStorm: '⚡ بروسکە و بارانە؛ ل جهێن بلند و ڤەکری دوور بە.',
+        tipClear: '☀️ کەشەکێ خۆشە بۆ دەرکەفتن و گەڕیانێ.',
         mapTitle: 'نەخشەیێ کوردستانێ، تورکیا و ئەوروپا', searchPlaceholder: 'ل باژێرەکێ بگەڕێ...',
         quakesTitle: 'نێزیکترین عەردلەرزە (USGS Live)', newsTitle: 'نووچەیێن خۆکار',
         settings: 'ڕێکخستن', gps: 'بکارئینانا جهێ من (GPS)', notifBtn: '🔔 چالاککرنا نۆتیفیکەیشنێ',
@@ -482,8 +568,14 @@
       },
       sorani: {
         dir: 'rtl', lang: 'ckb', title: 'Weather Map', now: 'ئێستا',
-        summaryTitle: 'پێشبینی ناوخۆیی', wind: 'با', rain: 'ئەگەری باران',
+        hourlyTitle: '٢٤ کاتژمێری داهاتوو', summaryTitle: 'پێشبینی ناوخۆیی',
+        feels: 'هەستی پلە', humidity: 'شێداری', wind: 'با', rain: 'ئەگەری باران',
         sunrise: 'هەڵاتنی خۆر', sunset: 'ئاوابوونی خۆر',
+        updated: (t) => `نوێکرایەوە: ${t}`,
+        tipRain: '☂️ چەتر لەگەڵ خۆت ببە و لە ڕێگا شاخاوییەکان ئاگادار بە.',
+        tipSnow: '🧥 جلوبەرگی گەرم بپۆشە و ڕێگاکان خلیسکەن.',
+        tipStorm: '⚡ هەورەتریشقە و بارانە؛ لە شوێنی بەرز دوور بکەوە.',
+        tipClear: '☀️ کەشێکی خۆشە بۆ دەرچوون و گەشت.',
         mapTitle: 'نەخشەی کوردستان، تورکیا و ئەوروپا', searchPlaceholder: 'بەدوای شارێکدا بگەڕێ...',
         quakesTitle: 'نزیکترین بوومەلەرزە (USGS Live)', newsTitle: 'هەواڵە خۆکارەکان',
         settings: 'ڕێکخستن', gps: 'بەکارهێنانی شوێنی من (GPS)', notifBtn: '🔔 چالاککردنی ئاگاداری',
@@ -509,8 +601,14 @@
       },
       en: {
         dir: 'ltr', lang: 'en', title: 'Weather Map', now: 'Now',
-        summaryTitle: 'Local Forecast', wind: 'Wind', rain: 'Rain Chance',
+        hourlyTitle: 'Next 24 Hours', summaryTitle: 'Local Forecast',
+        feels: 'Feels Like', humidity: 'Humidity', wind: 'Wind', rain: 'Rain Chance',
         sunrise: 'Sunrise', sunset: 'Sunset',
+        updated: (t) => `Updated: ${t}`,
+        tipRain: '☂️ Carry an umbrella and watch for slick mountain roads.',
+        tipSnow: '🧥 Dress warm and expect icy surfaces.',
+        tipStorm: '⚡ Thunderstorms active; avoid open ridges.',
+        tipClear: '☀️ Great conditions for heading outside.',
         mapTitle: 'Kurdistan, Turkey & Europe Map', searchPlaceholder: 'Search any city...',
         quakesTitle: 'Nearest Earthquakes (USGS Live)', newsTitle: 'Auto Weather & Quake Alerts',
         settings: 'Settings', gps: 'Use My Location (GPS)', notifBtn: '🔔 Enable Notifications',
@@ -536,8 +634,14 @@
       },
       ar: {
         dir: 'rtl', lang: 'ar', title: 'Weather Map', now: 'الآن',
-        summaryTitle: 'التوقعات المحلية', wind: 'الرياح', rain: 'احتمال المطر',
+        hourlyTitle: 'الساعات الـ 24 القادمة', summaryTitle: 'التوقعات المحلية',
+        feels: 'الإحساس بالحرارة', humidity: 'الرطوبة', wind: 'الرياح', rain: 'احتمال المطر',
         sunrise: 'الشروق', sunset: 'الغروب',
+        updated: (t) => `آخر تحديث: ${t}`,
+        tipRain: '☂️ احمل مظلة وانتبه للطرق الجبلية.',
+        tipSnow: '🧥 ارتدِ ملابس دافئة وحذارِ من الانزلاق.',
+        tipStorm: '⚡ عواصف رعدية؛ تجنب الأماكن المكشوفة.',
+        tipClear: '☀️ أجواء مناسبة للخروج.',
         mapTitle: 'خريطة كردستان وتركيا وأوروبا', searchPlaceholder: 'ابحث عن مدينة...',
         quakesTitle: 'أقرب الزلازل (USGS مباشر)', newsTitle: 'تنبيهات الطقس والزلازل التلقائية',
         settings: 'الإعدادات', gps: 'استخدام موقعي (GPS)', notifBtn: '🔔 تفعيل الإشعارات',
@@ -563,8 +667,14 @@
       },
       tr: {
         dir: 'ltr', lang: 'tr', title: 'Weather Map', now: 'Şimdi',
-        summaryTitle: 'Yerel Tahmin', wind: 'Rüzgar', rain: 'Yağış İhtimali',
+        hourlyTitle: 'Sonraki 24 Saat', summaryTitle: 'Yerel Tahmin',
+        feels: 'Hissedilen', humidity: 'Nem', wind: 'Rüzgar', rain: 'Yağış İhtimali',
         sunrise: 'Gün Doğumu', sunset: 'Gün Batımı',
+        updated: (t) => `Güncellendi: ${t}`,
+        tipRain: '☂️ Şemsiye alın, kaygan yollara dikkat edin.',
+        tipSnow: '🧥 Kalın giyinin, buzlanma olabilir.',
+        tipStorm: '⚡ Fırtına bekleniyor; açık alanlardan uzak durun.',
+        tipClear: '☀️ Dışarı çıkmak için uygun hava.',
         mapTitle: 'Kürdistan, Türkiye ve Avrupa Haritası', searchPlaceholder: 'Şehir ara...',
         quakesTitle: 'En Yakın Depremler (USGS Canlı)', newsTitle: 'Otomatik Hava ve Deprem Haberleri',
         settings: 'Ayarlar', gps: 'Konumumu Kullan (GPS)', notifBtn: '🔔 Bildirimleri Aç',
@@ -590,8 +700,14 @@
       },
       fa: {
         dir: 'rtl', lang: 'fa', title: 'Weather Map', now: 'اکنون',
-        summaryTitle: 'پیش‌بینی محلی', wind: 'باد', rain: 'احتمال بارش',
+        hourlyTitle: '۲۴ ساعت آینده', summaryTitle: 'پیش‌بینی محلی',
+        feels: 'دمای محسوس', humidity: 'رطوبت', wind: 'باد', rain: 'احتمال بارش',
         sunrise: 'طلوع آفتاب', sunset: 'غروب آفتاب',
+        updated: (t) => `به‌روزرسانی: ${t}`,
+        tipRain: '☂️ چتر همراه داشته باشید.',
+        tipSnow: '🧥 لباس گرم بپوشید و مراقب یخبندان باشید.',
+        tipStorm: '⚡ رعدوبرق؛ از فضاهای باز دوری کنید.',
+        tipClear: '☀️ هوای مناسب برای بیرون رفتن.',
         mapTitle: 'نقشه کردستان، ترکیه و اروپا', searchPlaceholder: 'جستجوی شهر...',
         quakesTitle: 'نزدیک‌ترین زلزله‌ها (USGS زنده)', newsTitle: 'اخبار خودکار هوا و زلزله',
         settings: 'تنظیمات', gps: 'استفاده از موقعیت من (GPS)', notifBtn: '🔔 فعال‌سازی اعلان‌ها',
@@ -617,8 +733,14 @@
       },
       de: {
         dir: 'ltr', lang: 'de', title: 'Weather Map', now: 'Jetzt',
-        summaryTitle: 'Lokale Vorhersage', wind: 'Wind', rain: 'Regenwahrscheinlichkeit',
+        hourlyTitle: 'Nächste 24 Stunden', summaryTitle: 'Lokale Vorhersage',
+        feels: 'Gefühlt', humidity: 'Luftfeuchte', wind: 'Wind', rain: 'Regenwahrscheinlichkeit',
         sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang',
+        updated: (t) => `Aktualisiert: ${t}`,
+        tipRain: '☂️ Regenschirm mitnehmen.',
+        tipSnow: '🧥 Warm anziehen, Glätte möglich.',
+        tipStorm: '⚡ Gewitter; offene Flächen meiden.',
+        tipClear: '☀️ Angenehmes Wetter für draußen.',
         mapTitle: 'Karte Kurdistan, Türkei & Europa', searchPlaceholder: 'Stadt suchen...',
         quakesTitle: 'Nächste Erdbeben (USGS Live)', newsTitle: 'Automatische Wetter- & Beben-News',
         settings: 'Einstellungen', gps: 'Meinen Standort nutzen (GPS)', notifBtn: '🔔 Benachrichtigungen aktivieren',
@@ -644,8 +766,14 @@
       },
       fr: {
         dir: 'ltr', lang: 'fr', title: 'Weather Map', now: 'Maintenant',
-        summaryTitle: 'Prévisions locales', wind: 'Vent', rain: 'Risque de pluie',
+        hourlyTitle: 'Prochaines 24 heures', summaryTitle: 'Prévisions locales',
+        feels: 'Ressenti', humidity: 'Humidité', wind: 'Vent', rain: 'Risque de pluie',
         sunrise: 'Lever du soleil', sunset: 'Coucher du soleil',
+        updated: (t) => `Mis à jour : ${t}`,
+        tipRain: '☂️ Prévoyez un parapluie.',
+        tipSnow: '🧥 Couvrez-vous, routes glissantes.',
+        tipStorm: '⚡ Orages ; évitez les zones exposées.',
+        tipClear: '☀️ Météo agréable pour sortir.',
         mapTitle: 'Carte Kurdistan, Turquie & Europe', searchPlaceholder: 'Rechercher une ville...',
         quakesTitle: 'Séismes proches (USGS Direct)', newsTitle: 'Alertes météo & séismes auto',
         settings: 'Paramètres', gps: 'Utiliser ma position (GPS)', notifBtn: '🔔 Activer les notifications',
@@ -675,8 +803,11 @@
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
     let autoJumpToNews = localStorage.getItem('wx_auto_jump') !== 'off';
     let floodEnabled = true;
+    let darkMapTiles = localStorage.getItem('wx_dark_map') !== 'off';
+    let newsFilter = 'all';
     let floodLayer = null;
     let pendingAlertTarget = null;
+    let allNewsItems = [];
 
     function tDict() { return TRANSLATIONS[currentLang] || TRANSLATIONS.badini; }
 
@@ -896,9 +1027,14 @@
       const d = tDict();
       document.documentElement.lang = d.lang; document.documentElement.dir = d.dir; document.title = d.title;
       document.getElementById('nowLabel').textContent = d.now;
-      document.querySelector('#tab-home .card .stat-title').textContent = d.summaryTitle;
-      const statTitles = document.querySelectorAll('#tab-home .grid-2 .stat-title');
-      if (statTitles.length >= 4) { statTitles[0].textContent = d.wind; statTitles[1].textContent = d.rain; statTitles[2].textContent = d.sunrise; statTitles[3].textContent = d.sunset; }
+      document.getElementById('hourlyTitle').textContent = d.hourlyTitle;
+      document.getElementById('summaryTitleLabel').textContent = d.summaryTitle;
+      document.getElementById('feelsTitle').textContent = d.feels;
+      document.getElementById('humidityTitle').textContent = d.humidity;
+      document.getElementById('windTitle').textContent = d.wind;
+      document.getElementById('rainTitle').textContent = d.rain;
+      document.getElementById('sunriseTitle').textContent = d.sunrise;
+      document.getElementById('sunsetTitle').textContent = d.sunset;
       document.getElementById('mapTitleLabel').textContent = d.mapTitle;
       document.getElementById('citySearchInput').placeholder = d.searchPlaceholder;
       document.getElementById('quakesTitleLabel').textContent = d.quakesTitle;
@@ -1050,15 +1186,38 @@
       } catch {}
     }
 
-    async function buildAutoNewsFeed() {
+    function renderFilteredNews() {
       const feedEl = document.getElementById('autoNewsFeed');
       if (!feedEl) return;
+      const d = tDict();
+      const filtered = newsFilter === 'all' ? allNewsItems : allNewsItems.filter(it => it.type === newsFilter);
+      if (!filtered.length) {
+        feedEl.innerHTML = `<div class="news-card">${d.newsEmpty}</div>`;
+        return;
+      }
+      feedEl.innerHTML = filtered.slice(0, 28).map((it, idx) => `
+        <div class="news-card" data-idx="${idx}">
+          <div class="news-head"><span>${it.title}</span><span>🗺️</span></div>
+          <div class="news-meta">${it.meta}</div>
+          <div class="news-time">${it.when}</div>
+        </div>
+      `).join('');
+
+      feedEl.querySelectorAll('.news-card[data-idx]').forEach(el => {
+        el.addEventListener('click', () => {
+          const it = filtered[Number(el.dataset.idx)];
+          if (it) openAlertTarget(it);
+        });
+      });
+    }
+
+    async function buildAutoNewsFeed() {
       const d = tDict();
       const items = [];
 
       latestQuakes.slice(0, 4).forEach(q => {
         const whenStr = formatDayHour(q.time);
-        items.push({ lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(whenStr) });
+        items.push({ type: 'quake', lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(whenStr) });
       });
 
       const sample = GLOBAL_PLACES.slice(0, 24);
@@ -1082,7 +1241,7 @@
             const firstRainTime = findFirstEventTime(hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time?.[0]}T12:00`;
             const whenStr = formatDayHour(firstRainTime);
             const title = d.newsFlood(p.name, p.country, rainSum);
-            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            items.push({ type: 'flood', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
             if (isNear) sendMobileAlert(`flood_${p.name}_${daily.time?.[0]}`, title, d.newsWhen(whenStr), target);
           }
 
@@ -1090,46 +1249,38 @@
             const tIso = findFirstEventTime(hourly, c => c >= 95) || `${daily.time?.[0]}T15:00`;
             const whenStr = formatDayHour(tIso);
             const title = d.newsStorm(p.name, p.country);
-            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            items.push({ type: 'weather', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
             if (isNear) sendMobileAlert(`storm_${p.name}_${tIso}`, title, d.newsWhen(whenStr), target);
           } else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) {
             const tIso = findFirstEventTime(hourly, c => (c >= 71 && c <= 77) || c === 85 || c === 86) || `${daily.time?.[0]}T10:00`;
             const whenStr = formatDayHour(tIso);
             const title = d.newsSnow(p.name, p.country);
-            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            items.push({ type: 'weather', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
             if (isNear) sendMobileAlert(`snow_${p.name}_${tIso}`, title, d.newsWhen(whenStr), target);
           } else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) {
             const tIso = findFirstEventTime(hourly, c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) || `${daily.time?.[0]}T12:00`;
             const whenStr = formatDayHour(tIso);
             const title = d.newsRain(p.name, p.country);
-            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            items.push({ type: 'weather', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
             if (isNear) sendMobileAlert(`rain_${p.name}_${tIso}`, title, d.newsWhen(whenStr), target);
           } else if (maxT - minT >= 14) {
             const whenStr = formatDayHour(`${daily.time?.[0]}T13:00`);
-            items.push({ ...target, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            items.push({ type: 'weather', ...target, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
           }
         });
       } catch {}
 
-      if (!items.length) {
-        feedEl.innerHTML = `<div class="news-card">${d.newsEmpty}</div>`;
-        return;
+      allNewsItems = items;
+      renderFilteredNews();
+    }
+
+    function applyMapTheme() {
+      document.body.classList.toggle('dark-tiles', darkMapTiles);
+      const btn = document.getElementById('btnMapTheme');
+      if (btn) {
+        btn.classList.toggle('active', darkMapTiles);
+        btn.textContent = darkMapTiles ? '🌑 Dark Map' : '☀️ Light Map';
       }
-
-      feedEl.innerHTML = items.slice(0, 28).map((it, idx) => `
-        <div class="news-card" data-idx="${idx}">
-          <div class="news-head"><span>${it.title}</span><span>🗺️</span></div>
-          <div class="news-meta">${it.meta}</div>
-          <div class="news-time">${it.when}</div>
-        </div>
-      `).join('');
-
-      feedEl.querySelectorAll('.news-card[data-idx]').forEach(el => {
-        el.addEventListener('click', () => {
-          const it = items[Number(el.dataset.idx)];
-          if (it) openAlertTarget(it);
-        });
-      });
     }
 
     function initMap() {
@@ -1137,6 +1288,7 @@
       map = L.map('map').setView([currentCoords.lat, currentCoords.lon], 6);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
       cityMarkersLayer = L.layerGroup().addTo(map);
+      applyMapTheme();
       map.on('moveend', () => refreshNearbyCities(false));
       loadRadarFrames(); loadEarthquakes(); refreshFloodMarkers(); refreshNearbyCities(true);
       updateMarker(currentCoords.lat, currentCoords.lon);
@@ -1203,6 +1355,24 @@
       marker = L.marker([lat, lon]).addTo(map).bindPopup(`${currentCoords.label} — ${temp}°`);
     }
 
+    function renderHourly() {
+      const h = weatherData?.hourly, row = document.getElementById('hourlyRow');
+      if (!h?.time || !row) return;
+      const now = Date.now();
+      let startIdx = h.time.findIndex(t => new Date(t).getTime() >= now);
+      if (startIdx < 0) startIdx = 0;
+      const slice = h.time.slice(startIdx, startIdx + 12);
+      row.innerHTML = slice.map((iso, i) => {
+        const idx = startIdx + i;
+        const dt = new Date(iso);
+        const hh = String(dt.getHours()).padStart(2, '0') + ':00';
+        const [icon] = codeInfo(h.weather_code?.[idx] ?? 0, 1);
+        const temp = Math.round(h.temperature_2m?.[idx] ?? 0);
+        const pop = h.precipitation_probability?.[idx] ?? 0;
+        return `<div class="hour-chip"><div>${hh}</div><div style="font-size:18px;margin:3px 0;">${icon}</div><div><strong>${temp}°</strong></div><div style="color:#93c5fd;">💧 ${pop}%</div></div>`;
+      }).join('');
+    }
+
     function renderDays() {
       const d = weatherData.daily, dict = tDict(), row = document.getElementById('daysRow');
       row.innerHTML = '';
@@ -1226,7 +1396,7 @@
     }
 
     function renderDay(idx) {
-      selectedDay = idx; renderDays();
+      selectedDay = idx; renderDays(); renderHourly();
       const dict = tDict(), d = weatherData.daily, c = weatherData.current, isDay = c.is_day ?? 1;
       const [cIcon, cText] = codeInfo(c.weather_code, isDay), [dIcon, dText] = codeInfo(d.weather_code[idx], 1);
       const activeCode = idx === 0 ? c.weather_code : d.weather_code[idx];
@@ -1238,16 +1408,26 @@
       document.getElementById('nowCond').textContent = `${cIcon} ${cText}`;
       document.getElementById('nowTemp').textContent = Math.round(c.temperature_2m) + '°';
       document.getElementById('summaryText').textContent = `${dText} — ${dict.max} ${dayTemp}° / ${dict.min} ${nightTemp}°`;
+      document.getElementById('feelsVal').textContent = Math.round(c.apparent_temperature ?? c.temperature_2m) + '°';
+      document.getElementById('humidityVal').textContent = (c.relative_humidity_2m ?? '--') + '%';
       document.getElementById('windVal').textContent = `${Math.round(idx === 0 ? c.wind_speed_10m : d.wind_speed_10m_max[idx])} ${dict.windUnit}`;
       document.getElementById('rainVal').textContent = `${d.precipitation_probability_max[idx] ?? 0}%`;
       document.getElementById('sunriseVal').textContent = (d.sunrise[idx] || '').slice(11, 16) || '--';
       document.getElementById('sunsetVal').textContent = (d.sunset[idx] || '').slice(11, 16) || '--';
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('updatedLabel').textContent = dict.updated(nowTime);
+
+      let tip = dict.tipClear;
+      if (activeCode >= 95) tip = dict.tipStorm;
+      else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) tip = dict.tipSnow;
+      else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) tip = dict.tipRain;
+      document.getElementById('smartTipText').textContent = tip;
     }
 
     async function loadWeather(lat, lon, label, switchToHome = true) {
       currentCoords = { lat, lon, label };
       document.getElementById('placeLabel').textContent = label;
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=auto`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=auto`;
       const res = await fetch(url);
       weatherData = await res.json();
       renderDay(0); loadEarthquakes();
@@ -1293,6 +1473,22 @@
       e.currentTarget.textContent = autoJumpToNews ? tDict().autoJumpOn : tDict().autoJumpOff;
     });
 
+    document.querySelectorAll('.news-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        newsFilter = btn.dataset.filter;
+        document.querySelectorAll('.news-filter').forEach(b => b.classList.toggle('active', b === btn));
+        renderFilteredNews();
+      });
+    });
+
+    document.querySelectorAll('.pin-city').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const lat = Number(btn.dataset.lat), lon = Number(btn.dataset.lon), label = btn.dataset.label;
+        await loadWeather(lat, lon, label, false);
+        if (map) { map.setView([lat, lon], 7); refreshNearbyCities(true); }
+      });
+    });
+
     document.getElementById('btnSearchCity').addEventListener('click', searchAnyCity);
     document.getElementById('citySearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchAnyCity(); });
     document.getElementById('btnToggleRadar').addEventListener('click', e => { radarEnabled = !radarEnabled; e.currentTarget.classList.toggle('active', radarEnabled); e.currentTarget.textContent = radarEnabled ? '🌧️ Radar: ON' : '🌧️ Radar: OFF'; showRadarFrame(radarIndex); });
@@ -1306,6 +1502,11 @@
       e.currentTarget.textContent = floodEnabled ? d.floodOn : d.floodOff;
       if (floodEnabled) refreshFloodMarkers();
       else if (floodLayer) { map.removeLayer(floodLayer); floodLayer = null; }
+    });
+    document.getElementById('btnMapTheme').addEventListener('click', () => {
+      darkMapTiles = !darkMapTiles;
+      localStorage.setItem('wx_dark_map', darkMapTiles ? 'on' : 'off');
+      applyMapTheme();
     });
     document.getElementById('btnScanArea').addEventListener('click', () => { refreshNearbyCities(true); refreshFloodMarkers(); });
     document.getElementById('btnRefreshNews').addEventListener('click', async () => { await loadEarthquakes(); buildAutoNewsFeed(); refreshFloodMarkers(); });
