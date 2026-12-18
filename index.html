@@ -58,6 +58,26 @@
       padding: 18px 14px 96px;
     }
 
+    .toast-banner {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      max-width: 780px;
+      margin: 0 auto;
+      background: rgba(11, 23, 48, 0.96);
+      border: 1px solid rgba(59, 130, 246, 0.7);
+      border-radius: 14px;
+      padding: 11px 14px;
+      z-index: 90;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
     .hero { text-align: center; margin-bottom: 14px; }
     .hero-icon { font-size: 56px; line-height: 1.1; }
     .hero-temp { font-size: 56px; font-weight: 700; }
@@ -157,11 +177,7 @@
       margin-inline-start: auto;
     }
 
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .search-input {
       flex: 1;
       background: rgba(255, 255, 255, 0.09);
@@ -181,9 +197,7 @@
       overflow: hidden;
       border: 1px solid var(--card-border);
     }
-
     #map { width: 100%; height: 100%; }
-
     #mapFxCanvas {
       position: absolute;
       inset: 0;
@@ -212,7 +226,6 @@
       margin-bottom: 10px;
       cursor: pointer;
     }
-    .news-card:hover { border-color: rgba(59, 130, 246, 0.7); }
     .news-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px; }
     .news-meta { font-size: 12px; color: var(--muted); }
 
@@ -273,6 +286,10 @@
 </head>
 <body>
   <canvas id="weatherFx"></canvas>
+  <div id="toastBanner" class="toast-banner hidden">
+    <span id="toastText"></span>
+    <button type="button" id="btnCloseToast" class="map-btn">✕</button>
+  </div>
 
   <main class="app">
     <section id="tab-home">
@@ -297,34 +314,20 @@
       </div>
 
       <div class="grid-2">
-        <div class="card">
-          <div class="stat-title">با</div>
-          <div id="windVal" class="stat-val">--</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">ئەگەرێ بارانێ</div>
-          <div id="rainVal" class="stat-val">--</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">هەلاتنا ڕۆژێ</div>
-          <div id="sunriseVal" class="stat-val">--</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">ئاڤابوونا ڕۆژێ</div>
-          <div id="sunsetVal" class="stat-val">--</div>
-        </div>
+        <div class="card"><div class="stat-title">با</div><div id="windVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title">ئەگەرێ بارانێ</div><div id="rainVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title">هەلاتنا ڕۆژێ</div><div id="sunriseVal" class="stat-val">--</div></div>
+        <div class="card"><div class="stat-title">ئاڤابوونا ڕۆژێ</div><div id="sunsetVal" class="stat-val">--</div></div>
       </div>
     </section>
 
     <section id="tab-cities" class="hidden">
       <div class="card">
-        <div id="mapTitleLabel" class="stat-title">نەخشەیێ کوردستانێ، تورکیا، ئەوروپا و هەمی دەولەتان</div>
-
+        <div id="mapTitleLabel" class="stat-title">نەخشەیێ کوردستانێ، تورکیا و ئەوروپا</div>
         <div class="search-row">
           <input id="citySearchInput" class="search-input" type="text" placeholder="Search city..." />
           <button type="button" id="btnSearchCity" class="map-btn active">🔎</button>
         </div>
-
         <div class="map-toolbar">
           <button type="button" id="btnToggleRadar" class="map-btn active">🌧️ Radar: ON</button>
           <button type="button" id="btnPlayRadar" class="map-btn">▶️ Play</button>
@@ -333,7 +336,6 @@
           <button type="button" id="btnScanArea" class="map-btn">🌡️ Scan View</button>
           <span id="radarTimeLabel" class="radar-time">--:--</span>
         </div>
-
         <div class="map-wrap">
           <div id="map"></div>
           <canvas id="mapFxCanvas"></canvas>
@@ -348,9 +350,12 @@
 
     <section id="tab-news" class="hidden">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
           <div id="newsTitleLabel" class="stat-title" style="margin:0;">نووچەیێن خۆکار</div>
-          <button type="button" id="btnRefreshNews" class="map-btn active">🔄</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btnAlertsToggle" class="map-btn active">🔔 Alerts: ON</button>
+            <button type="button" id="btnRefreshNews" class="map-btn active">🔄</button>
+          </div>
         </div>
         <div id="autoNewsFeed">...</div>
       </div>
@@ -359,9 +364,10 @@
     <section id="tab-settings" class="hidden">
       <div class="card">
         <div id="settingsTitle" class="stat-title">Settings</div>
-        <button id="btnLocate" class="pill" style="color:#fff;cursor:pointer;margin-bottom:14px;">
-          Use My Location (GPS)
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button id="btnLocate" class="pill" style="color:#fff;cursor:pointer;">Use My Location (GPS)</button>
+          <button id="btnEnableNotif" class="pill" style="color:#fff;cursor:pointer;">🔔 Enable Notifications</button>
+        </div>
 
         <div id="langLabel" class="stat-title" style="margin-top:6px;">Language</div>
         <div id="langGrid" class="lang-grid">
@@ -388,7 +394,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const GLOBAL_PLACES = [
-      // Kurdistan
       { name: 'Duhok', country: 'Kurdistan', lat: 36.8669, lon: 42.9503 },
       { name: 'Zakho', country: 'Kurdistan', lat: 37.1436, lon: 42.6819 },
       { name: 'Akre', country: 'Kurdistan', lat: 36.7372, lon: 43.8894 },
@@ -405,65 +410,20 @@
       { name: 'Sanandaj', country: 'Kurdistan', lat: 35.3144, lon: 46.9988 },
       { name: 'Kermanshah', country: 'Kurdistan', lat: 34.3142, lon: 47.0650 },
       { name: 'Qamishli', country: 'Kurdistan', lat: 37.0522, lon: 41.2314 },
-
-      // Turkey
       { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784 },
       { name: 'Ankara', country: 'Turkey', lat: 39.9334, lon: 32.8597 },
       { name: 'Izmir', country: 'Turkey', lat: 38.4237, lon: 27.1428 },
-      { name: 'Bursa', country: 'Turkey', lat: 40.1885, lon: 29.0610 },
       { name: 'Antalya', country: 'Turkey', lat: 36.8969, lon: 30.7133 },
-      { name: 'Adana', country: 'Turkey', lat: 37.0000, lon: 35.3213 },
-      { name: 'Mersin', country: 'Turkey', lat: 36.8121, lon: 34.6415 },
-      { name: 'Gaziantep', country: 'Turkey', lat: 37.0662, lon: 37.3833 },
-      { name: 'Konya', country: 'Turkey', lat: 37.8746, lon: 32.4932 },
-      { name: 'Kayseri', country: 'Turkey', lat: 38.7312, lon: 35.4787 },
       { name: 'Trabzon', country: 'Turkey', lat: 41.0027, lon: 39.7168 },
-      { name: 'Samsun', country: 'Turkey', lat: 41.2867, lon: 36.3300 },
       { name: 'Erzurum', country: 'Turkey', lat: 39.9055, lon: 41.2658 },
-      { name: 'Malatya', country: 'Turkey', lat: 38.3552, lon: 38.3095 },
-      { name: 'Eskisehir', country: 'Turkey', lat: 39.7767, lon: 30.5206 },
-
-      // Europe
       { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276 },
-      { name: 'Manchester', country: 'UK', lat: 53.4808, lon: -2.2426 },
       { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522 },
-      { name: 'Lyon', country: 'France', lat: 45.7640, lon: 4.8357 },
-      { name: 'Marseille', country: 'France', lat: 43.2965, lon: 5.3698 },
       { name: 'Berlin', country: 'Germany', lat: 52.5200, lon: 13.4050 },
-      { name: 'Munich', country: 'Germany', lat: 48.1351, lon: 11.5820 },
-      { name: 'Hamburg', country: 'Germany', lat: 53.5511, lon: 9.9937 },
-      { name: 'Frankfurt', country: 'Germany', lat: 50.1109, lon: 8.6821 },
       { name: 'Rome', country: 'Italy', lat: 41.9028, lon: 12.4964 },
-      { name: 'Milan', country: 'Italy', lat: 45.4642, lon: 9.1900 },
       { name: 'Madrid', country: 'Spain', lat: 40.4168, lon: -3.7038 },
-      { name: 'Barcelona', country: 'Spain', lat: 41.3874, lon: 2.1686 },
-      { name: 'Vienna', country: 'Austria', lat: 48.2082, lon: 16.3738 },
-      { name: 'Zurich', country: 'Switzerland', lat: 47.3769, lon: 8.5417 },
-      { name: 'Brussels', country: 'Belgium', lat: 50.8503, lon: 4.3517 },
-      { name: 'Amsterdam', country: 'Netherlands', lat: 52.3676, lon: 4.9041 },
       { name: 'Stockholm', country: 'Sweden', lat: 59.3293, lon: 18.0686 },
-      { name: 'Oslo', country: 'Norway', lat: 59.9139, lon: 10.7522 },
-      { name: 'Copenhagen', country: 'Denmark', lat: 55.6761, lon: 12.5683 },
-      { name: 'Helsinki', country: 'Finland', lat: 60.1699, lon: 24.9384 },
-      { name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122 },
-      { name: 'Prague', country: 'Czechia', lat: 50.0755, lon: 14.4378 },
-      { name: 'Budapest', country: 'Hungary', lat: 47.4979, lon: 19.0402 },
-      { name: 'Athens', country: 'Greece', lat: 37.9838, lon: 23.7275 },
-      { name: 'Bucharest', country: 'Romania', lat: 44.4268, lon: 26.1025 },
-      { name: 'Sofia', country: 'Bulgaria', lat: 42.6977, lon: 23.3219 },
-      { name: 'Lisbon', country: 'Portugal', lat: 38.7223, lon: -9.1393 },
-      { name: 'Dublin', country: 'Ireland', lat: 53.3498, lon: -6.2603 },
-      { name: 'Kyiv', country: 'Ukraine', lat: 50.4501, lon: 30.5234 },
-
-      // Middle East & World
       { name: 'Baghdad', country: 'Iraq', lat: 33.3152, lon: 44.3661 },
-      { name: 'Tehran', country: 'Iran', lat: 35.6892, lon: 51.3890 },
-      { name: 'Damascus', country: 'Syria', lat: 33.5138, lon: 36.2765 },
-      { name: 'Amman', country: 'Jordan', lat: 31.9454, lon: 35.9284 },
-      { name: 'Riyadh', country: 'Saudi Arabia', lat: 24.7136, lon: 46.6753 },
-      { name: 'Cairo', country: 'Egypt', lat: 30.0444, lon: 31.2357 },
-      { name: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503 },
-      { name: 'Washington', country: 'USA', lat: 38.9072, lon: -77.0369 }
+      { name: 'Tehran', country: 'Iran', lat: 35.6892, lon: 51.3890 }
     ];
 
     const TRANSLATIONS = {
@@ -473,7 +433,8 @@
         sunrise: 'هەلاتنا ڕۆژێ', sunset: 'ئاڤابوونا ڕۆژێ',
         mapTitle: 'نەخشەیێ کوردستانێ، تورکیا و ئەوروپا', searchPlaceholder: 'ل باژێرەکێ بگەڕێ...',
         quakesTitle: 'نێزیکترین عەردلەرزە (USGS Live)', newsTitle: 'نووچەیێن خۆکار',
-        settings: 'ڕێکخستن', gps: 'بکارئینانا جهێ من (GPS)', language: 'زمان',
+        settings: 'ڕێکخستن', gps: 'بکارئینانا جهێ من (GPS)', notifBtn: '🔔 چالاککرنا نۆتیفیکەیشنێ',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'باژێر', tabNews: 'نووچە', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/دەمژمێر',
         days: ['ئێکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'ئەینی', 'شەمبی'],
@@ -493,7 +454,8 @@
         sunrise: 'هەڵاتنی خۆر', sunset: 'ئاوابوونی خۆر',
         mapTitle: 'نەخشەی کوردستان، تورکیا و ئەوروپا', searchPlaceholder: 'بەدوای شارێکدا بگەڕێ...',
         quakesTitle: 'نزیکترین بوومەلەرزە (USGS Live)', newsTitle: 'هەواڵە خۆکارەکان',
-        settings: 'ڕێکخستن', gps: 'بەکارهێنانی شوێنی من (GPS)', language: 'زمان',
+        settings: 'ڕێکخستن', gps: 'بەکارهێنانی شوێنی من (GPS)', notifBtn: '🔔 چالاککردنی ئاگاداری',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'شارەکان', tabNews: 'هەواڵ', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/کاتژمێر',
         days: ['یەکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'هەینی', 'شەممە'],
@@ -513,7 +475,8 @@
         sunrise: 'Sunrise', sunset: 'Sunset',
         mapTitle: 'Kurdistan, Turkey & Europe Map', searchPlaceholder: 'Search any city...',
         quakesTitle: 'Nearest Earthquakes (USGS Live)', newsTitle: 'Auto Weather & Quake Alerts',
-        settings: 'Settings', gps: 'Use My Location (GPS)', language: 'Language',
+        settings: 'Settings', gps: 'Use My Location (GPS)', notifBtn: '🔔 Enable Notifications',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Language',
         tabHome: 'Home', tabCities: 'Cities', tabNews: 'News', tabSettings: 'Settings',
         dayLabel: 'Day', nightLabel: 'Night', max: 'High', min: 'Low', windUnit: 'km/h',
         days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
@@ -533,7 +496,8 @@
         sunrise: 'الشروق', sunset: 'الغروب',
         mapTitle: 'خريطة كردستان وتركيا وأوروبا', searchPlaceholder: 'ابحث عن مدينة...',
         quakesTitle: 'أقرب الزلازل (USGS مباشر)', newsTitle: 'تنبيهات الطقس والزلازل التلقائية',
-        settings: 'الإعدادات', gps: 'استخدام موقعي (GPS)', language: 'اللغة',
+        settings: 'الإعدادات', gps: 'استخدام موقعي (GPS)', notifBtn: '🔔 تفعيل الإشعارات',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'اللغة',
         tabHome: 'الرئيسية', tabCities: 'المدن', tabNews: 'الأخبار', tabSettings: 'الإعدادات',
         dayLabel: 'نهار', nightLabel: 'ليل', max: 'العظمى', min: 'الصغرى', windUnit: 'كم/س',
         days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
@@ -553,7 +517,8 @@
         sunrise: 'Gün Doğumu', sunset: 'Gün Batımı',
         mapTitle: 'Kürdistan, Türkiye ve Avrupa Haritası', searchPlaceholder: 'Şehir ara...',
         quakesTitle: 'En Yakın Depremler (USGS Canlı)', newsTitle: 'Otomatik Hava ve Deprem Haberleri',
-        settings: 'Ayarlar', gps: 'Konumumu Kullan (GPS)', language: 'Dil',
+        settings: 'Ayarlar', gps: 'Konumumu Kullan (GPS)', notifBtn: '🔔 Bildirimleri Aç',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Dil',
         tabHome: 'Ana Sayfa', tabCities: 'Şehirler', tabNews: 'Haberler', tabSettings: 'Ayarlar',
         dayLabel: 'Gündüz', nightLabel: 'Gece', max: 'En Yüksek', min: 'En Düşük', windUnit: 'km/sa',
         days: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
@@ -573,7 +538,8 @@
         sunrise: 'طلوع آفتاب', sunset: 'غروب آفتاب',
         mapTitle: 'نقشه کردستان، ترکیه و اروپا', searchPlaceholder: 'جستجوی شهر...',
         quakesTitle: 'نزدیک‌ترین زلزله‌ها (USGS زنده)', newsTitle: 'اخبار خودکار هوا و زلزله',
-        settings: 'تنظیمات', gps: 'استفاده از موقعیت من (GPS)', language: 'زبان',
+        settings: 'تنظیمات', gps: 'استفاده از موقعیت من (GPS)', notifBtn: '🔔 فعال‌سازی اعلان‌ها',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'زبان',
         tabHome: 'خانه', tabCities: 'شهرها', tabNews: 'اخبار', tabSettings: 'تنظیمات',
         dayLabel: 'روز', nightLabel: 'شب', max: 'بیشینه', min: 'کمینه', windUnit: 'کیلومتر/ساعت',
         days: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'],
@@ -593,7 +559,8 @@
         sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang',
         mapTitle: 'Karte Kurdistan, Türkei & Europa', searchPlaceholder: 'Stadt suchen...',
         quakesTitle: 'Nächste Erdbeben (USGS Live)', newsTitle: 'Automatische Wetter- & Beben-News',
-        settings: 'Einstellungen', gps: 'Meinen Standort nutzen (GPS)', language: 'Sprache',
+        settings: 'Einstellungen', gps: 'Meinen Standort nutzen (GPS)', notifBtn: '🔔 Benachrichtigungen aktivieren',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Sprache',
         tabHome: 'Start', tabCities: 'Städte', tabNews: 'News', tabSettings: 'Einstellungen',
         dayLabel: 'Tag', nightLabel: 'Nacht', max: 'Max', min: 'Min', windUnit: 'km/h',
         days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
@@ -613,7 +580,8 @@
         sunrise: 'Lever du soleil', sunset: 'Coucher du soleil',
         mapTitle: 'Carte Kurdistan, Turquie & Europe', searchPlaceholder: 'Rechercher une ville...',
         quakesTitle: 'Séismes proches (USGS Direct)', newsTitle: 'Alertes météo & séismes auto',
-        settings: 'Paramètres', gps: 'Utiliser ma position (GPS)', language: 'Langue',
+        settings: 'Paramètres', gps: 'Utiliser ma position (GPS)', notifBtn: '🔔 Activer les notifications',
+        alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF', language: 'Langue',
         tabHome: 'Accueil', tabCities: 'Villes', tabNews: 'Actus', tabSettings: 'Paramètres',
         dayLabel: 'Jour', nightLabel: 'Nuit', max: 'Max', min: 'Min', windUnit: 'km/h',
         days: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
@@ -630,6 +598,7 @@
     };
 
     let currentLang = localStorage.getItem('wx_lang') || 'badini';
+    let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
     function tDict() { return TRANSLATIONS[currentLang] || TRANSLATIONS.badini; }
 
     const WeatherFX = (() => {
@@ -761,10 +730,39 @@
     let quakesEnabled = true, latestQuakes = [];
     const tempCache = new Map();
 
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => banner.classList.add('hidden'), 6000);
+    }
+
+    async function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('Notifications API is not supported on this browser.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      showToast(perm === 'granted' ? '🔔 Notifications enabled!' : '🔕 Permission not granted.');
+    }
+
+    function sendMobileAlert(key, title, body) {
+      if (!alertsEnabled) return;
+      const seenKey = `wx_alert_${key}`;
+      const last = Number(localStorage.getItem(seenKey) || 0);
+      if (Date.now() - last < 6 * 60 * 60 * 1000) return;
+      localStorage.setItem(seenKey, String(Date.now()));
+
+      showToast(`${title} — ${body}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body, icon: './icon.png' }); } catch {}
+      }
+    }
+
     function distanceKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
       return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
@@ -795,6 +793,8 @@
       document.getElementById('newsTitleLabel').textContent = d.newsTitle;
       document.getElementById('settingsTitle').textContent = d.settings;
       document.getElementById('btnLocate').textContent = d.gps;
+      document.getElementById('btnEnableNotif').textContent = d.notifBtn;
+      document.getElementById('btnAlertsToggle').textContent = alertsEnabled ? d.alertsOn : d.alertsOff;
       document.getElementById('langLabel').textContent = d.language;
       const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
       document.querySelectorAll('.nav-btn').forEach(btn => { if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab]; });
@@ -848,6 +848,7 @@
         const res = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson');
         const data = await res.json();
         latestQuakes = (data.features || []).map(f => ({
+          id: f.id,
           mag: Number(f.properties?.mag ?? 0).toFixed(1),
           place: f.properties?.place || 'Unknown',
           lon: f.geometry?.coordinates?.[0], lat: f.geometry?.coordinates?.[1]
@@ -855,6 +856,12 @@
 
         latestQuakes.forEach(q => { q.distKm = distanceKm(currentCoords.lat, currentCoords.lon, q.lat, q.lon); });
         latestQuakes.sort((a, b) => a.distKm - b.distKm);
+
+        const nearest = latestQuakes[0];
+        if (nearest && nearest.distKm <= 600 && Number(nearest.mag) >= 3.0) {
+          const d = tDict();
+          sendMobileAlert(`quake_${nearest.id}`, d.newsQuake(nearest.mag, nearest.place), d.newsDist(nearest.distKm));
+        }
 
         renderQuakesList();
         renderQuakeMarkers();
@@ -881,14 +888,10 @@
       const items = [];
 
       latestQuakes.slice(0, 4).forEach(q => {
-        items.push({
-          lat: q.lat, lon: q.lon, label: q.place,
-          title: d.newsQuake(q.mag, q.place),
-          meta: d.newsDist(q.distKm)
-        });
+        items.push({ lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm) });
       });
 
-      const sample = GLOBAL_PLACES.slice(0, 48);
+      const sample = GLOBAL_PLACES.slice(0, 30);
       try {
         const lats = sample.map(p => p.lat).join(','), lons = sample.map(p => p.lon).join(',');
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
@@ -896,19 +899,29 @@
         const list = Array.isArray(json) ? json : [json];
 
         list.forEach((entry, i) => {
-          const p = sample[i];
-          const daily = entry?.daily;
+          const p = sample[i], daily = entry?.daily;
           if (!p || !daily?.weather_code) return;
           const activeCode = Math.max(daily.weather_code[0] ?? 0, daily.weather_code[1] ?? 0);
-          const maxT = Math.round(daily.temperature_2m_max?.[0] ?? 0);
-          const minT = Math.round(daily.temperature_2m_min?.[0] ?? 0);
+          const maxT = Math.round(daily.temperature_2m_max?.[0] ?? 0), minT = Math.round(daily.temperature_2m_min?.[0] ?? 0);
 
           if (activeCode >= 95) {
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title: d.newsStorm(p.name, p.country), meta: d.newsTempRange(minT, maxT) });
+            const title = d.newsStorm(p.name, p.country);
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT) });
+            if (p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250) {
+              sendMobileAlert(`storm_${p.name}`, title, d.newsTempRange(minT, maxT));
+            }
           } else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) {
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title: d.newsSnow(p.name, p.country), meta: d.newsTempRange(minT, maxT) });
+            const title = d.newsSnow(p.name, p.country);
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT) });
+            if (p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250) {
+              sendMobileAlert(`snow_${p.name}`, title, d.newsTempRange(minT, maxT));
+            }
           } else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) {
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title: d.newsRain(p.name, p.country), meta: d.newsTempRange(minT, maxT) });
+            const title = d.newsRain(p.name, p.country);
+            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT) });
+            if (p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250) {
+              sendMobileAlert(`rain_${p.name}`, title, d.newsTempRange(minT, maxT));
+            }
           } else if (maxT - minT >= 14) {
             items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT) });
           }
@@ -1074,6 +1087,15 @@
       );
     }
 
+    document.getElementById('btnCloseToast').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
+    document.getElementById('btnEnableNotif').addEventListener('click', requestNotificationPermission);
+    document.getElementById('btnAlertsToggle').addEventListener('click', e => {
+      alertsEnabled = !alertsEnabled;
+      localStorage.setItem('wx_alerts', alertsEnabled ? 'on' : 'off');
+      e.currentTarget.classList.toggle('active', alertsEnabled);
+      e.currentTarget.textContent = alertsEnabled ? tDict().alertsOn : tDict().alertsOff;
+    });
+
     document.getElementById('btnSearchCity').addEventListener('click', searchAnyCity);
     document.getElementById('citySearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchAnyCity(); });
     document.getElementById('btnToggleRadar').addEventListener('click', e => { radarEnabled = !radarEnabled; e.currentTarget.classList.toggle('active', radarEnabled); e.currentTarget.textContent = radarEnabled ? '🌧️ Radar: ON' : '🌧️ Radar: OFF'; showRadarFrame(radarIndex); });
@@ -1098,6 +1120,7 @@
     applyLanguage(currentLang);
     locateAuto(false);
     loadEarthquakes().then(buildAutoNewsFeed);
+    setInterval(() => { loadEarthquakes().then(buildAutoNewsFeed); }, 15 * 60 * 1000);
   </script>
 </body>
 </html>
