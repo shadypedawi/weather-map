@@ -325,6 +325,11 @@
           </label>
           <button type="button" id="btnToggleFx" class="map-btn active">✨ FX: ON</button>
           <button type="button" id="btnToggleSound" class="map-btn active">🔊 Sound: ON</button>
+          <button type="button" class="map-btn sound-test" data-sound="rain">🌧️ Rain</button>
+          <button type="button" class="map-btn sound-test" data-sound="snow">❄️ Snow</button>
+          <button type="button" class="map-btn sound-test" data-sound="storm">⛈️ Storm</button>
+          <button type="button" class="map-btn sound-test" data-sound="flood">🌊 Flood</button>
+          <button type="button" class="map-btn sound-test" data-sound="stop">⏹️ Stop</button>
           <button type="button" id="btnTogglePmLayer" class="map-btn active">🧪 PM2.5/10: ON</button>
           <button type="button" id="btnToggleQuakes" class="map-btn active">🌋 Quakes: ON</button>
           <button type="button" id="btnToggleFlood" class="map-btn active">🌊 Flood: ON</button>
@@ -403,7 +408,7 @@
           <button type="button" class="lang-btn" data-lang="fr">French</button>
         </div>
         <div class="news-meta" style="margin-top:14px;">
-          Version: wx-map-v7 • Sources: Open-Meteo (Weather, AQI & PM) • RainViewer (Radar) • USGS (Earthquakes)
+          Version: wx-map-v8 • Sources: Open-Meteo (Weather, AQI & PM) • RainViewer (Radar) • USGS (Earthquakes)
         </div>
       </div>
     </section>
@@ -609,44 +614,158 @@
     let crowdReports = JSON.parse(localStorage.getItem('wx_crowd') || '[]');
 
     const WeatherSound = (() => {
-      let ctx = null, lastPlayed = 0;
+      let ctx = null, masterGain = null, noiseSource = null, currentMode = 'off';
+      let thunderTimer = null, floodPulseTimer = null;
+
       function isQuietNow() {
         if (!quietHours) return false;
         const h = new Date().getHours();
         return h >= 23 || h < 6;
       }
-      function playTone(type) {
-        if (!soundEnabled || batterySaver || isQuietNow()) return;
-        const nowMs = Date.now();
-        if (nowMs - lastPlayed < 4500) return;
-        lastPlayed = nowMs;
-        try {
-          ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-          if (ctx.state === 'suspended') ctx.resume();
-          const osc = ctx.createOscillator(), gain = ctx.createGain();
-          if (type === 'storm') {
-            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(95, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.55);
-            gain.gain.setValueAtTime(0.08, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-          } else if (type === 'flood') {
-            osc.type = 'triangle'; osc.frequency.setValueAtTime(520, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(260, ctx.currentTime + 0.35);
-            gain.gain.setValueAtTime(0.06, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
-          } else if (type === 'snow') {
-            osc.type = 'sine'; osc.frequency.setValueAtTime(660, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.25);
-            gain.gain.setValueAtTime(0.03, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
-          } else {
-            osc.type = 'sine'; osc.frequency.setValueAtTime(340, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(190, ctx.currentTime + 0.22);
-            gain.gain.setValueAtTime(0.04, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
-          }
-          osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.62);
-        } catch {}
+
+      function createNoiseBuffer(audioCtx) {
+        const len = audioCtx.sampleRate * 3;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2 + white * 0.18) * 0.25;
+        }
+        return buf;
       }
+
+      function ensureContext() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function clearTimers() {
+        clearInterval(thunderTimer); thunderTimer = null;
+        clearInterval(floodPulseTimer); floodPulseTimer = null;
+      }
+
+      function playThunderBurst() {
+        if (!ctx || !masterGain || !soundEnabled || batterySaver || isQuietNow()) return;
+        const now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx);
+        src.loop = false;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(240, now);
+        filter.frequency.exponentialRampToValueAtTime(55, now + 2.2);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.45, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+
+        src.connect(filter); filter.connect(g); g.connect(masterGain);
+        src.start(now); src.stop(now + 2.5);
+      }
+
+      function playFloodPulse() {
+        if (!ctx || !masterGain || !soundEnabled || batterySaver || isQuietNow()) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(330, now + 0.18);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.14, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+
+      function stop() {
+        clearTimers();
+        currentMode = 'off';
+        if (noiseSource) {
+          try { noiseSource.stop(); noiseSource.disconnect(); } catch {}
+          noiseSource = null;
+        }
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
+        }
+      }
+
+      function startMode(mode) {
+        if (!soundEnabled || batterySaver || isQuietNow()) { stop(); return; }
+        if (currentMode === mode && noiseSource) return;
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+
+        stop();
+        currentMode = mode;
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = createNoiseBuffer(audioCtx);
+        src.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        const modeGain = audioCtx.createGain();
+
+        if (mode === 'flood') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 340;
+          modeGain.gain.value = 0.55;
+          floodPulseTimer = setInterval(playFloodPulse, 4200);
+          playFloodPulse();
+        } else if (mode === 'storm') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 1150;
+          filter.Q.value = 0.65;
+          modeGain.gain.value = 0.42;
+          thunderTimer = setInterval(() => { if (Math.random() < 0.65) playThunderBurst(); }, 6500);
+          playThunderBurst();
+        } else if (mode === 'snow') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 520;
+          modeGain.gain.value = 0.24;
+        } else if (mode === 'rain') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 1450;
+          filter.Q.value = 0.7;
+          modeGain.gain.value = 0.36;
+        } else {
+          return;
+        }
+
+        src.connect(filter);
+        filter.connect(modeGain);
+        modeGain.connect(masterGain);
+        masterGain.gain.setTargetAtTime(0.75, audioCtx.currentTime, 0.25);
+        src.start();
+        noiseSource = src;
+      }
+
       function playForCode(code = 0, hasFlood = false) {
-        if (hasFlood) playTone('flood');
-        else if (code >= 95) playTone('storm');
-        else if ((code >= 71 && code <= 77) || code === 85 || code === 86) playTone('snow');
-        else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) playTone('rain');
+        if (hasFlood) return startMode('flood');
+        if (code >= 95) return startMode('storm');
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return startMode('snow');
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return startMode('rain');
+        stop();
       }
-      return { playForCode, playTone };
+
+      function playTone(type) {
+        startMode(type || 'rain');
+      }
+
+      return { playForCode, playTone, stop };
     })();
 
     function tDict() { return TRANSLATIONS[currentLang] || BASE_BADINI; }
@@ -1363,6 +1482,7 @@
         tag.addTo(cityMarkersLayer);
       }
       MapFX.setMode(maxCode);
+      WeatherSound.playForCode(maxCode, floodEnabled && Boolean(floodLayer));
     }
 
     async function searchAnyCity() {
@@ -1417,13 +1537,27 @@
       localStorage.setItem('wx_radar_opacity', String(e.target.value));
       if (radarLayer) radarLayer.setOpacity(radarOpacity);
     });
-    document.getElementById('btnToggleSound').addEventListener('click', () => { soundEnabled = !soundEnabled; localStorage.setItem('wx_sound', soundEnabled ? 'on' : 'off'); applyVisualModes(); if (soundEnabled) WeatherSound.playTone('snow'); });
+    document.getElementById('btnToggleSound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('wx_sound', soundEnabled ? 'on' : 'off');
+      applyVisualModes();
+      if (!soundEnabled) WeatherSound.stop();
+      else if (weatherData) WeatherSound.playForCode(weatherData.current.weather_code, (weatherData.daily?.precipitation_sum?.[todayIndex] ?? 0) >= 30);
+    });
+    document.querySelectorAll('.sound-test').forEach(btn => btn.addEventListener('click', () => {
+      const mode = btn.dataset.sound;
+      if (mode === 'stop') { WeatherSound.stop(); return; }
+      soundEnabled = true;
+      localStorage.setItem('wx_sound', 'on');
+      applyVisualModes();
+      WeatherSound.playTone(mode);
+    }));
     document.getElementById('btnTogglePmLayer').addEventListener('click', e => { pmLayerEnabled = !pmLayerEnabled; e.currentTarget.classList.toggle('active', pmLayerEnabled); refreshPmLayer(); });
     document.getElementById('btnUnitToggle').addEventListener('click', () => { tempUnit = tempUnit === 'C' ? 'F' : 'C'; localStorage.setItem('wx_unit', tempUnit); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnWindUnitToggle').addEventListener('click', () => { windUnitMode = windUnitMode === 'kmh' ? 'ms' : windUnitMode === 'ms' ? 'mph' : 'kmh'; localStorage.setItem('wx_wind_unit', windUnitMode); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnCalmNightToggle').addEventListener('click', () => { calmNight = !calmNight; localStorage.setItem('wx_calm_night', calmNight ? 'on' : 'off'); applyVisualModes(); });
-    document.getElementById('btnQuietHoursToggle').addEventListener('click', () => { quietHours = !quietHours; localStorage.setItem('wx_quiet_hours', quietHours ? 'on' : 'off'); applyVisualModes(); });
-    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); applyVisualModes(); if (weatherData) WeatherFX.setWeather(weatherData.current.weather_code, weatherData.current.is_day); });
+    document.getElementById('btnQuietHoursToggle').addEventListener('click', () => { quietHours = !quietHours; localStorage.setItem('wx_quiet_hours', quietHours ? 'on' : 'off'); applyVisualModes(); if (quietHours) WeatherSound.stop(); });
+    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); applyVisualModes(); if (batterySaver) WeatherSound.stop(); if (weatherData) WeatherFX.setWeather(weatherData.current.weather_code, weatherData.current.is_day); });
     document.getElementById('btnResetCache').addEventListener('click', async () => {
       localStorage.clear();
       if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
