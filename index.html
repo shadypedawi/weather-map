@@ -441,25 +441,88 @@
       }
     }
 
-    function initMap() {
-      if (map) return;
-      map = L.map('map').setView([currentCoords.lat, currentCoords.lon], 8);
-      baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OSM &copy; CARTO' }).addTo(map);
-      satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri' });
-      map.on('click', e => loadWeather(e.latlng.lat, e.latlng.lng, '', true));
-      if (weatherData) updateMarker(currentCoords.lat, currentCoords.lon);
-    }
+  
 
-    function toggleLayer() {
-      if (!map) initMap();
-      const l = t();
-      if (!isSat) {
-        map.removeLayer(baseLayer); satLayer.addTo(map);
-        document.getElementById('layerBtn').textContent = l.map; isSat = true;
-      } else {
-        map.removeLayer(satLayer); baseLayer.addTo(map);
-        document.getElementById('layerBtn').textContent = l.sat; isSat = false;
-      }
+function initMap() {
+  if (map) return;
+  map = L.map('map').setView([currentCoords.lat, currentCoords.lon], 6);
+
+  baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OSM &copy; CARTO'
+  }).addTo(map);
+
+  satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '&copy; Esri'
+  });
+
+  labelsLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+    pane: 'overlayPane'
+  });
+
+  cityMarkersLayer = L.layerGroup().addTo(map);
+
+  map.on('click', e => loadWeather(e.latlng.lat, e.latlng.lng, '', true));
+  map.on('moveend zoomend', refreshNearbyCities);
+
+  if (weatherData) updateMarker(currentCoords.lat, currentCoords.lon);
+  refreshNearbyCities();
+}
+
+function toggleLayer() {
+  if (!map) initMap();
+  const l = t();
+  if (!isSat) {
+    map.removeLayer(baseLayer);
+    satLayer.addTo(map);
+    labelsLayer.addTo(map);
+    document.getElementById('layerBtn').textContent = l.map;
+    isSat = true;
+  } else {
+    map.removeLayer(satLayer);
+    map.removeLayer(labelsLayer);
+    baseLayer.addTo(map);
+    document.getElementById('layerBtn').textContent = l.sat;
+    isSat = false;
+  }
+}
+
+const MAJOR_PLACES = [
+  { name: 'Duhok', country: 'Iraq', lat: 36.8669, lon: 42.9503 },
+  { name: 'Erbil', country: 'Iraq', lat: 36.1911, lon: 44.0092 },
+  { name: 'Sulaymaniyah', country: 'Iraq', lat: 35.5558, lon: 45.4351 },
+  { name: 'Baghdad', country: 'Iraq', lat: 33.3152, lon: 44.3661 },
+  { name: 'Ankara', country: 'Turkey', lat: 39.9334, lon: 32.8597 },
+  { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784 },
+  { name: 'Tehran', country: 'Iran', lat: 35.6892, lon: 51.3890 },
+  { name: 'Damascus', country: 'Syria', lat: 33.5138, lon: 36.2765 },
+  { name: 'Amman', country: 'Jordan', lat: 31.9454, lon: 35.9284 },
+  { name: 'Riyadh', country: 'Saudi Arabia', lat: 24.7136, lon: 46.6753 },
+  { name: 'Cairo', country: 'Egypt', lat: 30.0444, lon: 31.2357 },
+  { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276 }
+];
+
+async function refreshNearbyCities() {
+  if (!map || !cityMarkersLayer) return;
+  const bounds = map.getBounds();
+  const visible = MAJOR_PLACES.filter(p => bounds.contains([p.lat, p.lon])).slice(0, 8);
+  cityMarkersLayer.clearLayers();
+
+  for (const p of visible) {
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m&timezone=auto`);
+      const j = await r.json();
+      const temp = Math.round(j.current?.temperature_2m ?? 0);
+      const tag = L.marker([p.lat, p.lon], {
+        icon: L.divIcon({
+          className: 'city-tag',
+          html: `<div style="background:rgba(9,22,46,.88);color:#fff;padding:3px 7px;border-radius:8px;font-size:11px;white-space:nowrap;border:1px solid rgba(255,255,255,.25);">${p.name}, ${p.country} • ${temp}°</div>`
+        })
+      });
+      tag.on('click', () => loadWeather(p.lat, p.lon, `${p.name}, ${p.country}`, false));
+      tag.addTo(cityMarkersLayer);
+    } catch {}
+  }
+}
     }
 
     function updateMarker(lat, lon) {
