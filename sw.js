@@ -1,5 +1,5 @@
-const CACHE_NAME = 'wx-map-v5';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
+const CACHE_NAME = 'wx-map-v6';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
