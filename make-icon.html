@@ -1,20 +1,61 @@
-<canvas id="c" width="512" height="512"></canvas>
-<script>
-  const c = document.getElementById('c');
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 512, 512);
-  g.addColorStop(0, '#0b1730');
-  g.addColorStop(1, '#2563eb');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.roundRect(0, 0, 512, 512, 110);
-  ctx.fill();
-  ctx.font = '240px serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('⛅', 256, 275);
-  const a = document.createElement('a');
-  a.download = 'icon.png';
-  a.href = c.toDataURL('image/png');
-  a.click();
-</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generate icon.png</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0b1730;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      gap: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    canvas { width: 256px; height: 256px; border-radius: 54px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+    a {
+      background: #3b82f6;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="512" height="512"></canvas>
+  <a id="dl" download="icon.png">Download icon.png</a>
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+
+    const g = ctx.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, '#0b1730');
+    g.addColorStop(0.55, '#1d4ed8');
+    g.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 512, 512, 112);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath();
+    ctx.arc(380, 140, 120, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '220px "Apple Color Emoji", "Segoe UI Emoji", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⛅', 256, 265);
+
+    const url = c.toDataURL('image/png');
+    document.getElementById('dl').href = url;
+  </script>
+</body>
+</html>
