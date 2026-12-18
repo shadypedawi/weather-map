@@ -853,6 +853,43 @@
       }
     }
 
+    async function reverseGeocodeName(lat, lon) {
+      const lang = currentLang === 'en' ? 'en' : currentLang === 'ar' ? 'ar' : 'ku';
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lang}`
+        );
+        const data = await res.json();
+        const a = data.address || {};
+        const city = a.city || a.town || a.village || a.county || a.state || '';
+        const country = a.country || '';
+        if (city && country) return `${city}, ${country}`;
+        return city || country || tDict().gps;
+      } catch {
+        return tDict().gps;
+      }
+    }
+
+    function locateAuto(switchToHome = false) {
+      if (!navigator.geolocation) {
+        loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const label = await reverseGeocodeName(lat, lon);
+          loadWeather(lat, lon, label, switchToHome);
+        },
+        () => {
+          loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      );
+    }
+
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
     });
@@ -872,14 +909,11 @@
     });
 
     document.getElementById('btnLocate').addEventListener('click', () => {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(pos => {
-        loadWeather(pos.coords.latitude, pos.coords.longitude, 'GPS');
-      });
+      locateAuto(true);
     });
 
     applyLanguage(currentLang);
-    loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
+    locateAuto(false);
   </script>
 </body>
 </html>
