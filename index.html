@@ -99,37 +99,59 @@
       font-size: 14px;
     }
 
+    /* لاکێشەی یەکپارچە بۆ ڕۆژان و ناڤێ ڕۆژان د بنکی دا */
     .days-row {
       display: flex;
-      gap: 10px;
+      align-items: stretch;
       overflow-x: auto;
-      padding-bottom: 6px;
       margin-bottom: 14px;
       scrollbar-width: none;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      overflow: hidden;
     }
     .days-row::-webkit-scrollbar { display: none; }
 
     .day-card {
-      flex: 0 0 132px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
-      padding: 12px 10px;
+      flex: 1 0 92px;
+      min-width: 84px;
+      padding: 12px 8px 10px;
       text-align: center;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.2s ease;
     }
-    .day-card.active {
-      background: rgba(59, 130, 246, 0.85);
-      border-color: rgba(255, 255, 255, 0.35);
+    .day-card:last-child { border-inline-end: none; }
+    .day-card.active { background: rgba(59, 130, 246, 0.72); }
+
+    .day-split {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      margin-bottom: 8px;
     }
-    .day-name { font-weight: 700; margin-bottom: 8px; }
-    .day-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .mini-box {
-      background: rgba(0, 0, 0, 0.18);
-      border-radius: 12px;
-      padding: 6px 4px;
+      background: transparent;
+      padding: 2px 0;
       font-size: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+    .day-name {
+      font-weight: 700;
+      font-size: 12.5px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      width: 100%;
     }
 
     .card {
@@ -1191,7 +1213,13 @@
         const [dIcon] = codeInfo(d.weather_code[idx], 1), [nIcon] = codeInfo(d.weather_code[idx], 0);
         const el = document.createElement('div');
         el.className = `day-card ${idx === selectedDay ? 'active' : ''}`;
-        el.innerHTML = `<div class="day-name">${label}</div><div class="day-split"><div class="mini-box"><div>${dict.dayLabel}</div><div>${dIcon}</div><div>${maxT}°</div></div><div class="mini-box"><div>${dict.nightLabel}</div><div>${nIcon}</div><div>${minT}°</div></div></div>`;
+        el.innerHTML = `
+          <div class="day-split">
+            <div class="mini-box">${dict.dayLabel} ${dIcon} ${maxT}°</div>
+            <div class="mini-box">${dict.nightLabel} ${nIcon} ${minT}°</div>
+          </div>
+          <div class="day-name">${label}</div>
+        `;
         el.onclick = () => renderDay(idx);
         row.appendChild(el);
       });
