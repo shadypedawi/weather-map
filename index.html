@@ -289,7 +289,7 @@
 <body>
   <canvas id="weatherFx"></canvas>
   <div id="toastBanner" class="toast-banner hidden">
-    <span id="toastText"></span>
+    <span id="toastText" style="cursor:pointer;"></span>
     <button type="button" id="btnCloseToast" class="map-btn">✕</button>
   </div>
 
@@ -355,7 +355,8 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
           <div id="newsTitleLabel" class="stat-title" style="margin:0;">نووچەیێن خۆکار</div>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnAutoJumpToggle" class="map-btn active">⚡ Auto-Open: ON</button>
             <button type="button" id="btnAlertsToggle" class="map-btn active">🔔 Alerts: ON</button>
             <button type="button" id="btnRefreshNews" class="map-btn active">🔄</button>
           </div>
@@ -438,6 +439,7 @@
         quakesTitle: 'نێزیکترین عەردلەرزە (USGS Live)', newsTitle: 'نووچەیێن خۆکار',
         settings: 'ڕێکخستن', gps: 'بکارئینانا جهێ من (GPS)', notifBtn: '🔔 چالاککرنا نۆتیفیکەیشنێ',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 مەترسییا لافاوێ: ${city} (${country})<br/>باران: ${mm} mm<br/>کەنگی: ${whenText}`,
         language: 'زمان',
@@ -464,6 +466,7 @@
         quakesTitle: 'نزیکترین بوومەلەرزە (USGS Live)', newsTitle: 'هەواڵە خۆکارەکان',
         settings: 'ڕێکخستن', gps: 'بەکارهێنانی شوێنی من (GPS)', notifBtn: '🔔 چالاککردنی ئاگاداری',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 مەترسی لافاو: ${city} (${country})<br/>باران: ${mm} mm<br/>کەی: ${whenText}`,
         language: 'زمان',
@@ -490,6 +493,7 @@
         quakesTitle: 'Nearest Earthquakes (USGS Live)', newsTitle: 'Auto Weather & Quake Alerts',
         settings: 'Settings', gps: 'Use My Location (GPS)', notifBtn: '🔔 Enable Notifications',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 Flood Risk: ${city} (${country})<br/>Rain: ${mm} mm<br/>When: ${whenText}`,
         language: 'Language',
@@ -516,6 +520,7 @@
         quakesTitle: 'أقرب الزلازل (USGS مباشر)', newsTitle: 'تنبيهات الطقس والزلازل التلقائية',
         settings: 'الإعدادات', gps: 'استخدام موقعي (GPS)', notifBtn: '🔔 تفعيل الإشعارات',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 خطر فيضانات: ${city} (${country})<br/>أمطار: ${mm} mm<br/>الموعد: ${whenText}`,
         language: 'اللغة',
@@ -542,6 +547,7 @@
         quakesTitle: 'En Yakın Depremler (USGS Canlı)', newsTitle: 'Otomatik Hava ve Deprem Haberleri',
         settings: 'Ayarlar', gps: 'Konumumu Kullan (GPS)', notifBtn: '🔔 Bildirimleri Aç',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 Sel Riski: ${city} (${country})<br/>Yağış: ${mm} mm<br/>Zaman: ${whenText}`,
         language: 'Dil',
@@ -568,6 +574,7 @@
         quakesTitle: 'نزدیک‌ترین زلزله‌ها (USGS زنده)', newsTitle: 'اخبار خودکار هوا و زلزله',
         settings: 'تنظیمات', gps: 'استفاده از موقعیت من (GPS)', notifBtn: '🔔 فعال‌سازی اعلان‌ها',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 خطر سیل: ${city} (${country})<br/>بارش: ${mm} mm<br/>زمان: ${whenText}`,
         language: 'زبان',
@@ -594,6 +601,7 @@
         quakesTitle: 'Nächste Erdbeben (USGS Live)', newsTitle: 'Automatische Wetter- & Beben-News',
         settings: 'Einstellungen', gps: 'Meinen Standort nutzen (GPS)', notifBtn: '🔔 Benachrichtigungen aktivieren',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 Hochwasser: ${city} (${country})<br/>Regen: ${mm} mm<br/>Wann: ${whenText}`,
         language: 'Sprache',
@@ -620,6 +628,7 @@
         quakesTitle: 'Séismes proches (USGS Direct)', newsTitle: 'Alertes météo & séismes auto',
         settings: 'Paramètres', gps: 'Utiliser ma position (GPS)', notifBtn: '🔔 Activer les notifications',
         alertsOn: '🔔 Alerts: ON', alertsOff: '🔕 Alerts: OFF',
+        autoJumpOn: '⚡ Auto-Open: ON', autoJumpOff: '⚡ Auto-Open: OFF',
         floodOn: '🌊 Flood: ON', floodOff: '🌊 Flood: OFF',
         floodPopup: (city, country, mm, whenText) => `🌊 Inondation : ${city} (${country})<br/>Pluie : ${mm} mm<br/>Quand : ${whenText}`,
         language: 'Langue',
@@ -642,9 +651,10 @@
 
     let currentLang = localStorage.getItem('wx_lang') || 'badini';
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
+    let autoJumpToNews = localStorage.getItem('wx_auto_jump') !== 'off';
     let floodEnabled = true;
     let floodLayer = null;
-    let floodAlerts = [];
+    let pendingAlertTarget = null;
 
     function tDict() { return TRANSLATIONS[currentLang] || TRANSLATIONS.badini; }
 
@@ -658,6 +668,13 @@
       const dd = String(dt.getDate()).padStart(2, '0');
       const mo = String(dt.getMonth() + 1).padStart(2, '0');
       return `${dayName} (${dd}/${mo}) ${hh}:${mm}`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['home', 'cities', 'news', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
+      if (tab === 'cities') { initMap(); setTimeout(() => { map.invalidateSize(); MapFX.resize(); }, 150); }
+      if (tab === 'news') { buildAutoNewsFeed(); }
     }
 
     const WeatherFX = (() => {
@@ -797,21 +814,39 @@
       showToast._t = setTimeout(() => banner.classList.add('hidden'), 6500);
     }
 
+    function openAlertTarget(target) {
+      if (!target) { switchTab('news'); return; }
+      loadWeather(target.lat, target.lon, target.label, false);
+      switchTab('cities');
+      setTimeout(() => { if (map) map.setView([target.lat, target.lon], 8); }, 200);
+    }
+
     async function requestNotificationPermission() {
       if (!('Notification' in window)) { showToast('Notifications API is not supported on this browser.'); return; }
       const perm = await Notification.requestPermission();
       showToast(perm === 'granted' ? '🔔 Notifications enabled!' : '🔕 Permission not granted.');
     }
 
-    function sendMobileAlert(key, title, body) {
+    function sendMobileAlert(key, title, body, target = null) {
       if (!alertsEnabled) return;
       const seenKey = `wx_alert_${key}`;
       const last = Number(localStorage.getItem(seenKey) || 0);
       if (Date.now() - last < 6 * 60 * 60 * 1000) return;
       localStorage.setItem(seenKey, String(Date.now()));
+
+      pendingAlertTarget = target;
       showToast(`${title} — ${body}`);
+
       if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification(title, { body, icon: './icon.png' }); } catch {}
+        try {
+          const n = new Notification(title, { body, icon: './icon.png' });
+          n.onclick = () => { window.focus(); openAlertTarget(target); };
+        } catch {}
+      }
+
+      if (autoJumpToNews) {
+        clearTimeout(sendMobileAlert._jumpTimer);
+        sendMobileAlert._jumpTimer = setTimeout(() => switchTab('news'), 1800);
       }
     }
 
@@ -850,6 +885,7 @@
       document.getElementById('btnLocate').textContent = d.gps;
       document.getElementById('btnEnableNotif').textContent = d.notifBtn;
       document.getElementById('btnAlertsToggle').textContent = alertsEnabled ? d.alertsOn : d.alertsOff;
+      document.getElementById('btnAutoJumpToggle').textContent = autoJumpToNews ? d.autoJumpOn : d.autoJumpOff;
       document.getElementById('btnToggleFlood').textContent = floodEnabled ? d.floodOn : d.floodOff;
       document.getElementById('langLabel').textContent = d.language;
       const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
@@ -918,7 +954,12 @@
         const nearest = latestQuakes[0];
         if (nearest && nearest.distKm <= 600 && Number(nearest.mag) >= 3.0) {
           const d = tDict();
-          sendMobileAlert(`quake_${nearest.id}`, d.newsQuake(nearest.mag, nearest.place), `${d.newsDist(nearest.distKm)} | ${d.newsWhen(formatDayHour(nearest.time))}`);
+          sendMobileAlert(
+            `quake_${nearest.id}`,
+            d.newsQuake(nearest.mag, nearest.place),
+            `${d.newsDist(nearest.distKm)} | ${d.newsWhen(formatDayHour(nearest.time))}`,
+            { lat: nearest.lat, lon: nearest.lon, label: nearest.place }
+          );
         }
 
         renderQuakesList();
@@ -942,9 +983,7 @@
     function findFirstEventTime(hourly, predicate) {
       if (!hourly?.time || !hourly?.weather_code) return null;
       for (let i = 0; i < hourly.time.length; i++) {
-        if (predicate(hourly.weather_code[i], hourly.precipitation?.[i] ?? 0)) {
-          return hourly.time[i];
-        }
+        if (predicate(hourly.weather_code[i], hourly.precipitation?.[i] ?? 0)) return hourly.time[i];
       }
       return null;
     }
@@ -962,7 +1001,6 @@
         const list = Array.isArray(json) ? json : [json];
 
         floodLayer = L.layerGroup().addTo(map);
-        floodAlerts = [];
         const d = tDict();
 
         list.forEach((entry, i) => {
@@ -976,8 +1014,6 @@
           const firstRainIso = findFirstEventTime(hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time?.[0]}T12:00`;
           const whenText = formatDayHour(firstRainIso);
           const isSevere = rainSum >= 35;
-
-          floodAlerts.push({ place: p, rainSum, whenText, isSevere });
 
           const circle = L.circleMarker([p.lat, p.lon], {
             radius: isSevere ? 16 : 11,
@@ -1000,12 +1036,7 @@
 
       latestQuakes.slice(0, 4).forEach(q => {
         const whenStr = formatDayHour(q.time);
-        items.push({
-          lat: q.lat, lon: q.lon, label: q.place,
-          title: d.newsQuake(q.mag, q.place),
-          meta: d.newsDist(q.distKm),
-          when: d.newsWhen(whenStr)
-        });
+        items.push({ lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(whenStr) });
       });
 
       const sample = GLOBAL_PLACES.slice(0, 24);
@@ -1023,36 +1054,37 @@
           const rainSum = Number((daily.precipitation_sum?.[0] ?? 0).toFixed(1));
           const rainProb = daily.precipitation_probability_max?.[0] ?? 0;
           const isNear = p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250;
+          const target = { lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}` };
 
           if (rainSum >= 35 || (rainSum >= 22 && rainProb >= 80)) {
             const firstRainTime = findFirstEventTime(hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time?.[0]}T12:00`;
             const whenStr = formatDayHour(firstRainTime);
             const title = d.newsFlood(p.name, p.country, rainSum);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
-            if (isNear) sendMobileAlert(`flood_${p.name}_${daily.time?.[0]}`, title, d.newsWhen(whenStr));
+            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`flood_${p.name}_${daily.time?.[0]}`, title, d.newsWhen(whenStr), target);
           }
 
           if (activeCode >= 95) {
             const tIso = findFirstEventTime(hourly, c => c >= 95) || `${daily.time?.[0]}T15:00`;
             const whenStr = formatDayHour(tIso);
             const title = d.newsStorm(p.name, p.country);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
-            if (isNear) sendMobileAlert(`storm_${p.name}_${tIso}`, title, d.newsWhen(whenStr));
+            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`storm_${p.name}_${tIso}`, title, d.newsWhen(whenStr), target);
           } else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) {
             const tIso = findFirstEventTime(hourly, c => (c >= 71 && c <= 77) || c === 85 || c === 86) || `${daily.time?.[0]}T10:00`;
             const whenStr = formatDayHour(tIso);
             const title = d.newsSnow(p.name, p.country);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
-            if (isNear) sendMobileAlert(`snow_${p.name}_${tIso}`, title, d.newsWhen(whenStr));
+            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`snow_${p.name}_${tIso}`, title, d.newsWhen(whenStr), target);
           } else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) {
             const tIso = findFirstEventTime(hourly, c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) || `${daily.time?.[0]}T12:00`;
             const whenStr = formatDayHour(tIso);
             const title = d.newsRain(p.name, p.country);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
-            if (isNear) sendMobileAlert(`rain_${p.name}_${tIso}`, title, d.newsWhen(whenStr));
+            items.push({ ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            if (isNear) sendMobileAlert(`rain_${p.name}_${tIso}`, title, d.newsWhen(whenStr), target);
           } else if (maxT - minT >= 14) {
             const whenStr = formatDayHour(`${daily.time?.[0]}T13:00`);
-            items.push({ lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}`, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
+            items.push({ ...target, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
           }
         });
       } catch {}
@@ -1073,10 +1105,7 @@
       feedEl.querySelectorAll('.news-card[data-idx]').forEach(el => {
         el.addEventListener('click', () => {
           const it = items[Number(el.dataset.idx)];
-          if (!it) return;
-          loadWeather(it.lat, it.lon, it.label, false);
-          document.querySelector('.nav-btn[data-tab="cities"]').click();
-          setTimeout(() => { if (map) map.setView([it.lat, it.lon], 8); }, 180);
+          if (it) openAlertTarget(it);
         });
       });
     }
@@ -1195,7 +1224,7 @@
       weatherData = await res.json();
       renderDay(0); loadEarthquakes();
       if (map) { map.setView([lat, lon], 7); updateMarker(lat, lon); }
-      if (switchToHome) document.querySelector('.nav-btn[data-tab="home"]').click();
+      if (switchToHome) switchTab('home');
     }
 
     async function reverseGeocodeName(lat, lon) {
@@ -1218,12 +1247,22 @@
     }
 
     document.getElementById('btnCloseToast').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
+    document.getElementById('toastText').addEventListener('click', () => {
+      document.getElementById('toastBanner').classList.add('hidden');
+      openAlertTarget(pendingAlertTarget);
+    });
     document.getElementById('btnEnableNotif').addEventListener('click', requestNotificationPermission);
     document.getElementById('btnAlertsToggle').addEventListener('click', e => {
       alertsEnabled = !alertsEnabled;
       localStorage.setItem('wx_alerts', alertsEnabled ? 'on' : 'off');
       e.currentTarget.classList.toggle('active', alertsEnabled);
       e.currentTarget.textContent = alertsEnabled ? tDict().alertsOn : tDict().alertsOff;
+    });
+    document.getElementById('btnAutoJumpToggle').addEventListener('click', e => {
+      autoJumpToNews = !autoJumpToNews;
+      localStorage.setItem('wx_auto_jump', autoJumpToNews ? 'on' : 'off');
+      e.currentTarget.classList.toggle('active', autoJumpToNews);
+      e.currentTarget.textContent = autoJumpToNews ? tDict().autoJumpOn : tDict().autoJumpOff;
     });
 
     document.getElementById('btnSearchCity').addEventListener('click', searchAnyCity);
@@ -1244,15 +1283,7 @@
     document.getElementById('btnRefreshNews').addEventListener('click', async () => { await loadEarthquakes(); buildAutoNewsFeed(); refreshFloodMarkers(); });
 
     document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-        ['home', 'cities', 'news', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
-        if (tab === 'cities') { initMap(); setTimeout(() => { map.invalidateSize(); MapFX.resize(); }, 150); }
-        if (tab === 'news') { buildAutoNewsFeed(); }
-      });
-    });
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.getElementById('btnLocate').addEventListener('click', () => locateAuto(true));
 
     applyLanguage(currentLang);
