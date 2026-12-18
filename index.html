@@ -787,7 +787,7 @@
       pendingAlertTarget = target;
       showToast(`${title} — ${body}`);
       if ('Notification' in window && Notification.permission === 'granted') {
-        try { const n = new Notification(title, { body, icon: './icon.png' }); n.onclick = () => { window.focus(); openAlertTarget(target); }; } catch {}
+                try { const n = new Notification(title, { body, icon: './icon.svg' }); n.onclick = () => { window.focus(); openAlertTarget(target); }; } catch {}
       }
       if (autoJumpToNews) { clearTimeout(sendMobileAlert._j); sendMobileAlert._j = setTimeout(() => switchTab('news'), 1800); }
     }
