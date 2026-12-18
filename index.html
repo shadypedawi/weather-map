@@ -108,25 +108,23 @@
       font-size: 13.5px;
     }
 
-    /* لاکێشەی یەکپارچە بۆ ڕۆژان و ناڤێ ڕۆژان د بنکی دا */
+    /* لاکێشەی یەکپارچە بۆ هەر 7 ڕۆژان بێ Scroll و ناڤێ ڕۆژان ل بنکی */
     .days-row {
       display: flex;
       align-items: stretch;
-      overflow-x: auto;
+      width: 100%;
+      overflow: hidden;
       margin-bottom: 14px;
-      scrollbar-width: none;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       backdrop-filter: blur(12px);
       border-radius: 20px;
-      overflow: hidden;
     }
-    .days-row::-webkit-scrollbar { display: none; }
 
     .day-card {
-      flex: 1 0 92px;
-      min-width: 84px;
-      padding: 12px 8px 10px;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 10px 3px 8px;
       text-align: center;
       cursor: pointer;
       display: flex;
@@ -142,25 +140,29 @@
     .day-split {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       width: 100%;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .mini-box {
       background: transparent;
-      padding: 2px 0;
-      font-size: 12px;
+      padding: 1px 0;
+      font-size: 10.5px;
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      white-space: nowrap;
     }
     .day-name {
       font-weight: 700;
-      font-size: 12.5px;
-      padding-top: 6px;
+      font-size: 10.5px;
+      padding-top: 5px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hourly-row {
@@ -553,7 +555,7 @@
         language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'باژێر', tabNews: 'نووچە', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/دەمژمێر',
-        days: ['ئێکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'ئەینی', 'شەمبی'],
+        days: ['ئێکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'ئەینی', 'شەمبی'],
         cond: { clear: 'سامال', nightClear: 'شەڤا سامال', cloud: 'کەمەک عەور', fog: 'تەم', rain: 'باران', snow: 'بەفر', storm: 'بروسکە و باران', overcast: 'عەور' },
         newsRain: (city, country) => `🌧️ ل ${city} (${country}) دێ باران باریت`,
         newsSnow: (city, country) => `❄️ ل ${city} (${country}) دێ بەفر باریت`,
@@ -586,7 +588,7 @@
         language: 'زمان',
         tabHome: 'سەرەکی', tabCities: 'شارەکان', tabNews: 'هەواڵ', tabSettings: 'ڕێکخستن',
         dayLabel: 'ڕۆژ', nightLabel: 'شەو', max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/کاتژمێر',
-        days: ['یەکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'هەینی', 'شەممە'],
+        days: ['یەکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'هەینی', 'شەممە'],
         cond: { clear: 'ساماڵ', nightClear: 'شەوی ساماڵ', cloud: 'کەمێک هەور', fog: 'تەم', rain: 'باران', snow: 'بەفر', storm: 'هەورەتریشقە و باران', overcast: 'هەور' },
         newsRain: (city, country) => `🌧️ لە ${city} (${country}) باران دەبارێت`,
         newsSnow: (city, country) => `❄️ لە ${city} (${country}) بەفر دەبارێت`,
@@ -1385,8 +1387,8 @@
         el.className = `day-card ${idx === selectedDay ? 'active' : ''}`;
         el.innerHTML = `
           <div class="day-split">
-            <div class="mini-box">${dict.dayLabel} ${dIcon} ${maxT}°</div>
-            <div class="mini-box">${dict.nightLabel} ${nIcon} ${minT}°</div>
+            <div class="mini-box">${dIcon}${maxT}°</div>
+            <div class="mini-box">${nIcon}${minT}°</div>
           </div>
           <div class="day-name">${label}</div>
         `;
