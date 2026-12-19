@@ -594,6 +594,7 @@
     let batterySaver = localStorage.getItem('wx_battery_saver') === 'on';
     let soundEnabled = localStorage.getItem('wx_sound') !== 'off';
     let soundVolume = Number(localStorage.getItem('wx_sound_volume') ?? 75) / 100;
+    let manualSoundOverride = null; // null = auto live weather sound; 'stop' = muted test; 'rain'|'snow'|'storm'|'flood' = manual test
     let pmLayerEnabled = true;
     let radarOpacity = Number(localStorage.getItem('wx_radar_opacity') || 65) / 100;
     let measureMode = false, measurePoints = [], measureLine = null;
@@ -715,9 +716,12 @@
         }
       }
 
-      function startMode(mode) {
-        if (!soundEnabled || batterySaver || isQuietNow()) { stop(); return; }
-        if (currentMode === mode && noiseSource) return;
+      function startMode(mode, forceRestart = false) {
+        if (!soundEnabled || batterySaver || isQuietNow() || mode === 'off') { stop(); return; }
+        if (currentMode === mode && noiseSource && !forceRestart) {
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return;
+        }
         const audioCtx = ensureContext();
         if (!audioCtx) return;
 
@@ -765,20 +769,33 @@
         noiseSource = src;
       }
 
-      function playForCode(code = 0, hasFlood = false) {
-        if (hasFlood) return startMode('flood');
-        if (code >= 95) return startMode('storm');
-        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return startMode('snow');
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return startMode('rain');
-        stop();
-      }
+      function getMode() { return currentMode; }
 
-      function playTone(type) {
-        startMode(type || 'rain');
-      }
-
-      return { playForCode, playTone, stop, setVolume };
+      return { startMode, stop, setVolume, getMode };
     })();
+
+    function detectAutoWeatherSoundMode() {
+      if (!weatherData?.current) return 'off';
+      const code = Number(weatherData.current.weather_code ?? 0);
+      const rainToday = Number(weatherData.daily?.precipitation_sum?.[todayIndex] ?? 0);
+      const rainProb = Number(weatherData.daily?.precipitation_probability_max?.[todayIndex] ?? 0);
+      const rainNow = Number(weatherData.hourly?.precipitation?.[0] ?? 0);
+
+      if (rainToday >= 35 || (rainToday >= 22 && rainProb >= 80) || rainNow >= 8) return 'flood';
+      if (code >= 95) return 'storm';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+      return 'off';
+    }
+
+    function syncLiveWeatherSound(forceRestart = false) {
+      if (!soundEnabled || batterySaver) { WeatherSound.stop(); return; }
+      if (manualSoundOverride === 'stop') { WeatherSound.stop(); return; }
+      if (manualSoundOverride) { WeatherSound.startMode(manualSoundOverride, forceRestart); return; }
+      const autoMode = detectAutoWeatherSoundMode();
+      if (autoMode === 'off') WeatherSound.stop();
+      else WeatherSound.startMode(autoMode, forceRestart);
+    }
 
     function tDict() { return TRANSLATIONS[currentLang] || BASE_BADINI; }
     function fmtTemp(cVal) {
@@ -902,6 +919,7 @@
       ['home', 'cities', 'news', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
       if (tab === 'cities') { initMap(); setTimeout(() => { map.invalidateSize(); MapFX.resize(); }, 150); }
       if (tab === 'news') buildAutoNewsFeed();
+      syncLiveWeatherSound(false);
     }
 
     const WeatherFX = (() => {
@@ -1168,7 +1186,7 @@
       const activeCode = idx === todayIndex ? c.weather_code : d.weather_code[idx];
       WeatherFX.setWeather(activeCode, idx === todayIndex ? isDay : 1);
       MapFX.setMode(activeCode);
-      WeatherSound.playForCode(activeCode, (d.precipitation_sum?.[todayIndex] ?? 0) >= 30);
+      if (idx === todayIndex) syncLiveWeatherSound(false);
 
       const dayTemp = fmtTemp(d.temperature_2m_max[idx]), nightTemp = fmtTemp(d.temperature_2m_min[idx]);
       document.getElementById('heroTemp').textContent = idx === todayIndex ? fmtTemp(c.temperature_2m) : dayTemp;
@@ -1253,6 +1271,7 @@
 
     async function loadWeather(lat, lon, label, switchToHome = true) {
       currentCoords = { lat, lon, label };
+      manualSoundOverride = null; // زڤڕین بۆ دەنگێ خۆکار یێ باژێرێ نوو
       document.getElementById('placeLabel').textContent = label;
       renderFavorites();
       try {
@@ -1269,6 +1288,7 @@
         uvMaxValue = weatherData.daily.uv_index_max?.[todayIndex] ?? null;
         visibilityKm = weatherData.current?.visibility != null ? weatherData.current.visibility / 1000 : null;
         renderDay(todayIndex);
+        syncLiveWeatherSound(true);
       }
       refreshCityComparison(); loadEarthquakes();
       if (map) { map.setView([lat, lon], 7); if (marker) map.removeLayer(marker); marker = L.marker([lat, lon]).addTo(map).bindPopup(`${label} — ${fmtTemp(weatherData?.current?.temperature_2m ?? 0)}`); }
@@ -1348,7 +1368,6 @@
           if (rainSum < 22 && !(rainSum >= 15 && rainProb >= 85)) return;
           const whenText = formatDayHour(findFirstEventTime(entry?.hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time[0]}T12:00`);
           L.circleMarker([p.lat, p.lon], { radius: rainSum >= 35 ? 16 : 11, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.55, weight: 2.5 }).bindPopup(d.floodPopup(p.name, p.country, rainSum, whenText)).addTo(floodLayer);
-          if (distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) <= 180) WeatherSound.playTone('flood');
         });
       } catch {}
     }
@@ -1489,13 +1508,11 @@
             }
             return;
           }
-          WeatherSound.playForCode(cached.code, false);
           loadWeather(p.lat, p.lon, `${p.name}, ${p.country}`, false);
         });
         tag.addTo(cityMarkersLayer);
       }
       MapFX.setMode(maxCode);
-      WeatherSound.playForCode(maxCode, floodEnabled && Boolean(floodLayer));
     }
 
     async function searchAnyCity() {
@@ -1528,6 +1545,13 @@
       document.getElementById('auditResult').textContent = out; showToast(out);
     }
 
+    ['pointerdown', 'touchstart', 'click'].forEach((ev) => {
+      document.addEventListener(ev, () => {
+        if (!soundEnabled || batterySaver) return;
+        syncLiveWeatherSound(false);
+      }, { passive: true });
+    });
+
     document.getElementById('btnShareWeather').addEventListener('click', shareWeatherCard);
     document.getElementById('btnCheckRoute').addEventListener('click', checkRouteWeather);
     document.querySelectorAll('.crowd-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -1553,9 +1577,9 @@
     document.getElementById('btnToggleSound').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       localStorage.setItem('wx_sound', soundEnabled ? 'on' : 'off');
+      if (soundEnabled) manualSoundOverride = null;
       applyVisualModes();
-      if (!soundEnabled) WeatherSound.stop();
-      else if (weatherData) WeatherSound.playForCode(weatherData.current.weather_code, (weatherData.daily?.precipitation_sum?.[todayIndex] ?? 0) >= 30);
+      syncLiveWeatherSound(true);
     });
     document.getElementById('soundVolumeRange').addEventListener('input', e => {
       const pct = Number(e.target.value);
@@ -1567,21 +1591,27 @@
         applyVisualModes();
       }
       WeatherSound.setVolume(soundVolume);
+      syncLiveWeatherSound(false);
     });
     document.querySelectorAll('.sound-test').forEach(btn => btn.addEventListener('click', () => {
       const mode = btn.dataset.sound;
-      if (mode === 'stop') { WeatherSound.stop(); return; }
+      if (mode === 'stop') {
+        manualSoundOverride = 'stop';
+        WeatherSound.stop();
+        return;
+      }
+      manualSoundOverride = mode;
       soundEnabled = true;
       localStorage.setItem('wx_sound', 'on');
       applyVisualModes();
-      WeatherSound.playTone(mode);
+      WeatherSound.startMode(mode, true);
     }));
     document.getElementById('btnTogglePmLayer').addEventListener('click', e => { pmLayerEnabled = !pmLayerEnabled; e.currentTarget.classList.toggle('active', pmLayerEnabled); refreshPmLayer(); });
     document.getElementById('btnUnitToggle').addEventListener('click', () => { tempUnit = tempUnit === 'C' ? 'F' : 'C'; localStorage.setItem('wx_unit', tempUnit); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnWindUnitToggle').addEventListener('click', () => { windUnitMode = windUnitMode === 'kmh' ? 'ms' : windUnitMode === 'ms' ? 'mph' : 'kmh'; localStorage.setItem('wx_wind_unit', windUnitMode); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnCalmNightToggle').addEventListener('click', () => { calmNight = !calmNight; localStorage.setItem('wx_calm_night', calmNight ? 'on' : 'off'); applyVisualModes(); });
-    document.getElementById('btnQuietHoursToggle').addEventListener('click', () => { quietHours = !quietHours; localStorage.setItem('wx_quiet_hours', quietHours ? 'on' : 'off'); applyVisualModes(); if (quietHours) WeatherSound.stop(); });
-    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); applyVisualModes(); if (batterySaver) WeatherSound.stop(); if (weatherData) WeatherFX.setWeather(weatherData.current.weather_code, weatherData.current.is_day); });
+    document.getElementById('btnQuietHoursToggle').addEventListener('click', () => { quietHours = !quietHours; localStorage.setItem('wx_quiet_hours', quietHours ? 'on' : 'off'); applyVisualModes(); syncLiveWeatherSound(false); });
+    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); applyVisualModes(); syncLiveWeatherSound(false); if (weatherData) WeatherFX.setWeather(weatherData.current.weather_code, weatherData.current.is_day); });
     document.getElementById('btnResetCache').addEventListener('click', async () => {
       localStorage.clear();
       if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
@@ -1633,6 +1663,12 @@
     populateRouteSelects();
     applyLanguage(currentLang);
     loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
+
+    setInterval(() => {
+      if (batterySaver || !weatherData) return;
+      syncLiveWeatherSound(false);
+    }, 3 * 60 * 1000);
+
     setInterval(() => {
       if (batterySaver) return;
       loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
