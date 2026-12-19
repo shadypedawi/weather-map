@@ -75,6 +75,54 @@
     .toast-banner { top: calc(12px + env(safe-area-inset-top)); }
     .pwa-update-bar { bottom: calc(76px + env(safe-area-inset-bottom)); border-color: rgba(56, 189, 248, 0.85); }
 
+    .danger-hero {
+      position: relative;
+      border-radius: 26px;
+      padding: 18px 18px 16px;
+      margin-bottom: 14px;
+      background:
+        radial-gradient(circle at top right, rgba(248, 113, 113, 0.35), transparent 55%),
+        linear-gradient(135deg, rgba(127, 29, 29, 0.94), rgba(69, 10, 10, 0.96));
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      box-shadow: 0 16px 42px rgba(153, 27, 27, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      cursor: pointer;
+      animation: dangerPulse 2.2s ease-in-out infinite;
+    }
+    .danger-hero.warn {
+      background:
+        radial-gradient(circle at top right, rgba(251, 146, 60, 0.35), transparent 55%),
+        linear-gradient(135deg, rgba(124, 45, 18, 0.94), rgba(67, 20, 7, 0.96));
+      border-color: rgba(251, 146, 60, 0.72);
+      box-shadow: 0 16px 40px rgba(154, 52, 18, 0.4);
+    }
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 14px 34px rgba(185, 28, 28, 0.35); }
+      50% { box-shadow: 0 18px 48px rgba(239, 68, 68, 0.68); }
+    }
+    .danger-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .danger-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      background: rgba(254, 202, 202, 0.16); border: 1px solid rgba(254, 202, 202, 0.4); color: #fff;
+    }
+    .danger-dot { width: 9px; height: 9px; border-radius: 50%; background: #f87171; animation: dotBlink 1s infinite; }
+    @keyframes dotBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .danger-body { display: grid; grid-template-columns: 68px 1fr; gap: 14px; align-items: center; }
+    .danger-bell {
+      width: 68px; height: 68px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .danger-title { font-size: 22px; font-weight: 800; line-height: 1.25; }
+    .danger-place { font-size: 14.5px; color: #fecaca; margin-top: 4px; font-weight: 600; }
+    .danger-meta-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 12.5px; color: #fee2e2;
+    }
+    .danger-chip { background: rgba(0, 0, 0, 0.28); padding: 5px 10px; border-radius: 10px; font-weight: 600; }
+
     .hero-glass {
       text-align: center;
       padding: 20px 16px;
@@ -241,6 +289,28 @@
 
   <main class="app">
     <section id="tab-home">
+      <div id="liveDangerBanner" class="danger-hero hidden" role="button" tabindex="0">
+        <div class="danger-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="danger-badge"><span class="danger-dot"></span><span id="dangerBadgeText">مەترسیدار • LIVE</span></span>
+            <span id="dangerAgeText" class="danger-chip">--</span>
+          </div>
+          <button type="button" id="btnDismissDanger" class="map-btn" style="padding:4px 9px;">✕</button>
+        </div>
+        <div class="danger-body">
+          <div id="dangerIcon" class="danger-bell">🚨</div>
+          <div>
+            <div id="dangerTitle" class="danger-title">--</div>
+            <div id="dangerPlace" class="danger-place">--</div>
+          </div>
+        </div>
+        <div class="danger-meta-row">
+          <span id="dangerUntilText" class="danger-chip">⏳ --</span>
+          <span id="dangerExtraText" class="danger-chip">📍 --</span>
+          <span id="dangerMapHint" class="danger-chip" style="margin-inline-start:auto;">🗺️ نەخشە</span>
+        </div>
+      </div>
+
       <div class="hero-glass">
         <div id="heroIcon" class="hero-icon">☁️</div>
         <div id="heroTemp" class="hero-temp">--°</div>
@@ -817,6 +887,7 @@
     let flightsLayer = null, airportsLayer = null, selectedFlightLine = null, flightsTimer = null;
     let autoFlightRoutesLayer = null, liveFlightTracks = [], flightAnimFrame = null;
     let newsLiveTimer = null;
+    let activeDangerSignature = '', dismissedDangerSignature = '';
     let radarOpacity = Number(localStorage.getItem('wx_radar_opacity') || 65) / 100;
     let measureMode = false, measurePoints = [], measureLine = null;
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
@@ -845,6 +916,120 @@
       const ctrl = new AbortController();
       const id = setTimeout(() => ctrl.abort(), ms);
       return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+    }
+
+    function formatRelativeAge(ts) {
+      if (!ts) return 'نۆکە';
+      const mins = Math.max(0, Math.round((Date.now() - Number(ts)) / 60000));
+      if (mins < 1) return 'ئێستا';
+      if (mins < 60) return `بەری ${mins} خولەکان`;
+      const hrs = Math.floor(mins / 60);
+      return `بەری ${hrs} دەمژمێران`;
+    }
+
+    function estimateWeatherEndTime(hourly, daily) {
+      const now = Date.now();
+      if (hourly?.time?.length && hourly?.precipitation) {
+        let seenWet = false;
+        for (let i = 0; i < hourly.time.length; i++) {
+          const t = new Date(hourly.time[i]).getTime();
+          if (t < now) continue;
+          const wet = (hourly.precipitation[i] ?? 0) >= 2.5 || (hourly.weather_code?.[i] ?? 0) >= 51;
+          if (wet) seenWet = true;
+          else if (seenWet) {
+            const dt = new Date(hourly.time[i]);
+            return `تا ${String(dt.getHours()).padStart(2, '0')}:00 دێ خلاس بیت`;
+          }
+        }
+      }
+      if (daily?.time?.[todayIndex]) return `تا دوماهیا ${daily.time[todayIndex]} دێ بەردەوام بیت`;
+      return 'تا ڕاپۆرتا داهاتی بەردەوامە';
+    }
+
+    function computeCurrentDangerEvent() {
+      const d = tDict();
+      const nearestQuake = (latestQuakes || []).find(q => Number(q.mag) >= 4.5 && q.distKm <= 700);
+      if (nearestQuake) {
+        return {
+          sig: `quake_${nearestQuake.id}`,
+          severity: Number(nearestQuake.mag) >= 5.5 ? 'critical' : 'warn',
+          icon: '🚨',
+          badge: Number(nearestQuake.mag) >= 5.5 ? 'مەترسیدار • LIVE' : 'هشیاری • LIVE',
+          title: `هێزا بیڤەلەرزێ ${nearestQuake.mag} پلە`,
+          place: nearestQuake.place,
+          age: formatRelativeAge(nearestQuake.time),
+          until: 'پشکنینا پاشلەرزان تا 24h بەردەوامە',
+          extra: `📍 دووری: ${nearestQuake.distKm} km`,
+          target: { lat: nearestQuake.lat, lon: nearestQuake.lon, label: nearestQuake.place }
+        };
+      }
+
+      const c = weatherData?.current;
+      const daily = weatherData?.daily;
+      const cityName = currentCoords.label.split(',')[0].trim();
+      const rainNow = Number(weatherData?.hourly?.precipitation?.[0] ?? 0);
+      const rainSum = Number(daily?.precipitation_sum?.[todayIndex] ?? 0);
+      const code = Number(c?.weather_code ?? 0);
+      const gust = Number(c?.wind_gusts_10m ?? c?.wind_speed_10m ?? 0);
+      const visKm = c?.visibility != null ? Number((c.visibility / 1000).toFixed(1)) : 10;
+
+      if (code >= 95 || rainSum >= 35 || rainNow >= 8 || (code >= 71 && code <= 86 && rainSum >= 12) || gust >= 55 || (aqiValue ?? 0) >= 150 || visKm <= 0.8) {
+        let title = d.newsFlood(cityName, currentCoords.label.split(',')[1]?.trim() || '', rainSum.toFixed(1));
+        let icon = '🌊';
+        if (code >= 95) { title = '⛈️ بروسکە و ڕەشەبایا مەترسیدار'; icon = '⛈️'; }
+        else if ((code >= 71 && code <= 77) || code === 85 || code === 86) { title = '❄️ بەفربارینا چڕ و بەستن'; icon = '❄️'; }
+        else if (gust >= 55) { title = `💨 پەلێن بایێ بهێز (${fmtWind(gust)})`; icon = '💨'; }
+        else if ((aqiValue ?? 0) >= 150) { title = `🌫️ تۆزا مەترسیدار (AQI ${aqiValue})`; icon = '😷'; }
+        else if (visKm <= 0.8) { title = `🌫️ تەما زۆر چڕ (${visKm} km)`; icon = '🌫️'; }
+
+        return {
+          sig: `wx_${cityName}_${code}_${Math.round(rainSum)}_${Math.round(gust / 10)}`,
+          severity: (code >= 95 || rainSum >= 35 || gust >= 65) ? 'critical' : 'warn',
+          icon,
+          badge: 'مەترسیدار • LIVE',
+          title,
+          place: currentCoords.label,
+          age: 'نۆکە • Live',
+          until: estimateWeatherEndTime(weatherData?.hourly, daily),
+          extra: `🌡️ ${fmtTemp(c?.temperature_2m)} • 🌧️ ${rainSum.toFixed(1)} mm`,
+          target: { lat: currentCoords.lat, lon: currentCoords.lon, label: currentCoords.label }
+        };
+      }
+      return null;
+    }
+
+    function syncLiveDangerBanner() {
+      const banner = document.getElementById('liveDangerBanner');
+      if (!banner) return;
+      const ev = computeCurrentDangerEvent();
+      if (!ev) {
+        activeDangerSignature = '';
+        dismissedDangerSignature = '';
+        banner.classList.add('hidden');
+        return;
+      }
+      const isNewDanger = ev.sig !== activeDangerSignature;
+      activeDangerSignature = ev.sig;
+      if (dismissedDangerSignature === ev.sig) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden', 'warn');
+      if (ev.severity === 'warn') banner.classList.add('warn');
+      document.getElementById('dangerBadgeText').textContent = ev.badge;
+      document.getElementById('dangerAgeText').textContent = ev.age;
+      document.getElementById('dangerIcon').textContent = ev.icon;
+      document.getElementById('dangerTitle').textContent = ev.title;
+      document.getElementById('dangerPlace').textContent = ev.place;
+      document.getElementById('dangerUntilText').textContent = `⏳ ${ev.until}`;
+      document.getElementById('dangerExtraText').textContent = ev.extra;
+      banner.onclick = () => openAlertTarget(ev.target);
+
+      if (isNewDanger && autoJumpToNews) {
+        switchTab('home');
+        showToast(`🚨 ${ev.title} — ${ev.place}`);
+      }
     }
 
     function renderRatingUI() {
@@ -1480,6 +1665,7 @@
       document.getElementById('actTrip').textContent = (activeCode >= 95 || gustVal >= 55) ? dict.actTripNo : dict.actTripOk;
       document.getElementById('actDrive').textContent = (isWet || gustVal >= 50) ? dict.actDriveWarn : dict.actDriveOk;
       document.getElementById('actLaundry').textContent = isWet ? dict.actLaundryNo : dict.actLaundryOk;
+      syncLiveDangerBanner();
     }
 
     async function shareWeatherCard() {
@@ -1557,6 +1743,7 @@
           sendMobileAlert(`quake_${nearest.id}`, d.newsQuake(nearest.mag, nearest.place), `${d.newsDist(nearest.distKm)} | ${formatDayHour(nearest.time)}`, { lat: nearest.lat, lon: nearest.lon, label: nearest.place });
         }
         renderQuakesList();
+        syncLiveDangerBanner();
         if (map) { if (quakeLayer) map.removeLayer(quakeLayer); if (quakesEnabled) { quakeLayer = L.layerGroup().addTo(map); latestQuakes.slice(0, 80).forEach(q => L.circleMarker([q.lat, q.lon], { radius: Math.max(5, Math.min(18, Number(q.mag) * 3.2)), color: '#f97316', fillColor: '#ef4444', fillOpacity: 0.65, weight: 2 }).bindPopup(`🌋 M ${q.mag} — ${q.place}`).addTo(quakeLayer)); } }
       } catch {}
     }
@@ -1684,6 +1871,7 @@
         ? filtered.slice(0, 35).map((it, idx) => `<div class="news-card" data-i="${idx}"><div class="news-head"><span>${it.title}</span><span>🗺️</span></div><div class="news-meta">${it.meta}</div><div class="news-time">${it.when}</div></div>`).join('')
         : `<div class="news-card">${d.newsEmpty}</div>`);
       el.querySelectorAll('[data-i]').forEach(c => c.addEventListener('click', () => openAlertTarget(filtered[Number(c.dataset.i)])));
+      syncLiveDangerBanner();
     }
 
     async function refreshNearbyCities(force = false) {
@@ -1733,6 +1921,7 @@
 
     ['pointerdown', 'touchstart', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!soundEnabled || batterySaver) return; if (map && !document.getElementById('tab-cities').classList.contains('hidden')) syncSoundOnMapZoom(); else syncLiveWeatherSound(false); }, { passive: true }));
     document.querySelectorAll('#starRatingRow .star-btn').forEach((btn) => btn.addEventListener('click', () => { const score = Number(btn.dataset.star); const votes = JSON.parse(localStorage.getItem(VOTES_KEY) || '[]'); votes.push(score); localStorage.setItem(VOTES_KEY, JSON.stringify(votes)); localStorage.setItem(MY_VOTE_KEY, String(score)); renderRatingUI(); showToast(`⭐ سوپاس! دەنگێ تە (${score}/6) هاتە تۆمارکرن`); }));
+    document.getElementById('btnDismissDanger')?.addEventListener('click', (e) => { e.stopPropagation(); dismissedDangerSignature = activeDangerSignature; document.getElementById('liveDangerBanner')?.classList.add('hidden'); });
     document.getElementById('btnToggleFlights').addEventListener('click', () => { flightsEnabled = !flightsEnabled; applyVisualModes(); refreshLiveFlights(); });
     document.getElementById('btnToggleAirports').addEventListener('click', () => { airportsEnabled = !airportsEnabled; applyVisualModes(); refreshAirportsLayer(); });
     document.getElementById('btnShareWeather').addEventListener('click', shareWeatherCard);
@@ -1803,6 +1992,11 @@
       refreshPmLayer();
       refreshCrowdPulseLayer();
     }, 15 * 60 * 1000);
+
+    setInterval(() => {
+      if (batterySaver) return;
+      syncLiveDangerBanner();
+    }, 30000);
   </script>
 </body>
 </html>
