@@ -500,7 +500,6 @@
     ];
 
     const GLOBAL_PLACES = [
-      // Kurdistan
       { name: 'Duhok', country: 'Kurdistan', lat: 36.8669, lon: 42.9503, elev: 565 },
       { name: 'Zakho', country: 'Kurdistan', lat: 37.1436, lon: 42.6819, elev: 440 },
       { name: 'Akre', country: 'Kurdistan', lat: 36.7372, lon: 43.8894, elev: 720 },
@@ -521,7 +520,6 @@
       { name: 'Mahabad', country: 'Kurdistan', lat: 36.7631, lon: 45.7222, elev: 1385 },
       { name: 'Batman', country: 'Kurdistan', lat: 37.8812, lon: 41.1351, elev: 540 },
       { name: 'Siirt', country: 'Kurdistan', lat: 37.9333, lon: 41.9500, elev: 895 },
-      // Turkey
       { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784, elev: 40 },
       { name: 'Ankara', country: 'Turkey', lat: 39.9334, lon: 32.8597, elev: 938 },
       { name: 'Izmir', country: 'Turkey', lat: 38.4237, lon: 27.1428, elev: 25 },
@@ -532,7 +530,6 @@
       { name: 'Gaziantep', country: 'Turkey', lat: 37.0662, lon: 37.3833, elev: 850 },
       { name: 'Konya', country: 'Turkey', lat: 37.8746, lon: 32.4932, elev: 1016 },
       { name: 'Adana', country: 'Turkey', lat: 37.0000, lon: 35.3213, elev: 23 },
-      // Middle East
       { name: 'Baghdad', country: 'Iraq', lat: 33.3152, lon: 44.3661, elev: 34 },
       { name: 'Mosul', country: 'Iraq', lat: 36.3350, lon: 43.1189, elev: 223 },
       { name: 'Basra', country: 'Iraq', lat: 30.5085, lon: 47.7804, elev: 5 },
@@ -548,7 +545,6 @@
       { name: 'Dubai', country: 'UAE', lat: 25.2048, lon: 55.2708, elev: 5 },
       { name: 'Doha', country: 'Qatar', lat: 25.2854, lon: 51.5310, elev: 10 },
       { name: 'Cairo', country: 'Egypt', lat: 30.0444, lon: 31.2357, elev: 23 },
-      // Europe
       { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276, elev: 15 },
       { name: 'Manchester', country: 'UK', lat: 53.4808, lon: -2.2426, elev: 38 },
       { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, elev: 35 },
@@ -575,7 +571,6 @@
       { name: 'Lisbon', country: 'Portugal', lat: 38.7223, lon: -9.1393, elev: 15 },
       { name: 'Dublin', country: 'Ireland', lat: 53.3498, lon: -6.2603, elev: 20 },
       { name: 'Kyiv', country: 'Ukraine', lat: 50.4501, lon: 30.5234, elev: 179 },
-      // Americas & Asia
       { name: 'New York', country: 'USA', lat: 40.7128, lon: -74.0060, elev: 10 },
       { name: 'Los Angeles', country: 'USA', lat: 34.0522, lon: -118.2437, elev: 71 },
       { name: 'Chicago', country: 'USA', lat: 41.8781, lon: -87.6298, elev: 181 },
@@ -655,13 +650,144 @@
 
     const TRANSLATIONS = {
       badini: BASE_BADINI,
-      sorani: { ...BASE_BADINI, lang: 'ckb', tabCities: 'شارەکان', tabNews: 'هەواڵ', gps: 'بەکارهێنانی شوێنی من (GPS)', searchPlaceholder: 'گەڕان بۆ شار...', ratingTitle: 'هەڵسەنگاندنی وێبسایت (٦ ئەستێرە)', ratingSummary: (avg, count, mine) => `تێکڕا: ${avg} / 6 (${count} دەنگ)${mine ? ` • دەنگی تۆ: ${mine}★` : ''}` },
-      en: { ...BASE_BADINI, dir: 'ltr', lang: 'en', now: 'Now', hourlyTitle: 'Next 24 Hours', summaryTitle: 'Local Forecast', feels: 'Feels Like', humidity: 'Humidity', wind: 'Wind', gusts: 'Wind Gusts', rain: 'Rain Chance', aqi: 'Air Quality (AQI)', uv: 'UV Index', vis: 'Visibility', sunrise: 'Sunrise', sunset: 'Sunset', compareCitiesTitle: 'Compare Two Cities (Live)', routeCheckTitle: 'Mountain & Trip Route Check', crowdTitle: 'Live Local Reports', updated: (t) => `Updated: ${t}`, offlineUpdated: (t) => `Offline (Cache): ${t}`, diffWarmer: (n) => `Today is ${n}° warmer than yesterday`, diffCooler: (n) => `Today is ${n}° cooler than yesterday`, diffSame: 'Same temperature as yesterday', favSave: '⭐ Save', favSaved: '★ Saved', mapTitle: 'Kurdistan, Turkey & Europe Map', searchPlaceholder: 'Search city...', quakesTitle: 'Nearest Earthquakes (USGS Live)', newsTitle: 'Auto Alerts & News', settings: 'Settings', gps: 'Use My Location (GPS)', notifBtn: '🔔 Enable Notifications', language: 'Language', tabHome: 'Home', tabCities: 'Map', tabNews: 'News', tabSettings: 'Settings', max: 'High', min: 'Low', windUnit: 'km/h', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], cond: { clear: 'Clear', nightClear: 'Clear Night', cloud: 'Partly Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', overcast: 'Overcast' }, newsEmpty: 'No active severe alerts right now.', pwaUpdateText: '🔄 A new app version is available', pwaUpdateBtn: 'Update', shareBtn: '📤 Share', mountainBtn: '⛰️ Mountains', radarOn: '🌧️ Radar: ON', radarOff: '🌧️ Radar: OFF', playBtn: '▶️ Play', pauseBtn: '⏸️ Pause', fxOn: '✨ FX: ON', fxOff: '✨ FX: OFF', quakesOn: '🌋 Quakes: ON', quakesOff: '🌋 Quakes: OFF', darkMapBtn: '🌑 Dark Map', scanBtn: '🌡️ Scan View', filterAll: 'All', filterFlood: '🌊 Flood', filterQuake: '🌋 Quakes', filterWeather: '🌧️ Weather', legendFlood: '🔵 Flood Risk', legendQuake: '🔴 Earthquakes', legendDustWind: '💨 Dust/Wind', legendFog: '🌫️ Fog', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Mountain Zones', ratingTitle: 'Rate Website (6 Stars)', ratingSummary: (avg, count, mine) => `Average: ${avg} / 6 (${count} votes)${mine ? ` • Your vote: ${mine}★` : ''}` },
-      ar: { ...BASE_BADINI, lang: 'ar', tabHome: 'الرئيسية', tabCities: 'الخريطة', tabNews: 'الأخبار', tabSettings: 'الإعدادات', gps: 'استخدام موقعي (GPS)', searchPlaceholder: 'ابحث عن مدينة...', ratingTitle: 'تقييم الموقع (٦ نجوم)', ratingSummary: (avg, count, mine) => `المتوسط: ${avg} / 6 (${count} صوت)${mine ? ` • صوتك: ${mine}★` : ''}` },
-      tr: { ...BASE_BADINI, dir: 'ltr', lang: 'tr', tabHome: 'Ana Sayfa', tabCities: 'Harita', tabNews: 'Haberler', tabSettings: 'Ayarlar', gps: 'Konumumu Kullan (GPS)', searchPlaceholder: 'Şehir ara...', ratingTitle: 'Siteyi Değerlendir (6 Yıldız)', ratingSummary: (avg, count, mine) => `Ortalama: ${avg} / 6 (${count} oy)${mine ? ` • Oyunuz: ${mine}★` : ''}` },
-      fa: { ...BASE_BADINI, lang: 'fa', tabHome: 'خانه', tabCities: 'نقشه', tabNews: 'اخبار', tabSettings: 'تنظیمات', gps: 'استفاده از موقعیت من (GPS)', searchPlaceholder: 'جستجوی شهر...', ratingTitle: 'امتیاز به سایت (۶ ستاره)', ratingSummary: (avg, count, mine) => `میانگین: ${avg} / 6 (${count} رأی)${mine ? ` • رأی شما: ${mine}★` : ''}` },
-      de: { ...BASE_BADINI, dir: 'ltr', lang: 'de', tabHome: 'Start', tabCities: 'Karte', tabNews: 'News', tabSettings: 'Einstellungen', gps: 'Mein Standort (GPS)', searchPlaceholder: 'Stadt suchen...', ratingTitle: 'Website bewerten (6 Sterne)', ratingSummary: (avg, count, mine) => `Durchschnitt: ${avg} / 6 (${count} Stimmen)${mine ? ` • Deine Stimme: ${mine}★` : ''}` },
-      fr: { ...BASE_BADINI, dir: 'ltr', lang: 'fr', tabHome: 'Accueil', tabCities: 'Carte', tabNews: 'Actus', tabSettings: 'Paramètres', gps: 'Ma position (GPS)', searchPlaceholder: 'Rechercher une ville...', ratingTitle: 'Noter le site (6 étoiles)', ratingSummary: (avg, count, mine) => `Moyenne : ${avg} / 6 (${count} votes)${mine ? ` • Votre vote : ${mine}★` : ''}` }
+      sorani: {
+        ...BASE_BADINI, lang: 'ckb', now: 'ئێستا', hourlyTitle: '٢٤ کاتژمێری داهاتوو', summaryTitle: 'پێشبینی ناوخۆیی',
+        feels: 'هەستی پلە', humidity: 'شێداری', wind: 'با', gusts: 'خێرایی با (Gusts)', rain: 'ئەگەری باران',
+        aqi: 'تۆز و هەوا (AQI)', uv: 'UV Index', vis: 'بینین (Visibility)', sunrise: 'هەڵهاتنی خۆر', sunset: 'ئاوابوونی خۆر',
+        compareCitiesTitle: 'بەراوردکردنی دوو شار (Live)', routeCheckTitle: 'پشکنینی ڕێگا شاخاوی و گەشتەکان (Route Check)',
+        crowdTitle: 'ڕاپۆرتی ڕاستەوخۆی خەڵک (Local)', updated: (t) => `نوێکراوەتەوە: ${t}`, offlineUpdated: (t) => `ئۆفلاین (Cache): ${t}`,
+        diffWarmer: (n) => `ئەمڕۆ ${n}° گەرمترە لە دوێنێ`, diffCooler: (n) => `ئەمڕۆ ${n}° ساردترە لە دوێنێ`, diffSame: 'پلە وەک دوێنێیە',
+        favSave: '⭐ پاشەکەوت', favSaved: '★ دڵخوازە', mapTitle: 'نەخشەی کوردستان، تورکیا و ئەوروپا', searchPlaceholder: 'گەڕان بۆ شار...',
+        quakesTitle: 'نزیکترین بوومەلەرزە (USGS Live)', newsTitle: 'هەواڵی خۆکار', settings: 'ڕێکخستنەکان',
+        gps: 'بەکارهێنانی شوێنی من (GPS)', notifBtn: '🔔 چالاککردنی ئاگادارکەرەوە', tabHome: 'سەرەکی', tabCities: 'شارەکان', tabNews: 'هەواڵ', tabSettings: 'ڕێکخستن',
+        max: 'بەرزترین', min: 'نزمترین', windUnit: 'کم/کاتژمێر', days: ['یەکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'هەینی', 'شەممە'],
+        cond: { clear: 'ساماڵ', nightClear: 'شەوی ساماڵ', cloud: 'کەمێک هەور', fog: 'تەم', rain: 'باران', snow: 'بەفر', storm: 'هەورەتریشقە و باران', overcast: 'هەوراوی' },
+        newsEmpty: 'ئێستا هیچ ئاگادارییەکی مەترسیدار نییە.', pwaUpdateText: '🔄 وەشانێکی نوێی ئەپەکە بەردەستە', pwaUpdateBtn: 'نوێکردنەوە',
+        shareBtn: '📤 هاوبەشکردن', mountainBtn: '⛰️ شاخاوی', radarOn: '🌧️ ڕادار: چالاک', radarOff: '🌧️ ڕادار: ناچالاک',
+        playBtn: '▶️ لێدان', pauseBtn: '⏸️ وەستان', fxOn: '✨ FX: چالاک', fxOff: '✨ FX: ناچالاک',
+        quakesOn: '🌋 بوومەلەرزە: چالاک', quakesOff: '🌋 بوومەلەرزە: ناچالاک', darkMapBtn: '🌑 نەخشەی تاریک', scanBtn: '🌡️ پشکنین',
+        filterAll: 'هەمووی', filterFlood: '🌊 لافاو', filterQuake: '🌋 بوومەلەرزە', filterWeather: '🌧️ کەشوهەوا',
+        legendFlood: '🔵 مەترسی لافاو', legendQuake: '🔴 بوومەلەرزە', legendDustWind: '💨 تۆز و با', legendFog: '🌫️ تەم و بینین', legendRadar: '🌧️ ڕادار', legendMountain: '⛰️ ناوچەی شاخاوی',
+        ratingTitle: 'هەڵسەنگاندنی وێبسایت (٦ ئەستێرە)', ratingSummary: (avg, count, mine) => `تێکڕا: ${avg} / 6 (${count} دەنگ)${mine ? ` • دەنگی تۆ: ${mine}★` : ''}`
+      },
+      en: {
+        ...BASE_BADINI, dir: 'ltr', lang: 'en', now: 'Now', hourlyTitle: 'Next 24 Hours', summaryTitle: 'Local Forecast',
+        feels: 'Feels Like', humidity: 'Humidity', wind: 'Wind', gusts: 'Wind Gusts', rain: 'Rain Chance',
+        aqi: 'Air Quality (AQI)', uv: 'UV Index', vis: 'Visibility', sunrise: 'Sunrise', sunset: 'Sunset',
+        compareCitiesTitle: 'Compare Two Cities (Live)', routeCheckTitle: 'Mountain & Trip Route Check',
+        crowdTitle: 'Live Local Reports', updated: (t) => `Updated: ${t}`, offlineUpdated: (t) => `Offline (Cache): ${t}`,
+        diffWarmer: (n) => `Today is ${n}° warmer than yesterday`, diffCooler: (n) => `Today is ${n}° cooler than yesterday`, diffSame: 'Same temperature as yesterday',
+        favSave: '⭐ Save', favSaved: '★ Saved', mapTitle: 'Kurdistan, Turkey & Europe Map', searchPlaceholder: 'Search city...',
+        quakesTitle: 'Nearest Earthquakes (USGS Live)', newsTitle: 'Auto Alerts & News', settings: 'Settings',
+        gps: 'Use My Location (GPS)', notifBtn: '🔔 Enable Notifications', language: 'Language', tabHome: 'Home', tabCities: 'Map', tabNews: 'News', tabSettings: 'Settings',
+        max: 'High', min: 'Low', windUnit: 'km/h', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        cond: { clear: 'Clear', nightClear: 'Clear Night', cloud: 'Partly Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', overcast: 'Overcast' },
+        newsRain: (city, country) => `🌧️ Rain expected in ${city} (${country})`, newsSnow: (city, country) => `❄️ Snow expected in ${city} (${country})`,
+        newsStorm: (city, country) => `⛈️ Thunderstorms in ${city} (${country})`, newsFlood: (city, country, mm) => `🌊 Flood risk in ${city} (${country}) — ${mm} mm`,
+        newsFog: (city, km) => `🌫️ Fog & low visibility in ${city} (${km} km)`, newsTempSwing: (city) => `🌡️ Sharp temperature swing in ${city}`,
+        newsQuake: (mag, place) => `🌋 M ${mag} earthquake near ${place}`, newsWhen: (whenText) => `When: ${whenText}`, newsDist: (km) => `Distance: ${km} km`,
+        newsEmpty: 'No active severe alerts right now.', pwaUpdateText: '🔄 A new app version is available', pwaUpdateBtn: 'Update', shareBtn: '📤 Share',
+        mountainBtn: '⛰️ Mountains', radarOn: '🌧️ Radar: ON', radarOff: '🌧️ Radar: OFF', playBtn: '▶️ Play', pauseBtn: '⏸️ Pause',
+        fxOn: '✨ FX: ON', fxOff: '✨ FX: OFF', quakesOn: '🌋 Quakes: ON', quakesOff: '🌋 Quakes: OFF', darkMapBtn: '🌑 Dark Map', scanBtn: '🌡️ Scan View',
+        filterAll: 'All', filterFlood: '🌊 Flood', filterQuake: '🌋 Quakes', filterWeather: '🌧️ Weather',
+        legendFlood: '🔵 Flood Risk', legendQuake: '🔴 Earthquakes', legendDustWind: '💨 Dust/Wind', legendFog: '🌫️ Fog', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Mountain Zones',
+        ratingTitle: 'Rate Website (6 Stars)', ratingSummary: (avg, count, mine) => `Average: ${avg} / 6 (${count} votes)${mine ? ` • Your vote: ${mine}★` : ''}`
+      },
+      ar: {
+        ...BASE_BADINI, lang: 'ar', now: 'الآن', hourlyTitle: 'الساعات ٢٤ القادمة', summaryTitle: 'توقعات محلية',
+        feels: 'الإحساس بالحرارة', humidity: 'الرطوبة', wind: 'الرياح', gusts: 'هبات الرياح', rain: 'احتمال المطر',
+        aqi: 'جودة الهواء (AQI)', uv: 'مؤشر UV', vis: 'الرؤية', sunrise: 'الشروق', sunset: 'الغروب',
+        compareCitiesTitle: 'مقارنة مدينتين (مباشر)', routeCheckTitle: 'فحص الطرق الجبلية والرحلات',
+        crowdTitle: 'تقارير محلية مباشرة', updated: (t) => `تم التحديث: ${t}`, offlineUpdated: (t) => `أوفلاين (Cache): ${t}`,
+        favSave: '⭐ حفظ', favSaved: '★ مفضل', mapTitle: 'خريطة كردستان وتركيا وأوروبا', searchPlaceholder: 'ابحث عن مدينة...',
+        quakesTitle: 'أقرب الزلازل (USGS مباشر)', newsTitle: 'أخبار وتنبيهات تلقائية', settings: 'الإعدادات',
+        gps: 'استخدام موقعي (GPS)', notifBtn: '🔔 تفعيل الإشعارات', tabHome: 'الرئيسية', tabCities: 'الخريطة', tabNews: 'الأخبار', tabSettings: 'الإعدادات',
+        max: 'العظمى', min: 'الصغرى', windUnit: 'كم/س', days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+        cond: { clear: 'صافي', nightClear: 'ليل صافي', cloud: 'غائم جزئياً', fog: 'ضباب', rain: 'مطر', snow: 'ثلج', storm: 'عاصفة رعدية', overcast: 'غائم' },
+        newsEmpty: 'لا توجد تنبيهات خطيرة حالياً.', pwaUpdateText: '🔄 يتوفر إصدار جديد من التطبيق', pwaUpdateBtn: 'تحديث',
+        shareBtn: '📤 مشاركة', mountainBtn: '⛰️ جبلي', radarOn: '🌧️ الرادار: تشغيل', radarOff: '🌧️ الرادار: إيقاف',
+        playBtn: '▶️ تشغيل', pauseBtn: '⏸️ إيقاف', fxOn: '✨ المؤثرات: تشغيل', fxOff: '✨ المؤثرات: إيقاف',
+        quakesOn: '🌋 الزلازل: تشغيل', quakesOff: '🌋 الزلازل: إيقاف', darkMapBtn: '🌑 خريطة داكنة', scanBtn: '🌡️ مسح',
+        filterAll: 'الكل', filterFlood: '🌊 فيضانات', filterQuake: '🌋 زلازل', filterWeather: '🌧️ طقس',
+        legendFlood: '🔵 خطر فيضانات', legendQuake: '🔴 زلازل', legendDustWind: '💨 غبار ورياح', legendFog: '🌫️ ضباب', legendRadar: '🌧️ رادار', legendMountain: '⛰️ مناطق جبلية',
+        ratingTitle: 'تقييم الموقع (٦ نجوم)', ratingSummary: (avg, count, mine) => `المتوسط: ${avg} / 6 (${count} صوت)${mine ? ` • صوتك: ${mine}★` : ''}`
+      },
+      tr: {
+        ...BASE_BADINI, dir: 'ltr', lang: 'tr', now: 'Şimdi', hourlyTitle: 'Sonraki 24 Saat', summaryTitle: 'Yerel Tahmin',
+        feels: 'Hissedilen', humidity: 'Nem', wind: 'Rüzgar', gusts: 'Rüzgar Hamlesi', rain: 'Yağmur İhtimali',
+        aqi: 'Hava Kalitesi (AQI)', uv: 'UV İndeksi', vis: 'Görüş', sunrise: 'Gün Doğumu', sunset: 'Gün Batımı',
+        compareCitiesTitle: 'İki Şehri Karşılaştır (Canlı)', routeCheckTitle: 'Dağ ve Yol Kontrolü',
+        crowdTitle: 'Canlı Yerel Raporlar', updated: (t) => `Güncellendi: ${t}`, offlineUpdated: (t) => `Çevrimdışı (Cache): ${t}`,
+        favSave: '⭐ Kaydet', favSaved: '★ Favori', mapTitle: 'Kürdistan, Türkiye ve Avrupa Haritası', searchPlaceholder: 'Şehir ara...',
+        quakesTitle: 'En Yakın Depremler (USGS Canlı)', newsTitle: 'Otomatik Haber ve Uyarılar', settings: 'Ayarlar',
+        gps: 'Konumumu Kullan (GPS)', notifBtn: '🔔 Bildirimleri Aç', tabHome: 'Ana Sayfa', tabCities: 'Harita', tabNews: 'Haberler', tabSettings: 'Ayarlar',
+        max: 'En Yüksek', min: 'En Düşük', windUnit: 'km/sa', days: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
+        cond: { clear: 'Açık', nightClear: 'Açık Gece', cloud: 'Parçalı Bulutlu', fog: 'Sis', rain: 'Yağmur', snow: 'Kar', storm: 'Fırtına', overcast: 'Kapalı' },
+        newsEmpty: 'Şu an aktif ciddi uyarı yok.', pwaUpdateText: '🔄 Yeni uygulama sürümü mevcut', pwaUpdateBtn: 'Güncelle',
+        shareBtn: '📤 Paylaş', mountainBtn: '⛰️ Dağlık', radarOn: '🌧️ Radar: AÇIK', radarOff: '🌧️ Radar: KAPALI',
+        playBtn: '▶️ Oynat', pauseBtn: '⏸️ Durdur', fxOn: '✨ FX: AÇIK', fxOff: '✨ FX: KAPALI',
+        quakesOn: '🌋 Deprem: AÇIK', quakesOff: '🌋 Deprem: KAPALI', darkMapBtn: '🌑 Koyu Harita', scanBtn: '🌡️ Tara',
+        filterAll: 'Tümü', filterFlood: '🌊 Sel', filterQuake: '🌋 Deprem', filterWeather: '🌧️ Hava',
+        legendFlood: '🔵 Sel Riski', legendQuake: '🔴 Depremler', legendDustWind: '💨 Toz/Rüzgar', legendFog: '🌫️ Sis', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Dağlık Bölgeler',
+        ratingTitle: 'Siteyi Değerlendir (6 Yıldız)', ratingSummary: (avg, count, mine) => `Ortalama: ${avg} / 6 (${count} oy)${mine ? ` • Oyunuz: ${mine}★` : ''}`
+      },
+      fa: {
+        ...BASE_BADINI, lang: 'fa', now: 'اکنون', hourlyTitle: '۲۴ ساعت آینده', summaryTitle: 'پیش‌بینی محلی',
+        feels: 'دمای محسوس', humidity: 'رطوبت', wind: 'باد', gusts: 'تندباد', rain: 'احتمال باران',
+        aqi: 'کیفیت هوا (AQI)', uv: 'شاخص UV', vis: 'دید افقی', sunrise: 'طلوع آفتاب', sunset: 'غروب آفتاب',
+        compareCitiesTitle: 'مقایسه دو شهر (زنده)', routeCheckTitle: 'بررسی مسیرهای کوهستانی و سفر',
+        crowdTitle: 'گزارش‌های زنده محلی', updated: (t) => `به‌روزرسانی: ${t}`, offlineUpdated: (t) => `آفلاین (Cache): ${t}`,
+        favSave: '⭐ ذخیره', favSaved: '★ منتخب', mapTitle: 'نقشه کردستان، ترکیه و اروپا', searchPlaceholder: 'جستجوی شهر...',
+        quakesTitle: 'نزدیک‌ترین زلزله‌ها (USGS زنده)', newsTitle: 'اخبار و هشدار خودکار', settings: 'تنظیمات',
+        gps: 'استفاده از موقعیت من (GPS)', notifBtn: '🔔 فعال‌سازی اعلان‌ها', tabHome: 'خانه', tabCities: 'نقشه', tabNews: 'اخبار', tabSettings: 'تنظیمات',
+        max: 'بیشینه', min: 'کمینه', windUnit: 'کیلومتر/ساعت', days: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'],
+        cond: { clear: 'صاف', nightClear: 'شب صاف', cloud: 'نیمه‌ابری', fog: 'مه', rain: 'باران', snow: 'برف', storm: 'رعدوبرق', overcast: 'ابری' },
+        newsEmpty: 'هشدار خطرناک فعالی نیست.', pwaUpdateText: '🔄 نسخه جدید برنامه آماده است', pwaUpdateBtn: 'به‌روزرسانی',
+        shareBtn: '📤 اشتراک‌گذاری', mountainBtn: '⛰️ کوهستانی', radarOn: '🌧️ رادار: روشن', radarOff: '🌧️ رادار: خاموش',
+        playBtn: '▶️ پخش', pauseBtn: '⏸️ توقف', fxOn: '✨ FX: روشن', fxOff: '✨ FX: خاموش',
+        quakesOn: '🌋 زلزله: روشن', quakesOff: '🌋 زلزله: خاموش', darkMapBtn: '🌑 نقشه تیره', scanBtn: '🌡️ اسکن',
+        filterAll: 'همه', filterFlood: '🌊 سیل', filterQuake: '🌋 زلزله', filterWeather: '🌧️ هوا',
+        legendFlood: '🔵 خطر سیل', legendQuake: '🔴 زلزله', legendDustWind: '💨 گردوغبار و باد', legendFog: '🌫️ مه', legendRadar: '🌧️ رادار', legendMountain: '⛰️ مناطق کوهستانی',
+        ratingTitle: 'امتیاز به سایت (۶ ستاره)', ratingSummary: (avg, count, mine) => `میانگین: ${avg} / 6 (${count} رأی)${mine ? ` • رأی شما: ${mine}★` : ''}`
+      },
+      de: {
+        ...BASE_BADINI, dir: 'ltr', lang: 'de', now: 'Jetzt', hourlyTitle: 'Nächste 24 Stunden', summaryTitle: 'Lokale Vorhersage',
+        feels: 'Gefühlt', humidity: 'Luftfeuchte', wind: 'Wind', gusts: 'Böen', rain: 'Regenrisiko',
+        aqi: 'Luftqualität (AQI)', uv: 'UV-Index', vis: 'Sichtweite', sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang',
+        compareCitiesTitle: 'Zwei Städte vergleichen (Live)', routeCheckTitle: 'Berg- & Routencheck',
+        crowdTitle: 'Lokale Live-Meldungen', updated: (t) => `Aktualisiert: ${t}`, offlineUpdated: (t) => `Offline (Cache): ${t}`,
+        favSave: '⭐ Speichern', favSaved: '★ Favorit', mapTitle: 'Karte Kurdistan, Türkei & Europa', searchPlaceholder: 'Stadt suchen...',
+        quakesTitle: 'Nächste Erdbeben (USGS Live)', newsTitle: 'Auto-Meldungen & Warnungen', settings: 'Einstellungen',
+        gps: 'Mein Standort (GPS)', notifBtn: '🔔 Benachrichtigungen aktivieren', tabHome: 'Start', tabCities: 'Karte', tabNews: 'News', tabSettings: 'Einstellungen',
+        max: 'Max', min: 'Min', windUnit: 'km/h', days: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+        cond: { clear: 'Klar', nightClear: 'Klare Nacht', cloud: 'Teils bewölkt', fog: 'Nebel', rain: 'Regen', snow: 'Schnee', storm: 'Gewitter', overcast: 'Bedeckt' },
+        newsEmpty: 'Keine aktiven Warnungen.', pwaUpdateText: '🔄 Neue App-Version verfügbar', pwaUpdateBtn: 'Aktualisieren',
+        shareBtn: '📤 Teilen', mountainBtn: '⛰️ Berge', radarOn: '🌧️ Radar: AN', radarOff: '🌧️ Radar: AUS',
+        playBtn: '▶️ Start', pauseBtn: '⏸️ Pause', fxOn: '✨ FX: AN', fxOff: '✨ FX: AUS',
+        quakesOn: '🌋 Beben: AN', quakesOff: '🌋 Beben: AUS', darkMapBtn: '🌑 Dunkle Karte', scanBtn: '🌡️ Scannen',
+        filterAll: 'Alle', filterFlood: '🌊 Flut', filterQuake: '🌋 Beben', filterWeather: '🌧️ Wetter',
+        legendFlood: '🔵 Hochwasser', legendQuake: '🔴 Erdbeben', legendDustWind: '💨 Staub/Wind', legendFog: '🌫️ Nebel', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Bergregionen',
+        ratingTitle: 'Website bewerten (6 Sterne)', ratingSummary: (avg, count, mine) => `Durchschnitt: ${avg} / 6 (${count} Stimmen)${mine ? ` • Deine Stimme: ${mine}★` : ''}`
+      },
+      fr: {
+        ...BASE_BADINI, dir: 'ltr', lang: 'fr', now: 'Maintenant', hourlyTitle: 'Prochaines 24 heures', summaryTitle: 'Prévision locale',
+        feels: 'Ressenti', humidity: 'Humidité', wind: 'Vent', gusts: 'Rafales', rain: 'Risque de pluie',
+        aqi: 'Qualité de l’air (AQI)', uv: 'Indice UV', vis: 'Visibilité', sunrise: 'Lever', sunset: 'Coucher',
+        compareCitiesTitle: 'Comparer deux villes (Live)', routeCheckTitle: 'Contrôle route & montagne',
+        crowdTitle: 'Signalements locaux en direct', updated: (t) => `Mis à jour : ${t}`, offlineUpdated: (t) => `Hors ligne (Cache) : ${t}`,
+        favSave: '⭐ Enregistrer', favSaved: '★ Favori', mapTitle: 'Carte Kurdistan, Turquie & Europe', searchPlaceholder: 'Rechercher une ville...',
+        quakesTitle: 'Séismes proches (USGS Live)', newsTitle: 'Alertes & infos auto', settings: 'Paramètres',
+        gps: 'Ma position (GPS)', notifBtn: '🔔 Activer notifications', tabHome: 'Accueil', tabCities: 'Carte', tabNews: 'Actus', tabSettings: 'Paramètres',
+        max: 'Max', min: 'Min', windUnit: 'km/h', days: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+        cond: { clear: 'Clair', nightClear: 'Nuit claire', cloud: 'Peu nuageux', fog: 'Brouillard', rain: 'Pluie', snow: 'Neige', storm: 'Orage', overcast: 'Couvert' },
+        newsEmpty: 'Aucune alerte active.', pwaUpdateText: '🔄 Nouvelle version disponible', pwaUpdateBtn: 'Mettre à jour',
+        shareBtn: '📤 Partager', mountainBtn: '⛰️ Montagnes', radarOn: '🌧️ Radar : ON', radarOff: '🌧️ Radar : OFF',
+        playBtn: '▶️ Lecture', pauseBtn: '⏸️ Pause', fxOn: '✨ FX : ON', fxOff: '✨ FX : OFF',
+        quakesOn: '🌋 Séismes : ON', quakesOff: '🌋 Séismes : OFF', darkMapBtn: '🌑 Carte sombre', scanBtn: '🌡️ Scanner',
+        filterAll: 'Tout', filterFlood: '🌊 Inondation', filterQuake: '🌋 Séismes', filterWeather: '🌧️ Météo',
+        legendFlood: '🔵 Inondation', legendQuake: '🔴 Séismes', legendDustWind: '💨 Poussière/Vent', legendFog: '🌫️ Brouillard', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Zones montagneuses',
+        ratingTitle: 'Noter le site (6 étoiles)', ratingSummary: (avg, count, mine) => `Moyenne : ${avg} / 6 (${count} votes)${mine ? ` • Votre vote : ${mine}★` : ''}`
+      }
     };
 
     let currentLang = localStorage.getItem('wx_lang') || 'badini';
@@ -884,7 +1010,7 @@
             if (dest) selectedFlightLine = L.polyline([[lat, lon], [dest.lat, dest.lon]], { color: '#38bdf8', weight: 2.5, dashArray: '6,6' }).addTo(map);
           });
         });
-        if (statusEl) statusEl.textContent = `✈️ ${states.length} فڕۆکەیێن لایڤ ل سەر نەخشەیێ`;
+        if (statusEl) statusEl.textContent = `✈️ ${states.length} فڕۆکەیێن لایڤ ل سەر نەخشەیێ (بۆ دیتنا هێلا مەتاری ل سەر فڕۆکەیەکێ کلیک بکە)`;
       } catch { if (statusEl) statusEl.textContent = '⚠️ OpenSky نۆکە سنوورێ داواکارییان دانایە.'; }
     }
 
@@ -898,7 +1024,7 @@
         if (score < bestScore) { bestScore = score; bestHour = `${String(h).padStart(2, '0')}:00`; }
         if (dt.getTime() - now > 14 * 3600 * 1000) break;
       }
-      return bestHour ? `🕒 دەمێ دەرکەفتنێ: ${bestHour}` : '🕒 باشترین دەم بۆ گەڕیانێ: ١٦:٠٠ - ١٨:٠٠';
+      return bestHour ? `🕒 دەمێ دەرکەفتنێ (Smart Departure): ${bestHour}` : '🕒 باشترین دەم بۆ گەڕیانێ: ١٦:٠٠ - ١٨:٠٠';
     }
     function computeComfortScore(temp, wind, hum, aqi) {
       let score = 10;
@@ -907,7 +1033,7 @@
       if (hum > 80 || hum < 25) score -= 1;
       if (aqi >= 150) score -= 3; else if (aqi >= 100) score -= 1.5;
       score = Math.max(1, Math.min(10, Number(score.toFixed(1))));
-      return `👗 Comfort Score: ${score}/10 — ${temp < 10 ? 'چاکێتا گەرم' : temp < 20 ? 'جاکێت سڤک' : 'جلكێن سڤک'}`;
+      return `👗 Comfort Score: ${score}/10 — ${temp < 10 ? 'چاکێتا گەرم + شال' : temp < 20 ? 'جاکێت سڤک' : 'جلكێن سڤک'}`;
     }
     function refreshCrowdPulseLayer() {
       if (!map) return; if (crowdPulseLayer) { map.removeLayer(crowdPulseLayer); crowdPulseLayer = null; }
@@ -952,7 +1078,12 @@
       try {
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${from.lat},${to.lat}&longitude=${from.lon},${to.lon}&current=temperature_2m,wind_speed_10m,visibility,weather_code&timezone=auto`);
         const json = await res.json(), arr = Array.isArray(json) ? json : [json], a = arr[0]?.current || {}, b = arr[1]?.current || {};
-        out.innerHTML = `✅ (${distanceKm(from.lat, from.lon, to.lat, to.lon)} km) • ${from.name}: ${fmtTemp(a.temperature_2m)} • ${to.name}: ${fmtTemp(b.temperature_2m)}`;
+        const visA = ((a.visibility ?? 10000) / 1000).toFixed(1), visB = ((b.visibility ?? 10000) / 1000).toFixed(1);
+        const dist = distanceKm(from.lat, from.lon, to.lat, to.lon);
+        const elevDiff = (to.elev || 0) - (from.elev || 0);
+        const valleyDrift = elevDiff >= 300 ? `⛰️ جوداهییا بەرزایی +${elevDiff}m (دەڤەرا شاخاوی سارتر و تەمترە)` : elevDiff <= -300 ? `🏞️ جوداهییا بەرزایی ${elevDiff}m (گەرمتر ل دۆلێ)` : '↔️ بەرزایی نێزیکی هەڤن';
+        const warn = Number(visA) <= 2 || Number(visB) <= 2 || (a.weather_code ?? 0) >= 51 || (b.weather_code ?? 0) >= 51;
+        out.innerHTML = `${warn ? '⚠️ هشیاری ل سەر ڕێکێ' : '✅ ڕێک ئاسایی یە'} (${dist} km) • ${valleyDrift}<br/>${from.name}: ${fmtTemp(a.temperature_2m)} • 👁️ ${visA} km • 💨 ${fmtWind(a.wind_speed_10m)}<br/>${to.name}: ${fmtTemp(b.temperature_2m)} • 👁️ ${visB} km • 💨 ${fmtWind(b.wind_speed_10m)}`;
       } catch { out.textContent = '--'; }
     }
     function populateCompareSelect() {
@@ -965,10 +1096,19 @@
       const sel = document.getElementById('compareCitySelect'), leftEl = document.getElementById('compareLeft'), rightEl = document.getElementById('compareRight');
       if (!sel || !leftEl || !rightEl) return;
       const other = GLOBAL_PLACES.slice(0, 20)[Number(sel.value)] || GLOBAL_PLACES[4];
-      leftEl.innerHTML = `<strong>${currentCoords.label.split(',')[0]}</strong><br/>🌡️ ${weatherData?.current ? fmtTemp(weatherData.current.temperature_2m) : '--°'}`;
+      const leftTemp = weatherData?.current ? fmtTemp(weatherData.current.temperature_2m) : '--°';
+      const leftWind = weatherData?.current ? fmtWind(weatherData.current.wind_speed_10m) : '--';
+      leftEl.innerHTML = `<strong>${currentCoords.label.split(',')[0]}</strong><br/>🌡️ ${leftTemp} • 💨 ${leftWind}`;
       try {
-        const wx = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${other.lat}&longitude=${other.lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`)).json();
-        rightEl.innerHTML = `<strong>${other.name}</strong><br/>🌡️ ${fmtTemp(wx.current?.temperature_2m)} • 💨 ${fmtWind(wx.current?.wind_speed_10m)}`;
+        const [wxRes, aqRes] = await Promise.all([
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${other.lat}&longitude=${other.lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`),
+          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${other.lat}&longitude=${other.lon}&current=us_aqi`)
+        ]);
+        const wx = await wxRes.json(), aq = await aqRes.json();
+        const t = wx.current?.temperature_2m ?? 0, w = wx.current?.wind_speed_10m ?? 0, aqi = aq.current?.us_aqi ?? '--';
+        const [icon] = codeInfo(wx.current?.weather_code ?? 0, 1);
+        const diff = weatherData?.current ? Math.round(t - weatherData.current.temperature_2m) : 0;
+        rightEl.innerHTML = `<strong>${icon} ${other.name} (${diff >= 0 ? '+' : ''}${diff}°)</strong><br/>🌡️ ${fmtTemp(t)} • 💨 ${fmtWind(w)} • AQI ${aqi}`;
       } catch { rightEl.innerHTML = `<strong>${other.name}</strong><br/>--`; }
     }
     function renderFavorites() {
@@ -1174,10 +1314,34 @@
     }
 
     async function shareWeatherCard() {
-      const text = `${currentCoords.label}: ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent}`;
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const text = `${currentCoords.label} (${stamp}): ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent} | ${document.getElementById('comfortScoreText').textContent}`;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080; canvas.height = 1080;
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 1080, 1080);
+        g.addColorStop(0, '#0b1730'); g.addColorStop(1, '#2563eb');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 34px system-ui, sans-serif';
+        ctx.fillText(`TRIP WEATHER STAMP • ${stamp}`, 80, 115);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 64px system-ui, sans-serif';
+        ctx.fillText(currentCoords.label, 80, 200);
+        ctx.font = 'bold 180px system-ui, sans-serif';
+        ctx.fillText(document.getElementById('heroTemp').textContent, 80, 430);
+        ctx.font = '42px system-ui, sans-serif';
+        ctx.fillText(document.getElementById('summaryText').textContent, 80, 570);
+        ctx.fillText(document.getElementById('comfortScoreText').textContent, 80, 660);
+        ctx.font = '34px system-ui, sans-serif'; ctx.fillStyle = '#bae6fd';
+        ctx.fillText('Weather Map • Open-Meteo & USGS', 80, 960);
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        const file = new File([blob], 'weather-stamp.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ title: 'Weather Map', text, files: [file] }); return; }
+      } catch {}
       if (navigator.share) { try { await navigator.share({ title: 'Weather Map', text }); return; } catch {} }
       await navigator.clipboard?.writeText(text); showToast('📋 کۆپی بوو');
     }
+
     async function loadAqi(lat, lon) { try { const data = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`)).json(); aqiValue = data.current?.us_aqi ?? null; } catch { aqiValue = null; } }
     async function loadWeather(lat, lon, label, switchToHome = true) {
       currentCoords = { lat, lon, label }; document.getElementById('placeLabel').textContent = label; renderFavorites();
@@ -1218,6 +1382,11 @@
         const data = await (await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson')).json();
         latestQuakes = (data.features || []).map(f => ({ id: f.id, mag: Number(f.properties?.mag ?? 0).toFixed(1), place: f.properties?.place || 'Unknown', time: f.properties?.time, lon: f.geometry?.coordinates?.[0], lat: f.geometry?.coordinates?.[1] })).filter(q => typeof q.lat === 'number');
         latestQuakes.forEach(q => { q.distKm = distanceKm(currentCoords.lat, currentCoords.lon, q.lat, q.lon); }); latestQuakes.sort((a, b) => a.distKm - b.distKm);
+        const nearest = latestQuakes[0];
+        if (nearest && nearest.distKm <= 600 && Number(nearest.mag) >= 3.0) {
+          const d = tDict();
+          sendMobileAlert(`quake_${nearest.id}`, d.newsQuake(nearest.mag, nearest.place), `${d.newsDist(nearest.distKm)} | ${formatDayHour(nearest.time)}`, { lat: nearest.lat, lon: nearest.lon, label: nearest.place });
+        }
         renderQuakesList();
         if (map) { if (quakeLayer) map.removeLayer(quakeLayer); if (quakesEnabled) { quakeLayer = L.layerGroup().addTo(map); latestQuakes.slice(0, 80).forEach(q => L.circleMarker([q.lat, q.lon], { radius: Math.max(5, Math.min(18, Number(q.mag) * 3.2)), color: '#f97316', fillColor: '#ef4444', fillOpacity: 0.65, weight: 2 }).bindPopup(`🌋 M ${q.mag} — ${q.place}`).addTo(quakeLayer)); } }
       } catch {}
@@ -1231,13 +1400,57 @@
         list.forEach((entry, i) => { const p = sample[i], daily = entry?.daily; if (!p || !daily?.precipitation_sum) return; const rainSum = Number((daily.precipitation_sum[0] ?? 0).toFixed(1)); if (rainSum < 22) return; L.circleMarker([p.lat, p.lon], { radius: 14, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.55, weight: 2.5 }).bindPopup(d.floodPopup(p.name, p.country, rainSum, daily.time[0])).addTo(floodLayer); });
       } catch {}
     }
-    async function refreshDustWindAlerts() { if (dustWindLayer && map) { map.removeLayer(dustWindLayer); dustWindLayer = null; } return []; }
-    async function refreshFogAlerts() { if (fogLayer && map) { map.removeLayer(fogLayer); fogLayer = null; } return []; }
+    async function refreshDustWindAlerts() {
+      if (dustWindLayer && map) { map.removeLayer(dustWindLayer); dustWindLayer = null; }
+      if (!dustWindEnabled) return [];
+      const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(','), lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
+      try {
+        const [wxRes, aqRes] = await Promise.all([
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,wind_gusts_10m&timezone=auto`),
+          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi,pm10`)
+        ]);
+        const wxJson = await wxRes.json(), aqJson = await aqRes.json();
+        const wxList = Array.isArray(wxJson) ? wxJson : [wxJson], aqList = Array.isArray(aqJson) ? aqJson : [aqJson];
+        if (map) dustWindLayer = L.layerGroup().addTo(map);
+        const alerts = [];
+        KURDISTAN_ALERT_CITIES.forEach((city, i) => {
+          const wind = Math.round(wxList[i]?.current?.wind_speed_10m ?? 0), gust = Math.round(wxList[i]?.current?.wind_gusts_10m ?? wind);
+          const aqi = Math.round(aqList[i]?.current?.us_aqi ?? 0), pm10 = Math.round(aqList[i]?.current?.pm10 ?? 0);
+          const isWindy = gust >= 40 || wind >= 32, isDusty = aqi >= 100 || pm10 >= 90;
+          if (!isWindy && !isDusty) return;
+          const color = isDusty ? '#f59e0b' : '#38bdf8';
+          const label = isDusty && isWindy ? `💨 تۆز و با: ${city.name}` : isDusty ? `🌫️ تۆز: ${city.name}` : `🌬️ با: ${city.name}`;
+          if (map && dustWindLayer) L.circleMarker([city.lat, city.lon], { radius: isDusty && isWindy ? 17 : 13, color, fillColor: color, fillOpacity: 0.45, weight: 2.5 }).bindPopup(`<strong>${label}</strong><br/>با: ${fmtWind(wind)} (Gust: ${fmtWind(gust)})<br/>AQI: ${aqi} | PM10: ${pm10}`).on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false)).addTo(dustWindLayer);
+          alerts.push({ type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`, title: `${label} — AQI ${aqi} | Wind ${fmtWind(gust)}`, meta: `PM10: ${pm10} µg/m³ • با: ${fmtWind(wind)}`, when: tDict().newsWhen(formatDayHour(new Date().toISOString())) });
+        });
+        return alerts;
+      } catch { return []; }
+    }
+    async function refreshFogAlerts() {
+      if (fogLayer && map) { map.removeLayer(fogLayer); fogLayer = null; }
+      if (!fogEnabled) return [];
+      const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(','), lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=visibility,weather_code&timezone=auto`);
+        const json = await res.json(), list = Array.isArray(json) ? json : [json];
+        if (map) fogLayer = L.layerGroup().addTo(map);
+        const d = tDict(), alerts = [];
+        KURDISTAN_ALERT_CITIES.forEach((city, i) => {
+          const visKm = Number(((list[i]?.current?.visibility ?? 10000) / 1000).toFixed(1)), code = list[i]?.current?.weather_code ?? 0;
+          if (visKm > 2.0 && !(code >= 45 && code <= 48)) return;
+          if (map && fogLayer) L.circleMarker([city.lat, city.lon], { radius: 12, color: '#cbd5e1', fillColor: '#94a3b8', fillOpacity: 0.45, weight: 2 }).bindPopup(`🌫️ ${city.name} — Visibility: ${visKm} km`).on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false)).addTo(fogLayer);
+          alerts.push({ type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`, title: d.newsFog(city.name, visKm), meta: d.fogLow, when: d.newsWhen(formatDayHour(new Date().toISOString())) });
+        });
+        return alerts;
+      } catch { return []; }
+    }
     async function buildAutoNewsFeed() {
-      const d = tDict(), items = latestQuakes.slice(0, 6).map(q => ({ type: 'quake', lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(formatDayHour(q.time)) }));
+      const d = tDict(), items = latestQuakes.slice(0, 4).map(q => ({ type: 'quake', lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(formatDayHour(q.time)) }));
+      const [dustAlerts, fogAlerts] = await Promise.all([refreshDustWindAlerts(), refreshFogAlerts()]);
+      items.push(...dustAlerts, ...fogAlerts);
       allNewsItems = items; const el = document.getElementById('autoNewsFeed');
       const filtered = newsFilter === 'all' ? items : items.filter(x => x.type === newsFilter);
-      el.innerHTML = filtered.length ? filtered.map((it, idx) => `<div class="news-card" data-i="${idx}"><div class="news-head"><span>${it.title}</span><span>🗺️</span></div><div class="news-meta">${it.meta}</div><div class="news-time">${it.when}</div></div>`).join('') : `<div class="news-card">${d.newsEmpty}</div>`;
+      el.innerHTML = filtered.length ? filtered.slice(0, 28).map((it, idx) => `<div class="news-card" data-i="${idx}"><div class="news-head"><span>${it.title}</span><span>🗺️</span></div><div class="news-meta">${it.meta}</div><div class="news-time">${it.when}</div></div>`).join('') : `<div class="news-card">${d.newsEmpty}</div>`;
       el.querySelectorAll('[data-i]').forEach(c => c.addEventListener('click', () => openAlertTarget(filtered[Number(c.dataset.i)])));
     }
     async function refreshNearbyCities(force = false) {
@@ -1276,7 +1489,7 @@
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
       cityMarkersLayer = L.layerGroup().addTo(map); document.body.classList.toggle('dark-tiles', darkMapTiles);
       map.on('moveend', () => { refreshNearbyCities(false); if (flightsEnabled) refreshLiveFlights(); });
-      loadRadarFrames(); loadEarthquakes(); refreshFloodMarkers(); refreshPmLayer(); refreshCrowdPulseLayer(); refreshAirportsLayer(); refreshLiveFlights(); refreshNearbyCities(true); MapFX.resize();
+      loadRadarFrames(); loadEarthquakes(); refreshFloodMarkers(); refreshDustWindAlerts(); refreshFogAlerts(); refreshPmLayer(); refreshCrowdPulseLayer(); refreshAirportsLayer(); refreshLiveFlights(); refreshNearbyCities(true); MapFX.resize();
     }
     async function runHttpsPwaAudit() {
       const httpsOk = location.protocol === 'https:' || location.hostname === 'localhost', swOk = 'serviceWorker' in navigator && Boolean(navigator.serviceWorker.controller);
@@ -1324,7 +1537,7 @@
     document.getElementById('btnToggleDustWind').addEventListener('click', e => { dustWindEnabled = !dustWindEnabled; e.currentTarget.classList.toggle('active', dustWindEnabled); e.currentTarget.textContent = dustWindEnabled ? tDict().dustWindOn : tDict().dustWindOff; refreshDustWindAlerts(); });
     document.getElementById('btnToggleFog').addEventListener('click', e => { fogEnabled = !fogEnabled; e.currentTarget.classList.toggle('active', fogEnabled); e.currentTarget.textContent = fogEnabled ? tDict().fogOn : tDict().fogOff; refreshFogAlerts(); });
     document.getElementById('btnMapTheme').addEventListener('click', () => { darkMapTiles = !darkMapTiles; localStorage.setItem('wx_dark_map', darkMapTiles ? 'on' : 'off'); document.body.classList.toggle('dark-tiles', darkMapTiles); });
-    document.getElementById('btnScanArea').addEventListener('click', () => { refreshNearbyCities(true); refreshFloodMarkers(); refreshPmLayer(); refreshCrowdPulseLayer(); refreshAirportsLayer(); refreshLiveFlights(); });
+    document.getElementById('btnScanArea').addEventListener('click', () => { refreshNearbyCities(true); refreshFloodMarkers(); refreshDustWindAlerts(); refreshFogAlerts(); refreshPmLayer(); refreshCrowdPulseLayer(); refreshAirportsLayer(); refreshLiveFlights(); });
     document.getElementById('btnRefreshNews').addEventListener('click', async () => { await loadEarthquakes(); await buildAutoNewsFeed(); refreshFloodMarkers(); });
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -1342,6 +1555,21 @@
     }
 
     populateCompareSelect(); populateRouteSelects(); applyLanguage(currentLang); renderRatingUI(); loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
+
+    setInterval(() => {
+      if (batterySaver || !weatherData) return;
+      if (map && !document.getElementById('tab-cities').classList.contains('hidden')) syncSoundOnMapZoom();
+      else syncLiveWeatherSound(false);
+    }, 3 * 60 * 1000);
+
+    setInterval(() => {
+      if (batterySaver) return;
+      loadWeather(currentCoords.lat, currentCoords.lon, currentCoords.label, false);
+      loadEarthquakes().then(buildAutoNewsFeed);
+      refreshFloodMarkers();
+      refreshPmLayer();
+      refreshCrowdPulseLayer();
+    }, 15 * 60 * 1000);
   </script>
 </body>
 </html>
