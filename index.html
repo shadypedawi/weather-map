@@ -816,6 +816,7 @@
     let flightsEnabled = true, airportsEnabled = true;
     let flightsLayer = null, airportsLayer = null, selectedFlightLine = null, flightsTimer = null;
     let autoFlightRoutesLayer = null, liveFlightTracks = [], flightAnimFrame = null;
+    let newsLiveTimer = null;
     let radarOpacity = Number(localStorage.getItem('wx_radar_opacity') || 65) / 100;
     let measureMode = false, measurePoints = [], measureLine = null;
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
@@ -839,6 +840,12 @@
     ];
     let favorites = JSON.parse(localStorage.getItem('wx_favs') || 'null') || DEFAULT_FAVS;
     let crowdReports = JSON.parse(localStorage.getItem('wx_crowd') || '[]');
+
+    function fetchWithTimeout(url, ms = 7000) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+    }
 
     function renderRatingUI() {
       const d = tDict();
@@ -942,8 +949,8 @@
     async function fetchCityFullSoundDetails(place, key, reqId) {
       try {
         const [wxRes, aqRes] = await Promise.all([
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m&hourly=precipitation&daily=precipitation_sum&timezone=auto`),
-          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=us_aqi`)
+          fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m&hourly=precipitation&daily=precipitation_sum&timezone=auto`),
+          fetchWithTimeout(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=us_aqi`)
         ]);
         const wx = await wxRes.json(), aq = await aqRes.json();
         if (reqId !== zoomDetailFetchId || !map || document.getElementById('tab-cities').classList.contains('hidden')) return;
@@ -1020,13 +1027,7 @@
     }
 
     function buildFallbackFlights() {
-      const pairs = [
-        ['EBL', 'IST'],
-        ['ISU', 'DXB'],
-        ['BGW', 'DOH'],
-        ['IST', 'FRA'],
-        ['DXB', 'LHR']
-      ];
+      const pairs = [['EBL', 'IST'], ['ISU', 'DXB'], ['BGW', 'DOH'], ['IST', 'FRA'], ['DXB', 'LHR']];
       const nowSec = Math.floor(Date.now() / 1000) % 3600;
       return pairs.map(([fromCode, toCode], idx) => {
         const a = AIRPORTS.find(x => x.code === fromCode);
@@ -1040,8 +1041,7 @@
           id: `sim-${fromCode}-${toCode}`,
           callsign: `${fromCode}${200 + idx * 17}`,
           country: 'Live Route',
-          lat,
-          lon,
+          lat, lon,
           altM: 10600 + idx * 450,
           spdKmh: 840,
           heading,
@@ -1142,7 +1142,7 @@
       const b = map.getBounds();
       try {
         if (statusEl && !liveFlightTracks.length) statusEl.textContent = '✈️ بارکرنا فڕۆکەیێن لایڤ...';
-        const res = await fetch(`https://opensky-network.org/api/states/all?lamin=${Math.max(-90, b.getSouth()).toFixed(3)}&lomin=${Math.max(-180, b.getWest()).toFixed(3)}&lamax=${Math.min(90, b.getNorth()).toFixed(3)}&lomax=${Math.min(180, b.getEast()).toFixed(3)}`);
+        const res = await fetchWithTimeout(`https://opensky-network.org/api/states/all?lamin=${Math.max(-90, b.getSouth()).toFixed(3)}&lomin=${Math.max(-180, b.getWest()).toFixed(3)}&lamax=${Math.min(90, b.getNorth()).toFixed(3)}&lomax=${Math.min(180, b.getEast()).toFixed(3)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const states = (data.states || [])
@@ -1236,7 +1236,7 @@
       const list = GLOBAL_PLACES.slice(0, 12), from = list[Number(document.getElementById('routeFromSelect').value)] || list[0], to = list[Number(document.getElementById('routeToSelect').value)] || list[3], out = document.getElementById('routeCheckResult');
       out.textContent = '...';
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${from.lat},${to.lat}&longitude=${from.lon},${to.lon}&current=temperature_2m,wind_speed_10m,visibility,weather_code&timezone=auto`);
+        const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${from.lat},${to.lat}&longitude=${from.lon},${to.lon}&current=temperature_2m,wind_speed_10m,visibility,weather_code&timezone=auto`);
         const json = await res.json(), arr = Array.isArray(json) ? json : [json], a = arr[0]?.current || {}, b = arr[1]?.current || {};
         const visA = ((a.visibility ?? 10000) / 1000).toFixed(1), visB = ((b.visibility ?? 10000) / 1000).toFixed(1);
         const dist = distanceKm(from.lat, from.lon, to.lat, to.lon);
@@ -1261,8 +1261,8 @@
       leftEl.innerHTML = `<strong>${currentCoords.label.split(',')[0]}</strong><br/>🌡️ ${leftTemp} • 💨 ${leftWind}`;
       try {
         const [wxRes, aqRes] = await Promise.all([
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${other.lat}&longitude=${other.lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`),
-          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${other.lat}&longitude=${other.lon}&current=us_aqi`)
+          fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${other.lat}&longitude=${other.lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`),
+          fetchWithTimeout(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${other.lat}&longitude=${other.lon}&current=us_aqi`)
         ]);
         const wx = await wxRes.json(), aq = await aqRes.json();
         const t = wx.current?.temperature_2m ?? 0, w = wx.current?.wind_speed_10m ?? 0, aqi = aq.current?.us_aqi ?? '--';
@@ -1283,15 +1283,24 @@
       });
     }
     function formatDayHour(isoStr) { if (!isoStr) return '--'; const dt = new Date(isoStr); return Number.isNaN(dt.getTime()) ? isoStr : `${tDict().days[dt.getDay()]} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`; }
+
     function switchTab(tab) {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       ['home', 'cities', 'news', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
+      if (newsLiveTimer) { clearInterval(newsLiveTimer); newsLiveTimer = null; }
       if (tab === 'cities') {
         initMap();
         setTimeout(() => { map.invalidateSize(); MapFX.resize(); syncSoundOnMapZoom(); refreshCrowdPulseLayer(); refreshAirportsLayer(); refreshLiveFlights(); }, 150);
         if (!flightsTimer) flightsTimer = setInterval(() => { if (!batterySaver && flightsEnabled && !document.getElementById('tab-cities').classList.contains('hidden')) refreshLiveFlights(); }, 10000);
       } else { lastZoomSoundKey = ''; lastZoomSoundMode = 'off'; syncLiveWeatherSound(false); }
-      if (tab === 'news') buildAutoNewsFeed();
+      if (tab === 'news') {
+        loadEarthquakes().finally(buildAutoNewsFeed);
+        newsLiveTimer = setInterval(() => {
+          if (!batterySaver && !document.getElementById('tab-news').classList.contains('hidden')) {
+            loadEarthquakes().finally(buildAutoNewsFeed);
+          }
+        }, 30000);
+      }
       if (tab === 'settings') renderRatingUI();
     }
 
@@ -1386,7 +1395,7 @@
 
     async function loadRadarFrames() {
       try {
-        const data = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
+        const data = await (await fetchWithTimeout('https://api.rainviewer.com/public/weather-maps.json')).json();
         radarHost = data.host || radarHost; const past = data.radar?.past || [], nowcast = data.radar?.nowcast || [];
         radarFrames = [...past, ...nowcast]; if (radarFrames.length) { radarIndex = Math.max(0, past.length - 1); showRadarFrame(radarIndex); }
       } catch {}
@@ -1502,12 +1511,12 @@
       await navigator.clipboard?.writeText(text); showToast('📋 کۆپی بوو');
     }
 
-    async function loadAqi(lat, lon) { try { const data = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`)).json(); aqiValue = data.current?.us_aqi ?? null; } catch { aqiValue = null; } }
+    async function loadAqi(lat, lon) { try { const data = await (await fetchWithTimeout(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi`)).json(); aqiValue = data.current?.us_aqi ?? null; } catch { aqiValue = null; } }
     async function loadWeather(lat, lon, label, switchToHome = true) {
       currentCoords = { lat, lon, label }; document.getElementById('placeLabel').textContent = label; renderFavorites();
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&past_days=1&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,visibility&hourly=temperature_2m,weather_code,precipitation,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset&timezone=auto`;
-        weatherData = await (await fetch(url)).json();
+        weatherData = await (await fetchWithTimeout(url)).json();
         localStorage.setItem('wx_last_cache', JSON.stringify({ coords: currentCoords, weatherData, ts: Date.now() }));
       } catch { const cached = JSON.parse(localStorage.getItem('wx_last_cache') || 'null'); if (cached?.weatherData) weatherData = cached.weatherData; }
       await loadAqi(lat, lon);
@@ -1528,7 +1537,7 @@
     async function refreshPmLayer() {
       if (!map) return; if (pmLayer) { map.removeLayer(pmLayer); pmLayer = null; } if (!pmLayerEnabled) return;
       try {
-        const res = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${KURDISTAN_ALERT_CITIES.map(p => p.lat).join(',')}&longitude=${KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',')}&current=pm2_5,pm10`);
+        const res = await fetchWithTimeout(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${KURDISTAN_ALERT_CITIES.map(p => p.lat).join(',')}&longitude=${KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',')}&current=pm2_5,pm10`);
         const json = await res.json(), list = Array.isArray(json) ? json : [json]; pmLayer = L.layerGroup().addTo(map);
         KURDISTAN_ALERT_CITIES.forEach((city, i) => { const pm25 = Math.round(list[i]?.current?.pm2_5 ?? 0), pm10 = Math.round(list[i]?.current?.pm10 ?? 0), color = pm25 >= 55 ? '#ef4444' : pm25 >= 25 ? '#f59e0b' : '#22c55e'; L.circleMarker([city.lat, city.lon], { radius: 9, color, fillColor: color, fillOpacity: 0.5, weight: 2 }).bindPopup(`🧪 ${city.name}<br/>PM2.5: ${pm25} • PM10: ${pm10}`).addTo(pmLayer); });
       } catch {}
@@ -1539,7 +1548,7 @@
     }
     async function loadEarthquakes() {
       try {
-        const data = await (await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson')).json();
+        const data = await (await fetchWithTimeout('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson')).json();
         latestQuakes = (data.features || []).map(f => ({ id: f.id, mag: Number(f.properties?.mag ?? 0).toFixed(1), place: f.properties?.place || 'Unknown', time: f.properties?.time, lon: f.geometry?.coordinates?.[0], lat: f.geometry?.coordinates?.[1] })).filter(q => typeof q.lat === 'number');
         latestQuakes.forEach(q => { q.distKm = distanceKm(currentCoords.lat, currentCoords.lon, q.lat, q.lon); }); latestQuakes.sort((a, b) => a.distKm - b.distKm);
         const nearest = latestQuakes[0];
@@ -1555,7 +1564,7 @@
       if (!map || !floodEnabled) return; if (floodLayer) map.removeLayer(floodLayer);
       const sample = GLOBAL_PLACES.slice(0, 35);
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${sample.map(p => p.lat).join(',')}&longitude=${sample.map(p => p.lon).join(',')}&daily=precipitation_sum,precipitation_probability_max,time&timezone=auto`);
+        const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${sample.map(p => p.lat).join(',')}&longitude=${sample.map(p => p.lon).join(',')}&daily=precipitation_sum,precipitation_probability_max,time&timezone=auto`);
         const json = await res.json(), list = Array.isArray(json) ? json : [json]; floodLayer = L.layerGroup().addTo(map); const d = tDict();
         list.forEach((entry, i) => { const p = sample[i], daily = entry?.daily; if (!p || !daily?.precipitation_sum) return; const rainSum = Number((daily.precipitation_sum[0] ?? 0).toFixed(1)); if (rainSum < 22) return; L.circleMarker([p.lat, p.lon], { radius: 14, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.55, weight: 2.5 }).bindPopup(d.floodPopup(p.name, p.country, rainSum, daily.time[0])).addTo(floodLayer); });
       } catch {}
@@ -1566,8 +1575,8 @@
       const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(','), lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
       try {
         const [wxRes, aqRes] = await Promise.all([
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,wind_gusts_10m&timezone=auto`),
-          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi,pm10`)
+          fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,wind_gusts_10m&timezone=auto`),
+          fetchWithTimeout(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi,pm10`)
         ]);
         const wxJson = await wxRes.json(), aqJson = await aqRes.json();
         const wxList = Array.isArray(wxJson) ? wxJson : [wxJson], aqList = Array.isArray(aqJson) ? aqJson : [aqJson];
@@ -1591,7 +1600,7 @@
       if (!fogEnabled) return [];
       const lats = KURDISTAN_ALERT_CITIES.map(p => p.lat).join(','), lons = KURDISTAN_ALERT_CITIES.map(p => p.lon).join(',');
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=visibility,weather_code&timezone=auto`);
+        const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=visibility,weather_code&timezone=auto`);
         const json = await res.json(), list = Array.isArray(json) ? json : [json];
         if (map) fogLayer = L.layerGroup().addTo(map);
         const d = tDict(), alerts = [];
@@ -1604,15 +1613,79 @@
         return alerts;
       } catch { return []; }
     }
+
+    function buildForecastEventsNews(d) {
+      const items = [];
+      const daily = weatherData?.daily;
+      const cityName = currentCoords.label.split(',')[0].trim();
+      const countryName = currentCoords.label.split(',')[1]?.trim() || '';
+
+      if (daily?.time?.length) {
+        const start = Math.max(0, daily.time.length - 7);
+        for (let i = start; i < daily.time.length; i++) {
+          const code = Number(daily.weather_code?.[i] ?? 0);
+          const rainSum = Number(daily.precipitation_sum?.[i] ?? 0);
+          const maxT = daily.temperature_2m_max?.[i];
+          const minT = daily.temperature_2m_min?.[i];
+          const dt = new Date(`${daily.time[i]}T12:00:00`);
+          const dayLabel = d.days?.[dt.getDay()] || daily.time[i];
+          const target = { lat: currentCoords.lat, lon: currentCoords.lon, label: currentCoords.label };
+
+          if (code >= 95) {
+            items.push({ type: 'weather', ...target, title: `⛈️ بروسکە و ڕەشەبا ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • باران: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
+          } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+            items.push({ type: 'weather', ...target, title: `❄️ بەفربارین ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • بڕ: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
+          } else if (rainSum >= 22) {
+            items.push({ type: 'flood', ...target, title: d.newsFlood(cityName, countryName, rainSum.toFixed(1)), meta: d.newsTempRange(fmtTemp(minT), fmtTemp(maxT)), when: d.newsWhen(dayLabel) });
+          } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || rainSum >= 4) {
+            items.push({ type: 'weather', ...target, title: `🌧️ باران ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • باران: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
+          }
+
+          if (i > start && typeof maxT === 'number' && typeof daily.temperature_2m_max?.[i - 1] === 'number') {
+            const swing = Math.abs(maxT - daily.temperature_2m_max[i - 1]);
+            if (swing >= 7) {
+              items.push({ type: 'weather', ...target, title: d.newsTempSwing(`${cityName} (${dayLabel})`), meta: d.newsTempRange(fmtTemp(minT), fmtTemp(maxT)), when: d.newsWhen(dayLabel) });
+            }
+          }
+        }
+      }
+      return items;
+    }
+
+    async function safeAlertsList(fn) {
+      try {
+        const res = await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
+        return Array.isArray(res) ? res : [];
+      } catch { return []; }
+    }
+
     async function buildAutoNewsFeed() {
-      const d = tDict(), items = latestQuakes.slice(0, 4).map(q => ({ type: 'quake', lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(formatDayHour(q.time)) }));
-      const [dustAlerts, fogAlerts] = await Promise.all([refreshDustWindAlerts(), refreshFogAlerts()]);
-      items.push(...dustAlerts, ...fogAlerts);
-      allNewsItems = items; const el = document.getElementById('autoNewsFeed');
+      const d = tDict();
+      const el = document.getElementById('autoNewsFeed');
+      if (!el) return;
+
+      const quakeItems = (latestQuakes || []).slice(0, 6).map(q => ({
+        type: 'quake', lat: q.lat, lon: q.lon, label: q.place,
+        title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(formatDayHour(q.time))
+      }));
+
+      const forecastItems = buildForecastEventsNews(d);
+      const [dustRes, fogRes] = await Promise.allSettled([safeAlertsList(refreshDustWindAlerts), safeAlertsList(refreshFogAlerts)]);
+      const dustAlerts = dustRes.status === 'fulfilled' ? dustRes.value : [];
+      const fogAlerts = fogRes.status === 'fulfilled' ? fogRes.value : [];
+
+      const items = [...forecastItems, ...dustAlerts, ...fogAlerts, ...quakeItems];
+      allNewsItems = items;
       const filtered = newsFilter === 'all' ? items : items.filter(x => x.type === newsFilter);
-      el.innerHTML = filtered.length ? filtered.slice(0, 28).map((it, idx) => `<div class="news-card" data-i="${idx}"><div class="news-head"><span>${it.title}</span><span>🗺️</span></div><div class="news-meta">${it.meta}</div><div class="news-time">${it.when}</div></div>`).join('') : `<div class="news-card">${d.newsEmpty}</div>`;
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const headerHtml = `<div class="news-meta" style="margin-bottom:8px;color:#86efac;">🟢 Live • کۆتا نویکرنەوە: ${stamp}</div>`;
+
+      el.innerHTML = headerHtml + (filtered.length
+        ? filtered.slice(0, 35).map((it, idx) => `<div class="news-card" data-i="${idx}"><div class="news-head"><span>${it.title}</span><span>🗺️</span></div><div class="news-meta">${it.meta}</div><div class="news-time">${it.when}</div></div>`).join('')
+        : `<div class="news-card">${d.newsEmpty}</div>`);
       el.querySelectorAll('[data-i]').forEach(c => c.addEventListener('click', () => openAlertTarget(filtered[Number(c.dataset.i)])));
     }
+
     async function refreshNearbyCities(force = false) {
       if (!map || !cityMarkersLayer) return;
       const zoom = map.getZoom(), bounds = map.getBounds().pad(0.12);
@@ -1621,7 +1694,7 @@
       const missing = visible.filter(p => { const c = tempCache.get(`${p.lat},${p.lon}`); return force || !c || (Date.now() - c.ts > 10 * 60 * 1000); });
       if (missing.length) {
         try {
-          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${missing.map(p => p.lat).join(',')}&longitude=${missing.map(p => p.lon).join(',')}&current=temperature_2m,weather_code`);
+          const r = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${missing.map(p => p.lat).join(',')}&longitude=${missing.map(p => p.lon).join(',')}&current=temperature_2m,weather_code`);
           const json = await r.json(), list = Array.isArray(json) ? json : [json];
           list.forEach((item, i) => { const p = missing[i]; if (!p) return; const key = `${p.lat},${p.lon}`, prev = tempCache.get(key) || {}; tempCache.set(key, { ...prev, temp: Math.round(item.current?.temperature_2m ?? 0), code: item.current?.weather_code ?? 0, ts: Date.now() }); });
         } catch {}
@@ -1641,7 +1714,7 @@
     }
     async function searchAnyCity() {
       const q = document.getElementById('citySearchInput').value.trim(); if (!q) return;
-      try { const data = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en`)).json(); const r = data.results?.[0]; if (!r) return; await loadWeather(r.latitude, r.longitude, `${r.name}, ${r.country || ''}`.trim(), false); if (map) { map.setView([r.latitude, r.longitude], 7); refreshNearbyCities(true); } } catch {}
+      try { const data = await (await fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en`)).json(); const r = data.results?.[0]; if (!r) return; await loadWeather(r.latitude, r.longitude, `${r.name}, ${r.country || ''}`.trim(), false); if (map) { map.setView([r.latitude, r.longitude], 7); refreshNearbyCities(true); } } catch {}
     }
     function initMap() {
       if (map) return;
