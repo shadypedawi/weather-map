@@ -240,6 +240,7 @@
         <div id="summaryText" style="font-size:18px;font-weight:700;margin-top:6px;">--</div>
         <div id="smartTipText" style="margin-top:6px;font-size:13.5px;color:#93c5fd;">--</div>
         <div id="bestWindowText" style="margin-top:4px;font-size:13px;color:#86efac;">--</div>
+        <div id="comfortScoreText" style="margin-top:4px;font-size:13px;color:#a7f3d0;">--</div>
         <div id="healthCardText" style="margin-top:4px;font-size:13px;color:#f9a8d4;">--</div>
         <div id="uvTipText" style="margin-top:4px;font-size:13px;color:#fde68a;">--</div>
         <div id="fogTipText" style="margin-top:4px;font-size:13px;color:#cbd5e1;">--</div>
@@ -424,51 +425,39 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const GLOBAL_PLACES = [
-      { name: 'Duhok', country: 'Kurdistan', lat: 36.8669, lon: 42.9503 },
-      { name: 'Zakho', country: 'Kurdistan', lat: 37.1436, lon: 42.6819 },
-      { name: 'Akre', country: 'Kurdistan', lat: 36.7372, lon: 43.8894 },
-      { name: 'Amedi', country: 'Kurdistan', lat: 37.0922, lon: 43.4875 },
-      { name: 'Erbil', country: 'Kurdistan', lat: 36.1911, lon: 44.0092 },
-      { name: 'Soran', country: 'Kurdistan', lat: 36.6531, lon: 44.5419 },
-      { name: 'Sulaymaniyah', country: 'Kurdistan', lat: 35.5558, lon: 45.4351 },
-      { name: 'Halabja', country: 'Kurdistan', lat: 35.1778, lon: 45.9861 },
-      { name: 'Kirkuk', country: 'Kurdistan', lat: 35.4681, lon: 44.3922 },
-      { name: 'Diyarbakir', country: 'Kurdistan', lat: 37.9144, lon: 40.2306 },
-      { name: 'Mardin', country: 'Kurdistan', lat: 37.3122, lon: 40.7350 },
-      { name: 'Van', country: 'Kurdistan', lat: 38.4891, lon: 43.4089 },
-      { name: 'Urmia', country: 'Kurdistan', lat: 37.5527, lon: 45.0761 },
-      { name: 'Sanandaj', country: 'Kurdistan', lat: 35.3144, lon: 46.9988 },
-      { name: 'Kermanshah', country: 'Kurdistan', lat: 34.3142, lon: 47.0650 },
-      { name: 'Qamishli', country: 'Kurdistan', lat: 37.0522, lon: 41.2314 },
-      { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784 },
-      { name: 'Ankara', country: 'Turkey', lat: 39.9334, lon: 32.8597 },
-      { name: 'Izmir', country: 'Turkey', lat: 38.4237, lon: 27.1428 },
-      { name: 'Antalya', country: 'Turkey', lat: 36.8969, lon: 30.7133 },
-      { name: 'Trabzon', country: 'Turkey', lat: 41.0027, lon: 39.7168 },
-      { name: 'Erzurum', country: 'Turkey', lat: 39.9055, lon: 41.2658 },
-      { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276 },
-      { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522 },
-      { name: 'Berlin', country: 'Germany', lat: 52.5200, lon: 13.4050 },
-      { name: 'Rome', country: 'Italy', lat: 41.9028, lon: 12.4964 },
-      { name: 'Madrid', country: 'Spain', lat: 40.4168, lon: -3.7038 },
-      { name: 'Stockholm', country: 'Sweden', lat: 59.3293, lon: 18.0686 },
-      { name: 'Baghdad', country: 'Iraq', lat: 33.3152, lon: 44.3661 },
-      { name: 'Tehran', country: 'Iran', lat: 35.6892, lon: 51.3890 }
+      { name: 'Duhok', country: 'Kurdistan', lat: 36.8669, lon: 42.9503, elev: 565 },
+      { name: 'Zakho', country: 'Kurdistan', lat: 37.1436, lon: 42.6819, elev: 440 },
+      { name: 'Akre', country: 'Kurdistan', lat: 36.7372, lon: 43.8894, elev: 720 },
+      { name: 'Amedi', country: 'Kurdistan', lat: 37.0922, lon: 43.4875, elev: 1150 },
+      { name: 'Erbil', country: 'Kurdistan', lat: 36.1911, lon: 44.0092, elev: 410 },
+      { name: 'Soran', country: 'Kurdistan', lat: 36.6531, lon: 44.5419, elev: 685 },
+      { name: 'Sulaymaniyah', country: 'Kurdistan', lat: 35.5558, lon: 45.4351, elev: 850 },
+      { name: 'Halabja', country: 'Kurdistan', lat: 35.1778, lon: 45.9861, elev: 720 },
+      { name: 'Kirkuk', country: 'Kurdistan', lat: 35.4681, lon: 44.3922, elev: 330 },
+      { name: 'Diyarbakir', country: 'Kurdistan', lat: 37.9144, lon: 40.2306, elev: 670 },
+      { name: 'Mardin', country: 'Kurdistan', lat: 37.3122, lon: 40.7350, elev: 1080 },
+      { name: 'Van', country: 'Kurdistan', lat: 38.4891, lon: 43.4089, elev: 1720 },
+      { name: 'Urmia', country: 'Kurdistan', lat: 37.5527, lon: 45.0761, elev: 1330 },
+      { name: 'Sanandaj', country: 'Kurdistan', lat: 35.3144, lon: 46.9988, elev: 1480 },
+      { name: 'Kermanshah', country: 'Kurdistan', lat: 34.3142, lon: 47.0650, elev: 1350 },
+      { name: 'Qamishli', country: 'Kurdistan', lat: 37.0522, lon: 41.2314, elev: 455 },
+      { name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784, elev: 40 },
+      { name: 'Ankara', country: 'Turkey', lat: 39.9334, lon: 32.8597, elev: 938 },
+      { name: 'Izmir', country: 'Turkey', lat: 38.4237, lon: 27.1428, elev: 25 },
+      { name: 'Antalya', country: 'Turkey', lat: 36.8969, lon: 30.7133, elev: 30 },
+      { name: 'Trabzon', country: 'Turkey', lat: 41.0027, lon: 39.7168, elev: 35 },
+      { name: 'Erzurum', country: 'Turkey', lat: 39.9055, lon: 41.2658, elev: 1890 },
+      { name: 'London', country: 'UK', lat: 51.5072, lon: -0.1276, elev: 15 },
+      { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, elev: 35 },
+      { name: 'Berlin', country: 'Germany', lat: 52.5200, lon: 13.4050, elev: 34 },
+      { name: 'Rome', country: 'Italy', lat: 41.9028, lon: 12.4964, elev: 21 },
+      { name: 'Madrid', country: 'Spain', lat: 40.4168, lon: -3.7038, elev: 650 },
+      { name: 'Stockholm', country: 'Sweden', lat: 59.3293, lon: 18.0686, elev: 28 },
+      { name: 'Baghdad', country: 'Iraq', lat: 33.3152, lon: 44.3661, elev: 34 },
+      { name: 'Tehran', country: 'Iran', lat: 35.6892, lon: 51.3890, elev: 1190 }
     ];
 
-    const KURDISTAN_ALERT_CITIES = [
-      { name: 'Duhok', country: 'Kurdistan', lat: 36.8669, lon: 42.9503 },
-      { name: 'Zakho', country: 'Kurdistan', lat: 37.1436, lon: 42.6819 },
-      { name: 'Erbil', country: 'Kurdistan', lat: 36.1911, lon: 44.0092 },
-      { name: 'Sulaymaniyah', country: 'Kurdistan', lat: 35.5558, lon: 45.4351 },
-      { name: 'Kirkuk', country: 'Kurdistan', lat: 35.4681, lon: 44.3922 },
-      { name: 'Halabja', country: 'Kurdistan', lat: 35.1778, lon: 45.9861 },
-      { name: 'Diyarbakir', country: 'Kurdistan', lat: 37.9144, lon: 40.2306 },
-      { name: 'Van', country: 'Kurdistan', lat: 38.4891, lon: 43.4089 },
-      { name: 'Urmia', country: 'Kurdistan', lat: 37.5527, lon: 45.0761 },
-      { name: 'Sanandaj', country: 'Kurdistan', lat: 35.3144, lon: 46.9988 }
-    ];
-
+    const KURDISTAN_ALERT_CITIES = GLOBAL_PLACES.slice(0, 10);
     const MOUNTAIN_ZONES = [
       { name: 'Amedi (ئامێدی)', lat: 37.0922, lon: 43.4875 },
       { name: 'Soran (سۆران)', lat: 36.6531, lon: 44.5419 },
@@ -534,47 +523,8 @@
 
     const TRANSLATIONS = {
       badini: BASE_BADINI,
-      sorani: {
-        ...BASE_BADINI, lang: 'ckb', now: 'ئێستا', hourlyTitle: '٢٤ کاتژمێری داهاتوو',
-        summaryTitle: 'پێشبینی ناوخۆیی', feels: 'هەستی پلە', humidity: 'شێداری', wind: 'با',
-        gusts: 'خێرایی با', rain: 'ئەگەری باران', sunrise: 'هەڵاتنی خۆر', sunset: 'ئاوابوونی خۆر',
-        updated: (t) => `نوێکرایەوە: ${t}`, mapTitle: 'نەخشەی کوردستان، تورکیا و ئەوروپا',
-        newsTitle: 'هەواڵە خۆکارەکان', settings: 'ڕێکخستن', language: 'زمان',
-        tabHome: 'سەرەکی', tabCities: 'شارەکان', tabNews: 'هەواڵ', tabSettings: 'ڕێکخستن',
-        days: ['یەکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'هەینی', 'شەممە']
-      },
-      en: {
-        ...BASE_BADINI, dir: 'ltr', lang: 'en', now: 'Now', hourlyTitle: 'Next 24 Hours',
-        summaryTitle: 'Local Forecast', feels: 'Feels Like', humidity: 'Humidity', wind: 'Wind',
-        gusts: 'Wind Gusts', rain: 'Rain Chance', aqi: 'Air Quality (AQI)', vis: 'Visibility', sunrise: 'Sunrise', sunset: 'Sunset',
-        compareCitiesTitle: 'Compare 2 Cities (Live)', routeCheckTitle: 'Route Weather Check', crowdTitle: 'Local Crowd Reports',
-        updated: (t) => `Updated: ${t}`, offlineUpdated: (t) => `Offline (Cache): ${t}`,
-        diffWarmer: (n) => `${n}° warmer than yesterday`, diffCooler: (n) => `${n}° cooler than yesterday`, diffSame: 'Same as yesterday',
-        tipRain: '☂️ Carry an umbrella and watch mountain roads.', tipSnow: '🧥 Dress warm and expect icy roads.',
-        tipStorm: '⚡ Thunderstorms; avoid open ridges.', tipClear: '☀️ Great conditions outside.',
-        uvLow: '☀️ Low UV: Safe for outdoor trips.', uvMod: '🕶️ Moderate UV: Wear sunglasses & SPF.', uvHigh: '⚠️ High UV: Limit midday sun exposure.',
-        fogLow: '🌫️ Fog & low visibility: Drive slowly & use fog lights.', fogOk: '👁️ Road visibility is clear.',
-        stopRainYes: (t) => `⏳ Rain/snow expected until ${t}`, stopRainNo: '✅ No ongoing precipitation',
-        actTripOk: '🏕️ Trips: Good', actTripNo: '🏕️ Trips: Poor', actDriveOk: '🚗 Driving: Normal', actDriveWarn: '🚗 Driving: Caution',
-        actLaundryOk: '👕 Laundry: Yes', actLaundryNo: '👕 Laundry: No', aqiGood: 'Good', aqiMod: 'Moderate', aqiBad: 'Dusty/Poor',
-        favSave: '⭐ Save', favSaved: '★ Saved', mapTitle: 'Kurdistan, Turkey & Europe Map', searchPlaceholder: 'Search city...',
-        quakesTitle: 'Nearest Earthquakes (USGS Live)', newsTitle: 'Auto Weather & Quake Alerts', settings: 'Settings',
-        gps: 'Use My Location (GPS)', notifBtn: '🔔 Enable Notifications', language: 'Language',
-        tabHome: 'Home', tabCities: 'Cities', tabNews: 'News', tabSettings: 'Settings', max: 'High', min: 'Low', windUnit: 'km/h',
-        days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        cond: { clear: 'Clear', nightClear: 'Clear Night', cloud: 'Partly Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', overcast: 'Cloudy' },
-        newsRain: (c, co) => `🌧️ Rain expected in ${c} (${co})`, newsSnow: (c, co) => `❄️ Snow expected in ${c} (${co})`,
-        newsStorm: (c, co) => `⛈️ Thunderstorms in ${c} (${co})`, newsFlood: (c, co, mm) => `🌊 Flood risk in ${c} (${co}) — ${mm} mm`,
-        newsFog: (c, km) => `🌫️ Low visibility in ${c} (${km} km)`,
-        newsTempSwing: (c) => `🌡️ Big temp swing in ${c}`, newsQuake: (m, p) => `🌋 M ${m} quake near ${p}`,
-        newsWhen: (w) => `When: ${w}`, newsDist: (k) => `${k} km away`, newsTempRange: (a, b) => `Temp: ${a}° / ${b}°`, newsEmpty: 'No major alerts right now.',
-        pwaUpdateText: '🔄 A new app version is available', pwaUpdateBtn: 'Update', shareBtn: '📤 Share',
-        mountainBtn: '⛰️ Mountain', radarOn: '🌧️ Radar: ON', radarOff: '🌧️ Radar: OFF',
-        playBtn: '▶️ Play', pauseBtn: '⏸️ Pause', fxOn: '✨ FX: ON', fxOff: '✨ FX: OFF',
-        quakesOn: '🌋 Quakes: ON', quakesOff: '🌋 Quakes: OFF', darkMapBtn: '🌑 Dark Map',
-        scanBtn: '🌡️ Scan View', filterAll: 'All', filterFlood: '🌊 Flood', filterQuake: '🌋 Quakes', filterWeather: '🌧️ Weather',
-        legendFlood: '🔵 Flood Risk', legendQuake: '🔴 Earthquakes', legendDustWind: '💨 Dust & Wind', legendFog: '🌫️ Fog & Visibility', legendRadar: '🌧️ Radar', legendMountain: '⛰️ Mountain Zones'
-      },
+      sorani: { ...BASE_BADINI, lang: 'ckb', days: ['یەکشەم', 'دووشەم', 'سێشەم', 'چوارشەم', 'پێنجشەم', 'هەینی', 'شەممە'] },
+      en: { ...BASE_BADINI, dir: 'ltr', lang: 'en', now: 'Now', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
       ar: { ...BASE_BADINI, lang: 'ar', now: 'الآن', days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] },
       tr: { ...BASE_BADINI, dir: 'ltr', lang: 'tr', now: 'Şimdi', days: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'] },
       fa: { ...BASE_BADINI, lang: 'fa', now: 'اکنون', days: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'] },
@@ -597,7 +547,7 @@
     let autoJumpToNews = localStorage.getItem('wx_auto_jump') !== 'off';
     let floodEnabled = true, dustWindEnabled = true, fogEnabled = true, quakesEnabled = true, radarEnabled = true;
     let darkMapTiles = localStorage.getItem('wx_dark_map') !== 'off';
-    let newsFilter = 'all', floodLayer = null, dustWindLayer = null, fogLayer = null, pmLayer = null, mountainLayer = null, mountainVisible = false;
+    let newsFilter = 'all', floodLayer = null, dustWindLayer = null, fogLayer = null, pmLayer = null, crowdPulseLayer = null, mountainLayer = null, mountainVisible = false;
     let pendingAlertTarget = null, allNewsItems = [], latestQuakes = [];
     let weatherData = null, aqiValue = null, uvMaxValue = null, visibilityKm = null, waitingWorker = null;
     let currentCoords = { lat: 36.8669, lon: 42.9503, label: 'دهۆک، کوردستان' };
@@ -621,14 +571,9 @@
       const el = document.getElementById('autoSoundBadge');
       if (!el) return;
       const labels = {
-        rain: 'Auto: 🌧️ Rain',
-        snow: 'Auto: ❄️ Snow',
-        storm: 'Auto: ⛈️ Storm',
-        flood: 'Auto: 🌊 Flood',
-        dust: 'Auto: 💨 Dust',
-        wind: 'Auto: 🌬️ Wind',
-        dry: 'Auto: ☀️ Dry',
-        off: 'Auto: 🔇 Off'
+        rain: 'Auto: 🌧️ Rain', snow: 'Auto: ❄️ Snow', storm: 'Auto: ⛈️ Storm',
+        flood: 'Auto: 🌊 Flood', dust: 'Auto: 💨 Dust', wind: 'Auto: 🌬️ Wind',
+        dry: 'Auto: ☀️ Dry', off: 'Auto: 🔇 Off'
       };
       el.textContent = labels[mode] || 'Auto: --';
     }
@@ -641,6 +586,16 @@
         if (!quietHours) return false;
         const h = new Date().getHours();
         return h >= 23 || h < 6;
+      }
+
+      function acousticFactor() {
+        const h = new Date().getHours();
+        const isNightAcoustic = h >= 23 || h < 6;
+        const temp = Number(weatherData?.current?.temperature_2m ?? 12);
+        return {
+          gainScale: isNightAcoustic ? 0.58 : 1.0,
+          cutoffScale: temp < 0 ? 0.72 : (isNightAcoustic ? 0.8 : 1.0)
+        };
       }
 
       function createNoiseBuffer(audioCtx) {
@@ -686,12 +641,10 @@
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(240, now);
         filter.frequency.exponentialRampToValueAtTime(55, now + 2.2);
-
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.45, now + 0.08);
+        g.gain.linearRampToValueAtTime(0.45 * acousticFactor().gainScale, now + 0.08);
         g.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
-
         src.connect(filter); filter.connect(g); g.connect(masterGain);
         src.start(now); src.stop(now + 2.5);
       }
@@ -705,7 +658,7 @@
         osc.frequency.setValueAtTime(440, now);
         osc.frequency.setValueAtTime(330, now + 0.18);
         g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.14, now + 0.04);
+        g.gain.linearRampToValueAtTime(0.14 * acousticFactor().gainScale, now + 0.04);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         osc.connect(g); g.connect(masterGain);
         osc.start(now); osc.stop(now + 0.45);
@@ -715,19 +668,14 @@
         clearTimers();
         currentMode = 'off';
         updateAutoSoundBadge('off');
-        if (noiseSource) {
-          try { noiseSource.stop(); noiseSource.disconnect(); } catch {}
-          noiseSource = null;
-        }
-        if (masterGain && ctx) {
-          masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
-        }
+        if (noiseSource) { try { noiseSource.stop(); noiseSource.disconnect(); } catch {} noiseSource = null; }
+        if (masterGain && ctx) masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
       }
 
       function setVolume(vol) {
         soundVolume = Math.max(0, Math.min(1, Number(vol)));
         if (masterGain && ctx && currentMode !== 'off' && soundEnabled && !batterySaver && !isQuietNow()) {
-          masterGain.gain.setTargetAtTime(Math.max(0.0001, soundVolume), ctx.currentTime, 0.08);
+          masterGain.gain.setTargetAtTime(Math.max(0.0001, soundVolume * acousticFactor().gainScale), ctx.currentTime, 0.08);
         }
       }
 
@@ -745,6 +693,7 @@
         currentMode = mode;
         updateAutoSoundBadge(mode);
 
+        const af = acousticFactor();
         const src = audioCtx.createBufferSource();
         src.buffer = createNoiseBuffer(audioCtx);
         src.loop = true;
@@ -753,75 +702,42 @@
         const modeGain = audioCtx.createGain();
 
         if (mode === 'flood') {
-          filter.type = 'lowpass';
-          filter.frequency.value = 340;
-          modeGain.gain.value = 0.55;
-          floodPulseTimer = setInterval(playFloodPulse, 4200);
-          playFloodPulse();
+          filter.type = 'lowpass'; filter.frequency.value = 340 * af.cutoffScale; modeGain.gain.value = 0.55;
+          floodPulseTimer = setInterval(playFloodPulse, 4200); playFloodPulse();
         } else if (mode === 'storm') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 1150;
-          filter.Q.value = 0.65;
-          modeGain.gain.value = 0.42;
-          thunderTimer = setInterval(() => { if (Math.random() < 0.65) playThunderBurst(); }, 6500);
-          playThunderBurst();
+          filter.type = 'bandpass'; filter.frequency.value = 1150 * af.cutoffScale; filter.Q.value = 0.65; modeGain.gain.value = 0.42;
+          thunderTimer = setInterval(() => { if (Math.random() < 0.65) playThunderBurst(); }, 6500); playThunderBurst();
         } else if (mode === 'snow') {
-          filter.type = 'lowpass';
-          filter.frequency.value = 520;
-          modeGain.gain.value = 0.24;
+          filter.type = 'lowpass'; filter.frequency.value = 520 * af.cutoffScale; modeGain.gain.value = 0.24;
         } else if (mode === 'rain') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 1450;
-          filter.Q.value = 0.7;
-          modeGain.gain.value = 0.36;
+          filter.type = 'bandpass'; filter.frequency.value = 1450 * af.cutoffScale; filter.Q.value = 0.7; modeGain.gain.value = 0.36;
         } else if (mode === 'dust') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 680;
-          filter.Q.value = 1.4;
-          modeGain.gain.value = 0.22;
+          filter.type = 'bandpass'; filter.frequency.value = 680 * af.cutoffScale; filter.Q.value = 1.4; modeGain.gain.value = 0.22;
         } else if (mode === 'wind') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 420;
-          filter.Q.value = 2.2;
-          modeGain.gain.value = 0.28;
+          filter.type = 'bandpass'; filter.frequency.value = 420 * af.cutoffScale; filter.Q.value = 2.2; modeGain.gain.value = 0.28;
         } else if (mode === 'dry') {
-          filter.type = 'highpass';
-          filter.frequency.value = 1900;
-          modeGain.gain.value = 0.05;
-        } else {
-          return;
-        }
+          filter.type = 'highpass'; filter.frequency.value = 1900; modeGain.gain.value = 0.05;
+        } else return;
 
-        src.connect(filter);
-        filter.connect(modeGain);
-        modeGain.connect(masterGain);
-        masterGain.gain.setTargetAtTime(Math.max(0.0001, soundVolume), audioCtx.currentTime, 0.25);
+        src.connect(filter); filter.connect(modeGain); modeGain.connect(masterGain);
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, soundVolume * af.gainScale), audioCtx.currentTime, 0.25);
         src.start();
         noiseSource = src;
       }
 
-      function getMode() { return currentMode; }
-
-      return { startMode, stop, setVolume, getMode };
+      return { startMode, stop, setVolume, getMode: () => currentMode };
     })();
 
     function resolveCitySoundMode(entry) {
       if (!entry) return 'off';
       const code = Number(entry.code ?? 0);
-      const rainSum = Number(entry.rainSum ?? 0);
-      const rainNow = Number(entry.rainNow ?? 0);
-      const wind = Number(entry.wind ?? 0);
-      const gust = Number(entry.gust ?? wind);
-      const aqi = Number(entry.aqi ?? 0);
-      const hum = Number(entry.humidity ?? 50);
-
-      if (rainSum >= 35 || rainNow >= 8) return 'flood';
+      if (Number(entry.rainSum ?? 0) >= 35 || Number(entry.rainNow ?? 0) >= 8) return 'flood';
       if (code >= 95) return 'storm';
       if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
       if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
-      if (aqi >= 100) return 'dust';
-      if (gust >= 40 || wind >= 32) return 'wind';
-      if (code <= 3 && hum < 35) return 'dry';
+      if (Number(entry.aqi ?? 0) >= 100) return 'dust';
+      if (Number(entry.gust ?? entry.wind ?? 0) >= 40 || Number(entry.wind ?? 0) >= 32) return 'wind';
+      if (code <= 3 && Number(entry.humidity ?? 50) < 35) return 'dry';
       return 'off';
     }
 
@@ -852,11 +768,9 @@
           fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m&hourly=precipitation&daily=precipitation_sum&timezone=auto`),
           fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=us_aqi`)
         ]);
-        const wx = await wxRes.json();
-        const aq = await aqRes.json();
+        const wx = await wxRes.json(), aq = await aqRes.json();
         if (reqId !== zoomDetailFetchId || !map || document.getElementById('tab-cities').classList.contains('hidden')) return;
-        const c = wx.current || {};
-        const prev = tempCache.get(key) || {};
+        const c = wx.current || {}, prev = tempCache.get(key) || {};
         const updated = {
           temp: Math.round(c.temperature_2m ?? prev.temp ?? 0),
           code: Number(c.weather_code ?? prev.code ?? 0),
@@ -870,54 +784,28 @@
         };
         tempCache.set(key, updated);
         const mode = resolveCitySoundMode(updated);
-        if (mode === 'off') {
-          lastZoomSoundKey = key;
-          lastZoomSoundMode = 'off';
-          WeatherSound.stop();
-          return;
-        }
+        if (mode === 'off') { lastZoomSoundKey = key; lastZoomSoundMode = 'off'; WeatherSound.stop(); return; }
         const force = lastZoomSoundKey !== key || lastZoomSoundMode !== mode;
-        lastZoomSoundKey = key;
-        lastZoomSoundMode = mode;
+        lastZoomSoundKey = key; lastZoomSoundMode = mode;
         WeatherSound.startMode(mode, force);
       } catch {}
     }
 
     function syncSoundOnMapZoom() {
       if (!soundEnabled || batterySaver) { WeatherSound.stop(); return; }
-      if (!map || map.getZoom() < 7) {
-        lastZoomSoundKey = '';
-        lastZoomSoundMode = 'off';
-        syncLiveWeatherSound(false);
-        return;
-      }
-      const center = map.getCenter();
-      const bounds = map.getBounds().pad(0.15);
+      if (!map || map.getZoom() < 7) { lastZoomSoundKey = ''; lastZoomSoundMode = 'off'; syncLiveWeatherSound(false); return; }
+      const center = map.getCenter(), bounds = map.getBounds().pad(0.15);
       const visible = GLOBAL_PLACES.filter(p => bounds.contains([p.lat, p.lon]));
       if (!visible.length) return;
-      let focus = visible[0];
-      let bestDist = Infinity;
-      for (const p of visible) {
-        const d = distanceKm(center.lat, center.lng, p.lat, p.lon);
-        if (d < bestDist) { bestDist = d; focus = p; }
-      }
-      const key = `${focus.lat},${focus.lon}`;
-      const cached = tempCache.get(key);
+      let focus = visible[0], bestDist = Infinity;
+      for (const p of visible) { const d = distanceKm(center.lat, center.lng, p.lat, p.lon); if (d < bestDist) { bestDist = d; focus = p; } }
+      const key = `${focus.lat},${focus.lon}`, cached = tempCache.get(key);
       if (cached) {
         const mode = resolveCitySoundMode(cached);
-        if (mode === 'off') {
-          lastZoomSoundKey = key;
-          lastZoomSoundMode = 'off';
-          WeatherSound.stop();
-        } else {
-          const force = lastZoomSoundKey !== key || lastZoomSoundMode !== mode;
-          lastZoomSoundKey = key;
-          lastZoomSoundMode = mode;
-          WeatherSound.startMode(mode, force);
-        }
+        if (mode === 'off') { lastZoomSoundKey = key; lastZoomSoundMode = 'off'; WeatherSound.stop(); }
+        else { const force = lastZoomSoundKey !== key || lastZoomSoundMode !== mode; lastZoomSoundKey = key; lastZoomSoundMode = mode; WeatherSound.startMode(mode, force); }
       }
-      const reqId = ++zoomDetailFetchId;
-      fetchCityFullSoundDetails(focus, key, reqId);
+      fetchCityFullSoundDetails(focus, key, ++zoomDetailFetchId);
     }
 
     function tDict() { return TRANSLATIONS[currentLang] || BASE_BADINI; }
@@ -931,6 +819,49 @@
       if (windUnitMode === 'ms') return `${(n / 3.6).toFixed(1)} m/s`;
       if (windUnitMode === 'mph') return `${Math.round(n * 0.621371)} mph`;
       return `${Math.round(n)} km/h`;
+    }
+
+    function computeSmartDepartureText(hourly) {
+      if (!hourly?.time || !hourly?.precipitation_probability) return '🕒 باشترین دەم بۆ گەڕیانێ: ١٦:٠٠ - ١٨:٠٠';
+      const now = Date.now();
+      let bestHour = null, bestScore = Infinity;
+      for (let i = 0; i < hourly.time.length; i++) {
+        const dt = new Date(hourly.time[i]);
+        if (dt.getTime() < now) continue;
+        const h = dt.getHours();
+        if (h < 7 || h > 21) continue;
+        const score = (hourly.precipitation_probability[i] ?? 0) + (hourly.precipitation?.[i] ?? 0) * 35;
+        if (score < bestScore) { bestScore = score; bestHour = `${String(h).padStart(2, '0')}:00`; }
+        if (dt.getTime() - now > 14 * 3600 * 1000) break;
+      }
+      return bestHour ? `🕒 دەمێ دەرکەفتنێ (Smart Departure): ${bestHour} (کەمترین باران/تەم)` : '🕒 باشترین دەم بۆ گەڕیانێ: ١٦:٠٠ - ١٨:٠٠';
+    }
+
+    function computeComfortScore(temp, wind, hum, aqi) {
+      let score = 10;
+      if (temp < 5 || temp > 34) score -= 2.5;
+      else if (temp < 12 || temp > 29) score -= 1;
+      if (wind >= 35) score -= 2;
+      else if (wind >= 22) score -= 1;
+      if (hum > 80 || hum < 25) score -= 1;
+      if (aqi >= 150) score -= 3;
+      else if (aqi >= 100) score -= 1.5;
+      score = Math.max(1, Math.min(10, Number(score.toFixed(1))));
+      const outfit = temp < 10 ? 'چاکێتا گەرم + شال' : temp < 20 ? 'جاکێت/هۆدی سڤک' : 'جلكێن هاڤینێ یێن سڤک';
+      return `👗 Outfit & Comfort Score: ${score}/10 — ${outfit}`;
+    }
+
+    function refreshCrowdPulseLayer() {
+      if (!map) return;
+      if (crowdPulseLayer) { map.removeLayer(crowdPulseLayer); crowdPulseLayer = null; }
+      const cutoff = Date.now() - 2 * 3600 * 1000;
+      const active = crowdReports.filter(r => (r.ts || Date.now()) >= cutoff && typeof r.lat === 'number');
+      if (!active.length) return;
+      crowdPulseLayer = L.layerGroup().addTo(map);
+      active.slice(0, 8).forEach(r => {
+        L.circleMarker([r.lat, r.lon], { radius: 15, color: '#38bdf8', fillColor: '#22d3ee', fillOpacity: 0.35, weight: 2, dashArray: '4,4' })
+          .bindPopup(`📡 Crowd Pulse: ${r.text}<br/>${r.city} (${r.time})`).addTo(crowdPulseLayer);
+      });
     }
 
     function applyVisualModes() {
@@ -952,6 +883,7 @@
       if (!el) return;
       if (!crowdReports.length) { el.innerHTML = '<div class="crowd-item">هیچ ڕاپۆرتەکا ناڤخۆیی نینە.</div>'; return; }
       el.innerHTML = crowdReports.slice(0, 5).map(r => `<div class="crowd-item">${r.text} • <span style="color:var(--muted)">${r.city} (${r.time})</span></div>`).join('');
+      refreshCrowdPulseLayer();
     }
 
     function populateRouteSelects() {
@@ -976,8 +908,10 @@
         const a = arr[0]?.current || {}, b = arr[1]?.current || {};
         const visA = ((a.visibility ?? 10000) / 1000).toFixed(1), visB = ((b.visibility ?? 10000) / 1000).toFixed(1);
         const dist = distanceKm(from.lat, from.lon, to.lat, to.lon);
+        const elevDiff = (to.elev || 0) - (from.elev || 0);
+        const valleyDrift = elevDiff >= 300 ? `⛰️ جوداهییا بەرزایی +${elevDiff}m (دەڤەرا شاخاوی سارتر و تەمترە)` : elevDiff <= -300 ? `🏞️ جوداهییا بەرزایی ${elevDiff}m (گەرمتر ل دۆلێ)` : '↔️ بەرزایی نێزیکی هەڤن';
         const warn = Number(visA) <= 2 || Number(visB) <= 2 || (a.weather_code ?? 0) >= 51 || (b.weather_code ?? 0) >= 51;
-        out.innerHTML = `${warn ? '⚠️ هشیاری ل سەر ڕێکێ' : '✅ ڕێک ئاسایی یە'} (${dist} km)<br/>${from.name}: ${fmtTemp(a.temperature_2m)} • 👁️ ${visA} km • 💨 ${fmtWind(a.wind_speed_10m)}<br/>${to.name}: ${fmtTemp(b.temperature_2m)} • 👁️ ${visB} km • 💨 ${fmtWind(b.wind_speed_10m)}`;
+        out.innerHTML = `${warn ? '⚠️ هشیاری ل سەر ڕێکێ' : '✅ ڕێک ئاسایی یە'} (${dist} km) • ${valleyDrift}<br/>${from.name}: ${fmtTemp(a.temperature_2m)} • 👁️ ${visA} km • 💨 ${fmtWind(a.wind_speed_10m)}<br/>${to.name}: ${fmtTemp(b.temperature_2m)} • 👁️ ${visB} km • 💨 ${fmtWind(b.wind_speed_10m)}`;
       } catch { out.textContent = '--'; }
     }
 
@@ -1043,10 +977,9 @@
       ['home', 'cities', 'news', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
       if (tab === 'cities') {
         initMap();
-        setTimeout(() => { map.invalidateSize(); MapFX.resize(); syncSoundOnMapZoom(); }, 150);
+        setTimeout(() => { map.invalidateSize(); MapFX.resize(); syncSoundOnMapZoom(); refreshCrowdPulseLayer(); }, 150);
       } else {
-        lastZoomSoundKey = '';
-        lastZoomSoundMode = 'off';
+        lastZoomSoundKey = ''; lastZoomSoundMode = 'off';
         syncLiveWeatherSound(false);
       }
       if (tab === 'news') buildAutoNewsFeed();
@@ -1270,11 +1203,7 @@
       if (!svg || !temps?.length) return;
       const slice = temps.slice(startIdx, startIdx + 12);
       const min = Math.min(...slice), max = Math.max(...slice), span = Math.max(1, max - min);
-      const pts = slice.map((v, i) => {
-        const x = (i / Math.max(1, slice.length - 1)) * 580 + 10;
-        const y = 50 - ((v - min) / span) * 38;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(' ');
+      const pts = slice.map((v, i) => `${((i / Math.max(1, slice.length - 1)) * 580 + 10).toFixed(1)},${(50 - ((v - min) / span) * 38).toFixed(1)}`).join(' ');
       svg.innerHTML = `<polyline fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" points="${pts}" />`;
     }
 
@@ -1359,7 +1288,8 @@
       else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) tip = dict.tipSnow;
       else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) tip = dict.tipRain;
       document.getElementById('smartTipText').textContent = tip;
-      document.getElementById('bestWindowText').textContent = '🕒 باشترین دەم بۆ گەڕیانێ: ١٦:٠٠ - ١٨:٠٠';
+      document.getElementById('bestWindowText').textContent = computeSmartDepartureText(weatherData.hourly);
+      document.getElementById('comfortScoreText').textContent = computeComfortScore(c.temperature_2m ?? 18, windVal, c.relative_humidity_2m ?? 50, aqiValue ?? 30);
       document.getElementById('healthCardText').textContent = `💧 ئاڤڤەخوارن: ${c.temperature_2m >= 28 ? 'زۆر پێدڤی یە' : 'ئاسایی'} • 🧴 پێست: ${uvVal >= 6 ? 'پاراستن پێدڤی یە' : 'ئاسایی'}`;
       document.getElementById('stopRainText').textContent = computeStopRainText(weatherData.hourly);
 
@@ -1370,7 +1300,8 @@
     }
 
     async function shareWeatherCard() {
-      const text = `${currentCoords.label}: ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent} | ${document.getElementById('smartTipText').textContent}`;
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const text = `${currentCoords.label} (${stamp}): ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent} | ${document.getElementById('comfortScoreText').textContent}`;
       try {
         const canvas = document.createElement('canvas');
         canvas.width = 1080; canvas.height = 1080;
@@ -1378,17 +1309,19 @@
         const g = ctx.createLinearGradient(0, 0, 1080, 1080);
         g.addColorStop(0, '#0b1730'); g.addColorStop(1, '#2563eb');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 34px system-ui, sans-serif';
+        ctx.fillText(`TRIP WEATHER STAMP • ${stamp}`, 80, 115);
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 64px system-ui, sans-serif';
-        ctx.fillText(currentCoords.label, 80, 180);
+        ctx.fillText(currentCoords.label, 80, 200);
         ctx.font = 'bold 180px system-ui, sans-serif';
-        ctx.fillText(document.getElementById('heroTemp').textContent, 80, 420);
-        ctx.font = '44px system-ui, sans-serif';
-        ctx.fillText(document.getElementById('summaryText').textContent, 80, 560);
-        ctx.fillText(document.getElementById('aqiPill').textContent + '  |  ' + document.getElementById('uvPill').textContent, 80, 650);
+        ctx.fillText(document.getElementById('heroTemp').textContent, 80, 430);
+        ctx.font = '42px system-ui, sans-serif';
+        ctx.fillText(document.getElementById('summaryText').textContent, 80, 570);
+        ctx.fillText(document.getElementById('comfortScoreText').textContent, 80, 660);
         ctx.font = '34px system-ui, sans-serif'; ctx.fillStyle = '#bae6fd';
         ctx.fillText('Weather Map • Open-Meteo & USGS', 80, 960);
         const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-        const file = new File([blob], 'weather-card.png', { type: 'image/png' });
+        const file = new File([blob], 'weather-stamp.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ title: 'Weather Map', text, files: [file] }); return; }
       } catch {}
       if (navigator.share) { try { await navigator.share({ title: 'Weather Map', text }); return; } catch {} }
@@ -1524,10 +1457,6 @@
           if (map && dustWindLayer) L.circleMarker([city.lat, city.lon], { radius: isDusty && isWindy ? 17 : 13, color, fillColor: color, fillOpacity: 0.45, weight: 2.5 }).bindPopup(`<strong>${label}</strong><br/>با: ${fmtWind(wind)} (Gust: ${fmtWind(gust)})<br/>AQI: ${aqi} | PM10: ${pm10}`).on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false)).addTo(dustWindLayer);
           alerts.push({ type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`, title: `${label} — AQI ${aqi} | Wind ${fmtWind(gust)}`, meta: `PM10: ${pm10} µg/m³ • با: ${fmtWind(wind)}`, when: tDict().newsWhen(formatDayHour(new Date().toISOString())) });
         });
-        if (alerts.length) {
-          const top = alerts[0];
-          if (distanceKm(currentCoords.lat, currentCoords.lon, top.lat, top.lon) <= 250) sendMobileAlert(`dust_wind_${top.label}`, top.title, top.meta, { lat: top.lat, lon: top.lon, label: top.label });
-        }
         return alerts;
       } catch { return []; }
     }
@@ -1547,10 +1476,6 @@
           if (map && fogLayer) L.circleMarker([city.lat, city.lon], { radius: 12, color: '#cbd5e1', fillColor: '#94a3b8', fillOpacity: 0.45, weight: 2 }).bindPopup(`🌫️ ${city.name} — Visibility: ${visKm} km`).on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false)).addTo(fogLayer);
           alerts.push({ type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`, title: d.newsFog(city.name, visKm), meta: d.fogLow, when: d.newsWhen(formatDayHour(new Date().toISOString())) });
         });
-        if (alerts.length) {
-          const top = alerts[0];
-          if (distanceKm(currentCoords.lat, currentCoords.lon, top.lat, top.lon) <= 250) sendMobileAlert(`fog_${top.label}`, top.title, top.meta, { lat: top.lat, lon: top.lon, label: top.label });
-        }
         return alerts;
       } catch { return []; }
     }
@@ -1560,41 +1485,6 @@
       latestQuakes.slice(0, 4).forEach(q => items.push({ type: 'quake', lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(formatDayHour(q.time)) }));
       const [dustAlerts, fogAlerts] = await Promise.all([refreshDustWindAlerts(), refreshFogAlerts()]);
       items.push(...dustAlerts, ...fogAlerts);
-
-      const sample = GLOBAL_PLACES.slice(0, 24);
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${sample.map(p => p.lat).join(',')}&longitude=${sample.map(p => p.lon).join(',')}&hourly=weather_code,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,time&timezone=auto`);
-        const json = await res.json(), list = Array.isArray(json) ? json : [json];
-        list.forEach((entry, i) => {
-          const p = sample[i], daily = entry?.daily;
-          if (!p || !daily?.weather_code) return;
-          const activeCode = Math.max(daily.weather_code[0] ?? 0, daily.weather_code[1] ?? 0);
-          const maxT = Math.round(daily.temperature_2m_max?.[0] ?? 0), minT = Math.round(daily.temperature_2m_min?.[0] ?? 0);
-          const rainSum = Number((daily.precipitation_sum?.[0] ?? 0).toFixed(1)), rainProb = daily.precipitation_probability_max?.[0] ?? 0;
-          const isNear = p.name === 'Duhok' || distanceKm(currentCoords.lat, currentCoords.lon, p.lat, p.lon) < 250;
-          const target = { lat: p.lat, lon: p.lon, label: `${p.name}, ${p.country}` };
-          if (rainSum >= 35 || (rainSum >= 22 && rainProb >= 80)) {
-            const whenStr = formatDayHour(findFirstEventTime(entry?.hourly, (c, mm) => mm >= 3 || (c >= 51 && c <= 82)) || `${daily.time?.[0]}T12:00`);
-            const title = d.newsFlood(p.name, p.country, rainSum);
-            items.push({ type: 'flood', ...target, title, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(whenStr) });
-            if (isNear) sendMobileAlert(`flood_${p.name}_${daily.time?.[0]}`, title, d.newsWhen(whenStr), target);
-          }
-          if (activeCode >= 95) {
-            const tIso = findFirstEventTime(entry?.hourly, c => c >= 95) || `${daily.time?.[0]}T15:00`;
-            items.push({ type: 'weather', ...target, title: d.newsStorm(p.name, p.country), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
-          } else if ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) {
-            const tIso = findFirstEventTime(entry?.hourly, c => (c >= 71 && c <= 77) || c === 85 || c === 86) || `${daily.time?.[0]}T10:00`;
-            items.push({ type: 'weather', ...target, title: d.newsSnow(p.name, p.country), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
-          } else if ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) {
-            const tIso = findFirstEventTime(entry?.hourly, c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) || `${daily.time?.[0]}T12:00`;
-            items.push({ type: 'weather', ...target, title: d.newsRain(p.name, p.country), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(tIso)) });
-          } else if (rainSum >= 6) {
-            items.push({ type: 'weather', ...target, title: `👀 Watch: ${p.name} (${rainSum} mm)`, meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(`${daily.time?.[0]}T14:00`)) });
-          } else if (maxT - minT >= 14) {
-            items.push({ type: 'weather', ...target, title: d.newsTempSwing(p.name), meta: d.newsTempRange(minT, maxT), when: d.newsWhen(formatDayHour(`${daily.time?.[0]}T13:00`)) });
-          }
-        });
-      } catch {}
       allNewsItems = items;
       const el = document.getElementById('autoNewsFeed');
       const filtered = newsFilter === 'all' ? items : items.filter(x => x.type === newsFilter);
@@ -1604,8 +1494,7 @@
 
     async function refreshNearbyCities(force = false) {
       if (!map || !cityMarkersLayer) return;
-      const zoom = map.getZoom();
-      const bounds = map.getBounds().pad(0.12);
+      const zoom = map.getZoom(), bounds = map.getBounds().pad(0.12);
       const visible = GLOBAL_PLACES.filter(p => bounds.contains([p.lat, p.lon])).slice(0, zoom <= 5 ? 14 : 50);
       if (!visible.length) { syncSoundOnMapZoom(); return; }
       const missing = visible.filter(p => { const c = tempCache.get(`${p.lat},${p.lon}`); return force || !c || (Date.now() - c.ts > 10 * 60 * 1000); });
@@ -1614,10 +1503,8 @@
           const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${missing.map(p => p.lat).join(',')}&longitude=${missing.map(p => p.lon).join(',')}&current=temperature_2m,weather_code`);
           const json = await r.json(), list = Array.isArray(json) ? json : [json];
           list.forEach((item, i) => {
-            const p = missing[i];
-            if (!p) return;
-            const key = `${p.lat},${p.lon}`;
-            const prev = tempCache.get(key) || {};
+            const p = missing[i]; if (!p) return;
+            const key = `${p.lat},${p.lon}`, prev = tempCache.get(key) || {};
             tempCache.set(key, { ...prev, temp: Math.round(item.current?.temperature_2m ?? 0), code: item.current?.weather_code ?? 0, ts: Date.now() });
           });
         } catch {}
@@ -1636,10 +1523,7 @@
             if (measureLine) map.removeLayer(measureLine);
             if (measurePoints.length === 2) {
               measureLine = L.polyline(measurePoints, { color: '#38bdf8', weight: 3, dashArray: '6,6' }).addTo(map);
-              const km = distanceKm(measurePoints[0][0], measurePoints[0][1], measurePoints[1][0], measurePoints[1][1]);
-              document.getElementById('measureBanner').textContent = `📏 Distance: ${km} km`;
-            } else {
-              document.getElementById('measureBanner').textContent = `📏 Selected 1st city (${p.name}), tap 2nd city...`;
+              document.getElementById('measureBanner').textContent = `📏 Distance: ${distanceKm(measurePoints[0][0], measurePoints[0][1], measurePoints[1][0], measurePoints[1][1])} km`;
             }
             return;
           }
@@ -1668,7 +1552,7 @@
       cityMarkersLayer = L.layerGroup().addTo(map);
       document.body.classList.toggle('dark-tiles', darkMapTiles);
       map.on('moveend', () => refreshNearbyCities(false));
-      loadRadarFrames(); loadEarthquakes(); refreshFloodMarkers(); refreshDustWindAlerts(); refreshFogAlerts(); refreshPmLayer(); refreshNearbyCities(true);
+      loadRadarFrames(); loadEarthquakes(); refreshFloodMarkers(); refreshDustWindAlerts(); refreshFogAlerts(); refreshPmLayer(); refreshCrowdPulseLayer(); refreshNearbyCities(true);
       MapFX.resize();
     }
 
@@ -1689,21 +1573,20 @@
       }, { passive: true });
     });
 
-    ['visibilitychange', 'pageshow', 'focus'].forEach((ev) => {
-      window.addEventListener(ev, () => {
-        if (document.hidden || !soundEnabled || batterySaver) return;
-        if (map && !document.getElementById('tab-cities').classList.contains('hidden')) syncSoundOnMapZoom();
-        else syncLiveWeatherSound(false);
-      });
-    });
-
     document.getElementById('btnShareWeather').addEventListener('click', shareWeatherCard);
     document.getElementById('btnCheckRoute').addEventListener('click', checkRouteWeather);
     document.querySelectorAll('.crowd-btn').forEach(btn => btn.addEventListener('click', () => {
-      crowdReports.unshift({ text: btn.dataset.crowd, city: currentCoords.label.split(',')[0], time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      crowdReports.unshift({
+        text: btn.dataset.crowd,
+        city: currentCoords.label.split(',')[0],
+        lat: currentCoords.lat,
+        lon: currentCoords.lon,
+        ts: Date.now(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
       crowdReports = crowdReports.slice(0, 12);
       localStorage.setItem('wx_crowd', JSON.stringify(crowdReports));
-      renderCrowdFeed(); showToast('✅ ڕاپۆرت هاتە پاشکەفتن');
+      renderCrowdFeed(); showToast('✅ ڕاپۆرت هاتە پاشکەفتن و ل سەر نەخشەیێ دیار بوو');
     }));
     document.getElementById('btnMapCenterGps').addEventListener('click', () => {
       navigator.geolocation?.getCurrentPosition(p => { loadWeather(p.coords.latitude, p.coords.longitude, 'GPS Location', false); if (map) map.setView([p.coords.latitude, p.coords.longitude], 8); }, () => showToast('⚠️ GPS نەهاتە وەرگرتن'));
@@ -1723,33 +1606,22 @@
       soundEnabled = !soundEnabled;
       localStorage.setItem('wx_sound', soundEnabled ? 'on' : 'off');
       applyVisualModes();
-      if (map && !document.getElementById('tab-cities').classList.contains('hidden')) {
-        lastZoomSoundKey = '';
-        lastZoomSoundMode = 'off';
-        syncSoundOnMapZoom();
-      } else {
-        syncLiveWeatherSound(true);
-      }
+      if (map && !document.getElementById('tab-cities').classList.contains('hidden')) { lastZoomSoundKey = ''; lastZoomSoundMode = 'off'; syncSoundOnMapZoom(); }
+      else syncLiveWeatherSound(true);
     });
     document.getElementById('soundVolumeRange').addEventListener('input', e => {
       const pct = Number(e.target.value);
       soundVolume = pct / 100;
       localStorage.setItem('wx_sound_volume', String(pct));
-      if (pct > 0 && !soundEnabled) {
-        soundEnabled = true;
-        localStorage.setItem('wx_sound', 'on');
-        applyVisualModes();
-      }
+      if (pct > 0 && !soundEnabled) { soundEnabled = true; localStorage.setItem('wx_sound', 'on'); applyVisualModes(); }
       WeatherSound.setVolume(soundVolume);
-      if (map && !document.getElementById('tab-cities').classList.contains('hidden')) syncSoundOnMapZoom();
-      else syncLiveWeatherSound(false);
     });
     document.getElementById('btnTogglePmLayer').addEventListener('click', e => { pmLayerEnabled = !pmLayerEnabled; e.currentTarget.classList.toggle('active', pmLayerEnabled); refreshPmLayer(); });
     document.getElementById('btnUnitToggle').addEventListener('click', () => { tempUnit = tempUnit === 'C' ? 'F' : 'C'; localStorage.setItem('wx_unit', tempUnit); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnWindUnitToggle').addEventListener('click', () => { windUnitMode = windUnitMode === 'kmh' ? 'ms' : windUnitMode === 'ms' ? 'mph' : 'kmh'; localStorage.setItem('wx_wind_unit', windUnitMode); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnCalmNightToggle').addEventListener('click', () => { calmNight = !calmNight; localStorage.setItem('wx_calm_night', calmNight ? 'on' : 'off'); applyVisualModes(); });
     document.getElementById('btnQuietHoursToggle').addEventListener('click', () => { quietHours = !quietHours; localStorage.setItem('wx_quiet_hours', quietHours ? 'on' : 'off'); applyVisualModes(); syncLiveWeatherSound(false); });
-    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); applyVisualModes(); syncLiveWeatherSound(false); if (weatherData) WeatherFX.setWeather(weatherData.current.weather_code, weatherData.current.is_day); });
+    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); applyVisualModes(); syncLiveWeatherSound(false); });
     document.getElementById('btnResetCache').addEventListener('click', async () => {
       localStorage.clear();
       if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
@@ -1775,7 +1647,7 @@
     document.getElementById('btnToggleDustWind').addEventListener('click', e => { dustWindEnabled = !dustWindEnabled; e.currentTarget.classList.toggle('active', dustWindEnabled); e.currentTarget.textContent = dustWindEnabled ? tDict().dustWindOn : tDict().dustWindOff; refreshDustWindAlerts(); });
     document.getElementById('btnToggleFog').addEventListener('click', e => { fogEnabled = !fogEnabled; e.currentTarget.classList.toggle('active', fogEnabled); e.currentTarget.textContent = fogEnabled ? tDict().fogOn : tDict().fogOff; refreshFogAlerts(); });
     document.getElementById('btnMapTheme').addEventListener('click', () => { darkMapTiles = !darkMapTiles; localStorage.setItem('wx_dark_map', darkMapTiles ? 'on' : 'off'); document.body.classList.toggle('dark-tiles', darkMapTiles); });
-    document.getElementById('btnScanArea').addEventListener('click', () => { refreshNearbyCities(true); refreshFloodMarkers(); refreshDustWindAlerts(); refreshFogAlerts(); refreshPmLayer(); });
+    document.getElementById('btnScanArea').addEventListener('click', () => { refreshNearbyCities(true); refreshFloodMarkers(); refreshDustWindAlerts(); refreshFogAlerts(); refreshPmLayer(); refreshCrowdPulseLayer(); });
     document.getElementById('btnRefreshNews').addEventListener('click', async () => { await loadEarthquakes(); await buildAutoNewsFeed(); refreshFloodMarkers(); });
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -1814,6 +1686,7 @@
       loadEarthquakes().then(buildAutoNewsFeed);
       refreshFloodMarkers();
       refreshPmLayer();
+      refreshCrowdPulseLayer();
     }, 15 * 60 * 1000);
   </script>
 </body>
