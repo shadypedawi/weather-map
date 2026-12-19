@@ -1,27 +1,29 @@
-const CACHE_NAME = 'wx-map-v8';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'wx-map-v9';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       )
-      .then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('message', (event) => {
@@ -36,29 +38,15 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  if (url.origin !== self.location.origin) {
-    event.respondWith(
-      fetch(req).catch(async () => (await caches.match(req)) || Response.error())
-    );
-    return;
-  }
+  // Live APIs: network-first with cache fallback
+  const isLiveApi =
+    url.hostname.includes('open-meteo.com') ||
+    url.hostname.includes('rainviewer.com') ||
+    url.hostname.includes('usgs.gov');
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  if (isLiveApi) {
     event.respondWith(
       fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match('./index.html')) || Response.error())
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      const networkFetch = fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
@@ -66,7 +54,23 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached || Response.error());
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // App shell & static assets: stale-while-revalidate
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
 
       return cached || networkFetch;
     })
