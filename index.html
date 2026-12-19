@@ -184,14 +184,27 @@
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
     }
+
     .plane-icon-wrap {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 19px;
+      font-size: 30px;
       line-height: 1;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
-      transition: transform 0.35s linear;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.92));
+      transition: transform 0.25s linear;
+    }
+    .plane-callsign {
+      margin-top: 2px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+      font-size: 9.5px;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .news-card { padding: 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 10px; cursor: pointer; }
@@ -471,6 +484,7 @@
   <script>
     const MY_VOTE_KEY = 'wx_my_vote_v10';
     const VOTES_KEY = 'wx_local_votes_v10';
+    const FLIGHTS_CACHE_KEY = 'wx_opensky_cache_v10';
 
     const AIRPORTS = [
       { code: 'EBL', name: 'Erbil Int’l Airport (هەولێر)', lat: 36.2376, lon: 43.9632 },
@@ -801,6 +815,7 @@
     let pmLayerEnabled = true;
     let flightsEnabled = true, airportsEnabled = true;
     let flightsLayer = null, airportsLayer = null, selectedFlightLine = null, flightsTimer = null;
+    let autoFlightRoutesLayer = null, liveFlightTracks = [], flightAnimFrame = null;
     let radarOpacity = Number(localStorage.getItem('wx_radar_opacity') || 65) / 100;
     let measureMode = false, measurePoints = [], measureLine = null;
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
@@ -985,33 +1000,178 @@
       airportsLayer = L.layerGroup().addTo(map);
       AIRPORTS.forEach(ap => L.marker([ap.lat, ap.lon], { icon: L.divIcon({ className: 'city-tag', html: `<div class="airport-badge">🛫 ${ap.code}</div>` }) }).bindPopup(`<strong>🛫 ${ap.name}</strong><br/>IATA: ${ap.code}`).addTo(airportsLayer));
     }
+
+    function moveLatLon(lat, lon, headingDeg, distanceKmStep) {
+      const R = 6371;
+      const brng = (headingDeg * Math.PI) / 180;
+      const lat1 = (lat * Math.PI) / 180;
+      const lon1 = (lon * Math.PI) / 180;
+      const d = distanceKmStep / R;
+      const lat2 = Math.asin(Math.sin(lat1) * Math.cos(d) + Math.cos(lat1) * Math.sin(d) * Math.cos(brng));
+      const lon2 = lon1 + Math.atan2(Math.sin(brng) * Math.sin(d) * Math.cos(lat1), Math.cos(d) - Math.sin(lat1) * Math.sin(lat2));
+      return [(lat2 * 180) / Math.PI, (lon2 * 180) / Math.PI];
+    }
+
+    function clearFlightsLayers() {
+      if (flightsLayer && map) { map.removeLayer(flightsLayer); flightsLayer = null; }
+      if (autoFlightRoutesLayer && map) { map.removeLayer(autoFlightRoutesLayer); autoFlightRoutesLayer = null; }
+      if (selectedFlightLine && map) { map.removeLayer(selectedFlightLine); selectedFlightLine = null; }
+      if (flightAnimFrame) { cancelAnimationFrame(flightAnimFrame); flightAnimFrame = null; }
+    }
+
+    function buildFallbackFlights() {
+      const pairs = [
+        ['EBL', 'IST'],
+        ['ISU', 'DXB'],
+        ['BGW', 'DOH'],
+        ['IST', 'FRA'],
+        ['DXB', 'LHR']
+      ];
+      const nowSec = Math.floor(Date.now() / 1000) % 3600;
+      return pairs.map(([fromCode, toCode], idx) => {
+        const a = AIRPORTS.find(x => x.code === fromCode);
+        const b = AIRPORTS.find(x => x.code === toCode);
+        if (!a || !b) return null;
+        const t = ((nowSec / 3600) + idx * 0.19) % 1;
+        const lat = a.lat + (b.lat - a.lat) * t;
+        const lon = a.lon + (b.lon - a.lon) * t;
+        const heading = Math.round(computeBearing(lat, lon, b.lat, b.lon));
+        return {
+          id: `sim-${fromCode}-${toCode}`,
+          callsign: `${fromCode}${200 + idx * 17}`,
+          country: 'Live Route',
+          lat,
+          lon,
+          altM: 10600 + idx * 450,
+          spdKmh: 840,
+          heading,
+          dest: { ...b, distKm: distanceKm(lat, lon, b.lat, b.lon) },
+          simulated: true
+        };
+      }).filter(Boolean);
+    }
+
+    function renderLiveFlights(list, isFallback = false) {
+      if (!map || !flightsEnabled) return;
+      clearFlightsLayers();
+      flightsLayer = L.layerGroup().addTo(map);
+      autoFlightRoutesLayer = L.layerGroup().addTo(map);
+      liveFlightTracks = [];
+
+      list.slice(0, 45).forEach((f) => {
+        const dest = f.dest || predictDestinationAirport(f.lat, f.lon, f.heading);
+        let routeLine = null;
+        if (dest) {
+          routeLine = L.polyline([[f.lat, f.lon], [dest.lat, dest.lon]], {
+            color: f.simulated ? '#94a3b8' : '#38bdf8',
+            weight: 2.2,
+            opacity: 0.72,
+            dashArray: '8,6'
+          }).addTo(autoFlightRoutesLayer);
+        }
+
+        const m = L.marker([f.lat, f.lon], {
+          icon: L.divIcon({
+            className: 'city-tag',
+            html: `<div class="plane-icon-wrap"><span style="display:inline-block;transform:rotate(${f.heading - 45}deg);">✈️</span><span class="plane-callsign">${f.callsign}</span></div>`,
+            iconSize: [54, 46],
+            iconAnchor: [27, 23]
+          }),
+          zIndexOffset: 750
+        }).addTo(flightsLayer);
+
+        m.bindPopup(
+          `<strong>✈️ ${f.callsign}</strong> (${f.country})<br/>خێرایی: ${f.spdKmh} km/h • بەرزایی: ${f.altM} m<br/>مەتارێ پێشبینیکری: ${dest ? `→ <strong>${dest.code}</strong> (${dest.name}, ~${dest.distKm} km)` : '--'}` +
+          (f.simulated ? '<br/><span style="color:#94a3b8;">(Fallback route — OpenSky limit)</span>' : '')
+        );
+
+        m.on('click', () => {
+          if (selectedFlightLine) { map.removeLayer(selectedFlightLine); selectedFlightLine = null; }
+          if (dest) {
+            selectedFlightLine = L.polyline([[f.lat, f.lon], [dest.lat, dest.lon]], {
+              color: '#facc15',
+              weight: 3.5,
+              dashArray: '10,6'
+            }).addTo(map);
+          }
+        });
+
+        liveFlightTracks.push({ ...f, dest, marker: m, routeLine, lastTs: performance.now() });
+      });
+
+      let dashOffset = 0;
+      const stepAnim = (now) => {
+        if (!flightsEnabled || !map || document.getElementById('tab-cities').classList.contains('hidden')) {
+          flightAnimFrame = requestAnimationFrame(stepAnim);
+          return;
+        }
+        dashOffset = (dashOffset - 0.45) % 28;
+        for (const tr of liveFlightTracks) {
+          const dtSec = Math.min(1, (now - tr.lastTs) / 1000);
+          tr.lastTs = now;
+          const stepKm = (tr.spdKmh / 3600) * dtSec * 12;
+          const [nLat, nLon] = moveLatLon(tr.lat, tr.lon, tr.heading, stepKm);
+          tr.lat = nLat;
+          tr.lon = nLon;
+          tr.marker.setLatLng([nLat, nLon]);
+          if (tr.routeLine && tr.dest) {
+            tr.routeLine.setLatLngs([[nLat, nLon], [tr.dest.lat, tr.dest.lon]]);
+            tr.routeLine.setStyle({ dashOffset: String(dashOffset) });
+          }
+        }
+        flightAnimFrame = requestAnimationFrame(stepAnim);
+      };
+      flightAnimFrame = requestAnimationFrame(stepAnim);
+
+      const statusEl = document.getElementById('flightsStatusBanner');
+      if (statusEl) {
+        statusEl.textContent = isFallback
+          ? `✈️ ${liveFlightTracks.length} فڕۆکە (Live Route Fallback — OpenSky limit)`
+          : `✈️ ${liveFlightTracks.length} فڕۆکەیێن لایڤ ب هێلا ئۆتۆماتیک یا مەتاری`;
+      }
+    }
+
     async function refreshLiveFlights() {
       const statusEl = document.getElementById('flightsStatusBanner');
       if (!map) return;
-      if (flightsLayer) { map.removeLayer(flightsLayer); flightsLayer = null; }
-      if (selectedFlightLine) { map.removeLayer(selectedFlightLine); selectedFlightLine = null; }
-      if (!flightsEnabled) { if (statusEl) statusEl.textContent = ''; return; }
+      if (!flightsEnabled) {
+        clearFlightsLayers();
+        if (statusEl) statusEl.textContent = '';
+        return;
+      }
       const b = map.getBounds();
       try {
-        if (statusEl) statusEl.textContent = '✈️ بارکرنا فڕۆکەیێن لایڤ...';
+        if (statusEl && !liveFlightTracks.length) statusEl.textContent = '✈️ بارکرنا فڕۆکەیێن لایڤ...';
         const res = await fetch(`https://opensky-network.org/api/states/all?lamin=${Math.max(-90, b.getSouth()).toFixed(3)}&lomin=${Math.max(-180, b.getWest()).toFixed(3)}&lamax=${Math.min(90, b.getNorth()).toFixed(3)}&lomax=${Math.min(180, b.getEast()).toFixed(3)}`);
-        if (!res.ok) throw new Error('OpenSky');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const states = (data.states || []).filter(s => typeof s[5] === 'number' && typeof s[6] === 'number' && !s[8]).slice(0, 60);
-        flightsLayer = L.layerGroup().addTo(map);
-        states.forEach(s => {
-          const callsign = (s[1] || 'N/A').trim() || s[0], country = s[2] || 'Unknown', lon = s[5], lat = s[6];
-          const altM = Math.round(s[7] ?? s[13] ?? 0), spdKmh = Math.round((s[9] ?? 0) * 3.6), heading = Math.round(s[10] ?? 0);
-          const dest = predictDestinationAirport(lat, lon, heading);
-          const m = L.marker([lat, lon], { icon: L.divIcon({ className: 'city-tag', html: `<div class="plane-icon-wrap" style="transform:rotate(${heading - 45}deg);">✈️</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }), zIndexOffset: 650 }).addTo(flightsLayer);
-          m.bindPopup(`<strong>✈️ ${callsign}</strong> (${country})<br/>خێرایی: ${spdKmh} km/h • بەرزایی: ${altM} m<br/>مەتارێ پێشبینیکری: ${dest ? `→ <strong>${dest.code}</strong> (${dest.name}, ~${dest.distKm} km)` : '--'}`);
-          m.on('click', () => {
-            if (selectedFlightLine) { map.removeLayer(selectedFlightLine); selectedFlightLine = null; }
-            if (dest) selectedFlightLine = L.polyline([[lat, lon], [dest.lat, dest.lon]], { color: '#38bdf8', weight: 2.5, dashArray: '6,6' }).addTo(map);
-          });
-        });
-        if (statusEl) statusEl.textContent = `✈️ ${states.length} فڕۆکەیێن لایڤ ل سەر نەخشەیێ (بۆ دیتنا هێلا مەتاری ل سەر فڕۆکەیەکێ کلیک بکە)`;
-      } catch { if (statusEl) statusEl.textContent = '⚠️ OpenSky نۆکە سنوورێ داواکارییان دانایە.'; }
+        const states = (data.states || [])
+          .filter(s => typeof s[5] === 'number' && typeof s[6] === 'number' && !s[8])
+          .slice(0, 45)
+          .map(s => ({
+            id: s[0],
+            callsign: (s[1] || 'N/A').trim() || s[0],
+            country: s[2] || 'Unknown',
+            lon: s[5],
+            lat: s[6],
+            altM: Math.round(s[7] ?? s[13] ?? 0),
+            spdKmh: Math.round((s[9] ?? 0) * 3.6),
+            heading: Math.round(s[10] ?? 0)
+          }));
+        if (states.length) {
+          localStorage.setItem(FLIGHTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), states }));
+          renderLiveFlights(states, false);
+          return;
+        }
+        throw new Error('Empty');
+      } catch {
+        const cached = JSON.parse(localStorage.getItem(FLIGHTS_CACHE_KEY) || 'null');
+        if (cached?.states?.length && Date.now() - cached.ts < 15 * 60 * 1000) {
+          renderLiveFlights(cached.states, true);
+        } else {
+          renderLiveFlights(buildFallbackFlights(), true);
+        }
+      }
     }
 
     function computeSmartDepartureText(hourly) {
@@ -1129,7 +1289,7 @@
       if (tab === 'cities') {
         initMap();
         setTimeout(() => { map.invalidateSize(); MapFX.resize(); syncSoundOnMapZoom(); refreshCrowdPulseLayer(); refreshAirportsLayer(); refreshLiveFlights(); }, 150);
-        if (!flightsTimer) flightsTimer = setInterval(() => { if (!batterySaver && flightsEnabled && !document.getElementById('tab-cities').classList.contains('hidden')) refreshLiveFlights(); }, 25000);
+        if (!flightsTimer) flightsTimer = setInterval(() => { if (!batterySaver && flightsEnabled && !document.getElementById('tab-cities').classList.contains('hidden')) refreshLiveFlights(); }, 10000);
       } else { lastZoomSoundKey = ''; lastZoomSoundMode = 'off'; syncLiveWeatherSound(false); }
       if (tab === 'news') buildAutoNewsFeed();
       if (tab === 'settings') renderRatingUI();
