@@ -390,7 +390,7 @@
         <div class="danger-top">
           <div class="danger-top-left">
             <span class="danger-badge"><span class="danger-dot"></span><span id="dangerBadgeText">مەترسیدار</span></span>
-            <span id="dangerAgeText" class="danger-age-pill">بەری 25 خولەکان</span>
+            <span id="dangerAgeText" class="danger-age-pill">--</span>
           </div>
           <div class="danger-actions">
             <button type="button" id="btnMuteSiren" class="danger-close-btn" title="بێدەنگکرن">🔊</button>
@@ -405,13 +405,13 @@
           </div>
         </div>
         <div class="danger-timeline">
-          <span id="dangerStartedText" class="danger-chip">🕒 چێبوو: --</span>
-          <span id="dangerUntilText" class="danger-chip">⏳ کۆتایی/داهاتی: --</span>
+          <span id="dangerStartedText" class="danger-chip">🕒 --</span>
+          <span id="dangerUntilText" class="danger-chip">⏳ --</span>
         </div>
         <div class="danger-divider"></div>
         <div class="danger-footer">
           <span id="dangerExtraText" class="danger-chip">📍 --</span>
-          <span id="dangerMapHint" class="danger-chip">◉ هەمی دەم • نەخشە</span>
+          <span id="dangerMapHint" class="danger-chip">◉ Live</span>
         </div>
       </div>
 
@@ -642,7 +642,7 @@
         </div>
 
         <div class="news-meta" style="margin-top:14px;">
-          Version: wx-map-v12 • Sources: Open-Meteo (Weather, AQI & PM) • RainViewer (Radar) • USGS (Earthquakes) • OpenSky (Live Flights)
+          Version: wx-map-v13 • Sources: Open-Meteo (Weather, AQI & PM) • RainViewer (Radar) • USGS (Earthquakes) • OpenSky (Live Flights)
         </div>
       </div>
     </section>
@@ -1042,6 +1042,14 @@
       return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
     }
 
+    function formatAftershockUntil(eventTs, hours = 12) {
+      const base = Number(eventTs) || Date.now();
+      const dt = new Date(base + hours * 3600 * 1000);
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      return `⏳ پاشلەرزە: تا ${hh}:${mm} دێ چێبن`;
+    }
+
     function estimateWeatherEndTime(hourly, daily) {
       const now = Date.now();
       if (hourly?.time?.length && hourly?.precipitation) {
@@ -1061,7 +1069,6 @@
       return 'هەمی دەم • تا ڕاپۆرتا داهاتی';
     }
 
-    // دەنگی ئاگادارکەرەوەی ڕاستەوخۆ ل گەڵ بانێرا سوور
     const DangerSiren = (() => {
       let ctx = null, timer = null, pulsesLeft = 0;
       function playPulse(vol = 0.35) {
@@ -1111,44 +1118,55 @@
       return { trigger, stop };
     })();
 
-    // پێوەرێن مەترسیێ یێن توندتر
     function computeCurrentDangerEvent() {
       if (demoDangerOverride) return demoDangerOverride;
       const d = tDict();
       const nearestQuake = (latestQuakes || []).find(q => Number(q.mag) >= 3.8 && q.distKm <= 900);
       if (nearestQuake) {
         const qTs = nearestQuake.time || Date.now();
+        const magNum = Number(nearestQuake.mag);
         return {
           sig: `quake_${nearestQuake.id}`,
-          severity: Number(nearestQuake.mag) >= 5.0 ? 'critical' : 'warn',
+          severity: magNum >= 5.0 ? 'critical' : 'warn',
           icon: '🔔',
           badge: 'مەترسیدار',
-          title: `هێزا بیڤەلەرزێ ${nearestQuake.mag} پلە 🚨`,
+          title: d.newsQuake(nearestQuake.mag, nearestQuake.place),
           place: nearestQuake.place,
           age: formatRelativeAge(qTs),
           started: `🕒 چێبوو: ${formatClockTime(qTs)}`,
-          until: '⏳ پاشلەرزە: تا 24h دێ چێبن',
-          extra: `📍 جهێ مەترسیدار: ${nearestQuake.place} (${nearestQuake.distKm} km)`,
-          footerRight: '◉ هەمی دەم'
+          until: formatAftershockUntil(qTs, 12),
+          extra: `📍 ${d.newsDist(nearestQuake.distKm)} • ${nearestQuake.lat.toFixed(2)}, ${nearestQuake.lon.toFixed(2)}`,
+          footerRight: '◉ Live USGS',
+          target: { lat: nearestQuake.lat, lon: nearestQuake.lon, label: nearestQuake.place }
         };
       }
 
       const c = weatherData?.current;
       const daily = weatherData?.daily;
-      const cityName = currentCoords.label.split(',')[0].trim();
+      const parts = currentCoords.label.split(',');
+      const cityName = (parts[0] || '').trim();
+      const countryName = (parts[1] || '').trim();
       const rainNow = Number(weatherData?.hourly?.precipitation?.[0] ?? 0);
       const rainSum = Number(daily?.precipitation_sum?.[todayIndex] ?? 0);
       const code = Number(c?.weather_code ?? 0);
       const gust = Number(c?.wind_gusts_10m ?? c?.wind_speed_10m ?? 0);
       const visKm = c?.visibility != null ? Number((c.visibility / 1000).toFixed(1)) : 10;
 
-      if (code >= 95 || rainSum >= 20 || rainNow >= 4 || (code >= 71 && code <= 86 && rainSum >= 6) || gust >= 40 || (aqiValue ?? 0) >= 110 || visKm <= 1.8) {
-        let title = d.newsFlood(cityName, currentCoords.label.split(',')[1]?.trim() || '', rainSum.toFixed(1));
-        if (code >= 95) title = '⛈️ بروسکە و ڕەشەبایا مەترسیدار';
-        else if ((code >= 71 && code <= 77) || code === 85 || code === 86) title = '❄️ بەفربارینا چڕ و بەستن';
-        else if (gust >= 40) title = `💨 پەلێن بایێ بهێز (${fmtWind(gust)})`;
-        else if ((aqiValue ?? 0) >= 110) title = `🌫️ تۆزا مەترسیدار (AQI ${aqiValue})`;
-        else if (visKm <= 1.8) title = `🌫️ تەما چڕ (${visKm} km)`;
+      if (
+        code >= 95 ||
+        rainSum >= 20 ||
+        rainNow >= 4 ||
+        (code >= 71 && code <= 86 && rainSum >= 6) ||
+        gust >= 40 ||
+        (aqiValue ?? 0) >= 110 ||
+        visKm <= 1.8
+      ) {
+        let title = d.newsFlood(cityName, countryName, rainSum.toFixed(1));
+        if (code >= 95) title = `${d.newsStorm(cityName, countryName)}`;
+        else if ((code >= 71 && code <= 77) || code === 85 || code === 86) title = `${d.newsSnow(cityName, countryName)}`;
+        else if (gust >= 40) title = `💨 ${cityName}: ${fmtWind(gust)}`;
+        else if ((aqiValue ?? 0) >= 110) title = `🌫️ ${cityName}: AQI ${aqiValue}`;
+        else if (visKm <= 1.8) title = d.newsFog(cityName, visKm);
 
         const nowTs = Date.now();
         return {
@@ -1158,11 +1176,12 @@
           badge: 'مەترسیدار',
           title,
           place: currentCoords.label,
-          age: 'نۆکە • Live',
+          age: formatRelativeAge(nowTs),
           started: `🕒 دەستپێکر: ${formatClockTime(nowTs)}`,
           until: `⏳ ${estimateWeatherEndTime(weatherData?.hourly, daily)}`,
-          extra: `📍 ل ${currentCoords.label} • 🌡️ ${fmtTemp(c?.temperature_2m)} • 🌧️ ${rainSum.toFixed(1)} mm`,
-          footerRight: '◉ هەمی دەم'
+          extra: `📍 ${cityName} • ${fmtTemp(c?.temperature_2m)} • ${rainSum.toFixed(1)} mm`,
+          footerRight: '◉ Live WX',
+          target: { lat: currentCoords.lat, lon: currentCoords.lon, label: currentCoords.label }
         };
       }
       return null;
@@ -1979,29 +1998,31 @@
     document.querySelectorAll('#starRatingRow .star-btn').forEach((btn) => btn.addEventListener('click', () => { const score = Number(btn.dataset.star); const votes = JSON.parse(localStorage.getItem(VOTES_KEY) || '[]'); votes.push(score); localStorage.setItem(VOTES_KEY, JSON.stringify(votes)); localStorage.setItem(MY_VOTE_KEY, String(score)); renderRatingUI(); showToast(`⭐ سوپاس! دەنگێ تە (${score}/6) هاتە تۆمارکرن`); }));
     document.getElementById('btnDemoDanger')?.addEventListener('click', () => {
       if (demoDangerOverride) { demoDangerOverride = null; dismissedDangerSignature = ''; DangerSiren.stop(); syncLiveDangerBanner(); showToast('✅ تاقیکرنا مەترسیێ هاتە گرتن'); return; }
-      const nowTs = Date.now();
-      demoDangerOverride = {
-        sig: `demo_${nowTs}`, severity: 'critical', icon: '🔔', badge: 'مەترسیدار',
-        title: 'هێزا بیڤەلەرزێ گوهارت 5.8 پلە 🚨',
-        place: 'باژێرێ وان باکورێ کوردستانێ',
-        age: 'بەری 25 خولەکان',
-        started: `🕒 چێبوو: ${formatClockTime(nowTs - 25 * 60000)}`,
-        until: '⏳ پاشلەرزە: تا 06:00 دێ چێبن',
-        extra: '📍 جهێ مەترسیدار: باژێرێ وان و دەوروبەر',
-        footerRight: '◉ هەمی دەم',
-        target: { lat: 38.4891, lon: 43.4089, label: 'Van, Kurdistan' }
-      };
-      dismissedDangerSignature = '';
-      sirenMutedForCurrent = false;
-      switchTab('home');
-      syncLiveDangerBanner();
-      DangerSiren.trigger(5, true);
+      const nowTs = Date.now(), d = tDict(), sample = latestQuakes[0];
+      if (sample) {
+        const qTs = sample.time || nowTs;
+        demoDangerOverride = {
+          sig: `demo_quake_${sample.id}_${nowTs}`, severity: Number(sample.mag) >= 5.0 ? 'critical' : 'warn', icon: '🔔', badge: 'مەترسیدار',
+          title: d.newsQuake(sample.mag, sample.place), place: sample.place, age: formatRelativeAge(qTs),
+          started: `🕒 چێبوو: ${formatClockTime(qTs)}`, until: formatAftershockUntil(qTs, 12),
+          extra: `📍 ${d.newsDist(sample.distKm)} • ${sample.lat.toFixed(2)}, ${sample.lon.toFixed(2)}`, footerRight: '◉ Demo USGS',
+          target: { lat: sample.lat, lon: sample.lon, label: sample.place }
+        };
+      } else {
+        const cityName = currentCoords.label.split(',')[0].trim();
+        demoDangerOverride = {
+          sig: `demo_wx_${nowTs}`, severity: 'critical', icon: '🔔', badge: 'مەترسیدار',
+          title: `💨 ${cityName}: ${fmtWind(weatherData?.current?.wind_speed_10m ?? 48)}`, place: currentCoords.label, age: formatRelativeAge(nowTs),
+          started: `🕒 دەستپێکر: ${formatClockTime(nowTs)}`, until: `⏳ ${estimateWeatherEndTime(weatherData?.hourly, weatherData?.daily)}`,
+          extra: `📍 ${cityName} • ${fmtTemp(weatherData?.current?.temperature_2m)}`, footerRight: '◉ Demo WX',
+          target: { lat: currentCoords.lat, lon: currentCoords.lon, label: currentCoords.label }
+        };
+      }
+      dismissedDangerSignature = ''; sirenMutedForCurrent = false; switchTab('home'); syncLiveDangerBanner(); DangerSiren.trigger(5, true);
     });
     document.getElementById('btnMuteSiren')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      sirenMutedForCurrent = !sirenMutedForCurrent;
-      if (sirenMutedForCurrent) DangerSiren.stop();
-      else DangerSiren.trigger(3, true);
+      e.stopPropagation(); sirenMutedForCurrent = !sirenMutedForCurrent;
+      if (sirenMutedForCurrent) DangerSiren.stop(); else DangerSiren.trigger(3, true);
       e.currentTarget.textContent = sirenMutedForCurrent ? '🔇' : '🔊';
     });
     document.getElementById('btnDismissDanger')?.addEventListener('click', (e) => { e.stopPropagation(); demoDangerOverride = null; dismissedDangerSignature = activeDangerSignature; DangerSiren.stop(); document.getElementById('liveDangerBanner')?.classList.add('hidden'); });
