@@ -329,6 +329,7 @@
             <span>🔊 Vol</span>
             <input id="soundVolumeRange" class="range-input" type="range" min="0" max="100" value="75" />
           </label>
+          <span id="autoSoundBadge" class="map-btn" style="cursor:default;opacity:0.9;">Auto: --</span>
           <button type="button" id="btnTogglePmLayer" class="map-btn active">🧪 PM2.5/10: ON</button>
           <button type="button" id="btnToggleQuakes" class="map-btn active">🌋 Quakes: ON</button>
           <button type="button" id="btnToggleFlood" class="map-btn active">🌊 Flood: ON</button>
@@ -616,6 +617,22 @@
     let favorites = JSON.parse(localStorage.getItem('wx_favs') || 'null') || DEFAULT_FAVS;
     let crowdReports = JSON.parse(localStorage.getItem('wx_crowd') || '[]');
 
+    function updateAutoSoundBadge(mode) {
+      const el = document.getElementById('autoSoundBadge');
+      if (!el) return;
+      const labels = {
+        rain: 'Auto: 🌧️ Rain',
+        snow: 'Auto: ❄️ Snow',
+        storm: 'Auto: ⛈️ Storm',
+        flood: 'Auto: 🌊 Flood',
+        dust: 'Auto: 💨 Dust',
+        wind: 'Auto: 🌬️ Wind',
+        dry: 'Auto: ☀️ Dry',
+        off: 'Auto: 🔇 Off'
+      };
+      el.textContent = labels[mode] || 'Auto: --';
+    }
+
     const WeatherSound = (() => {
       let ctx = null, masterGain = null, noiseSource = null, currentMode = 'off';
       let thunderTimer = null, floodPulseTimer = null;
@@ -697,6 +714,7 @@
       function stop() {
         clearTimers();
         currentMode = 'off';
+        updateAutoSoundBadge('off');
         if (noiseSource) {
           try { noiseSource.stop(); noiseSource.disconnect(); } catch {}
           noiseSource = null;
@@ -717,6 +735,7 @@
         if (!soundEnabled || batterySaver || isQuietNow() || mode === 'off') { stop(); return; }
         if (currentMode === mode && noiseSource && !forceRestart) {
           if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          updateAutoSoundBadge(mode);
           return;
         }
         const audioCtx = ensureContext();
@@ -724,6 +743,7 @@
 
         stop();
         currentMode = mode;
+        updateAutoSoundBadge(mode);
 
         const src = audioCtx.createBufferSource();
         src.buffer = createNoiseBuffer(audioCtx);
@@ -924,6 +944,7 @@
       document.getElementById('btnToggleSound').textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
       document.getElementById('soundVolumeRange').value = String(Math.round(soundVolume * 100));
       document.getElementById('radarOpacityRange').value = String(Math.round(radarOpacity * 100));
+      if (!soundEnabled || batterySaver) updateAutoSoundBadge('off');
     }
 
     function renderCrowdFeed() {
