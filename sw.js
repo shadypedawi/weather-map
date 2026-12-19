@@ -1,5 +1,6 @@
 const CACHE_NAME = 'wx-map-v10';
-const CORE_ASSETS = [
+
+const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
@@ -8,7 +9,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
   );
   self.skipWaiting();
 });
@@ -21,9 +22,8 @@ self.addEventListener('activate', (event) => {
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('message', (event) => {
@@ -38,19 +38,20 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Live APIs: network-first with cache fallback
+  // APIێن زیندی هەردەم ژ ئینتەرنێتێ وەربگرە و ئۆفلاین کاش بکاربینە
   const isLiveApi =
     url.hostname.includes('open-meteo.com') ||
+    url.hostname.includes('usgs.gov') ||
     url.hostname.includes('rainviewer.com') ||
-    url.hostname.includes('usgs.gov');
+    url.hostname.includes('opensky-network.org');
 
   if (isLiveApi) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
           return res;
         })
@@ -59,14 +60,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell & static assets: stale-while-revalidate
+  // فایلێن ئەپێ (App Shell): Cache-first ل گەل نویکرنا پاشبنەما
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
-          if (res && res.status === 200 && url.origin === self.location.origin) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
           return res;
         })
