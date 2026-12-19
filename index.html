@@ -75,7 +75,6 @@
     .toast-banner { top: calc(12px + env(safe-area-inset-top)); }
     .pwa-update-bar { bottom: calc(76px + env(safe-area-inset-bottom)); border-color: rgba(56, 189, 248, 0.85); }
 
-    /* كارتا مەترسیێ یا نوو (ب شێوازێ وێنەیێ تە + جوانتر و لایڤ) */
     .danger-hero {
       position: relative;
       border-radius: 30px;
@@ -115,6 +114,11 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+    }
+    .danger-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .danger-badge {
       display: inline-flex;
@@ -388,7 +392,10 @@
             <span class="danger-badge"><span class="danger-dot"></span><span id="dangerBadgeText">مەترسیدار</span></span>
             <span id="dangerAgeText" class="danger-age-pill">بەری 25 خولەکان</span>
           </div>
-          <button type="button" id="btnDismissDanger" class="danger-close-btn" title="ڤەشارتن">✕</button>
+          <div class="danger-actions">
+            <button type="button" id="btnMuteSiren" class="danger-close-btn" title="بێدەنگکرن">🔊</button>
+            <button type="button" id="btnDismissDanger" class="danger-close-btn" title="ڤەشارتن">✕</button>
+          </div>
         </div>
         <div class="danger-body">
           <div id="dangerIcon" class="danger-bell">🔔</div>
@@ -635,7 +642,7 @@
         </div>
 
         <div class="news-meta" style="margin-top:14px;">
-          Version: wx-map-v11 • Sources: Open-Meteo (Weather, AQI & PM) • RainViewer (Radar) • USGS (Earthquakes) • OpenSky (Live Flights)
+          Version: wx-map-v12 • Sources: Open-Meteo (Weather, AQI & PM) • RainViewer (Radar) • USGS (Earthquakes) • OpenSky (Live Flights)
         </div>
       </div>
     </section>
@@ -674,11 +681,11 @@
       { code: 'LHR', name: 'London Heathrow (لەندەن)', lat: 51.4700, lon: -0.4543 },
       { code: 'CDG', name: 'Paris Charles de Gaulle (پاریس)', lat: 49.0097, lon: 2.5479 },
       { code: 'BER', name: 'Berlin Brandenburg (بەرلین)', lat: 52.3667, lon: 13.5033 },
-      { code: 'FRA', name: 'Frankfurt Airport (فرانکفۆرت)', lat: 50.0379, lon: 8.5622 },
-      { code: 'FCO', name: 'Rome Fiumicino (ڕۆما)', lat: 41.8003, lon: 12.2389 },
+      { code: 'FRA', name: 'Frankfurt Airport (فرانکفۆرت)', lat: 50.0379, lon: 8.6821 },
+      { code: 'FCO', name: 'Rome Fiumicino (ڕۆما)', lat: 41.8003, lon: 12.4964 },
       { code: 'AMS', name: 'Amsterdam Schiphol (ئەمستەردام)', lat: 52.3105, lon: 4.7683 },
       { code: 'MAD', name: 'Madrid Barajas (مەدرید)', lat: 40.4983, lon: -3.5676 },
-      { code: 'VIE', name: 'Vienna Int’l (ڤیەننا)', lat: 48.1103, lon: 16.5697 }
+      { code: 'VIE', name: 'Vienna Int’l (ڤیەننا)', lat: 48.1103, lon: 16.3738 }
     ];
 
     const GLOBAL_PLACES = [
@@ -982,6 +989,7 @@
     let batterySaver = localStorage.getItem('wx_battery_saver') === 'on';
     let soundEnabled = localStorage.getItem('wx_sound') !== 'off';
     let soundVolume = Number(localStorage.getItem('wx_sound_volume') ?? 75) / 100;
+    let sirenMutedForCurrent = false;
     let pmLayerEnabled = true;
     let flightsEnabled = true, airportsEnabled = true;
     let flightsLayer = null, airportsLayer = null, selectedFlightLine = null, flightsTimer = null;
@@ -1041,7 +1049,7 @@
         for (let i = 0; i < hourly.time.length; i++) {
           const t = new Date(hourly.time[i]).getTime();
           if (t < now) continue;
-          const wet = (hourly.precipitation[i] ?? 0) >= 2.5 || (hourly.weather_code?.[i] ?? 0) >= 51;
+          const wet = (hourly.precipitation[i] ?? 0) >= 2.0 || (hourly.weather_code?.[i] ?? 0) >= 51;
           if (wet) seenWet = true;
           else if (seenWet) {
             const dt = new Date(hourly.time[i]);
@@ -1053,15 +1061,66 @@
       return 'هەمی دەم • تا ڕاپۆرتا داهاتی';
     }
 
+    // دەنگی ئاگادارکەرەوەی ڕاستەوخۆ ل گەڵ بانێرا سوور
+    const DangerSiren = (() => {
+      let ctx = null, timer = null, pulsesLeft = 0;
+      function playPulse(vol = 0.35) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(760, now);
+          osc.frequency.exponentialRampToValueAtTime(1040, now + 0.22);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.52);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(Math.max(0.04, Math.min(0.6, vol)), now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        } catch {}
+      }
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+        pulsesLeft = 0;
+      }
+      function trigger(count = 4, forceDemo = false) {
+        if (sirenMutedForCurrent) return;
+        if (!forceDemo && (!soundEnabled || batterySaver)) return;
+        if (!forceDemo && quietHours) { const h = new Date().getHours(); if (h >= 23 || h < 6) return; }
+        stop();
+        pulsesLeft = count;
+        const vol = Math.max(0.35, soundVolume);
+        playPulse(vol);
+        pulsesLeft -= 1;
+        if (pulsesLeft > 0) {
+          timer = setInterval(() => {
+            if (pulsesLeft <= 0 || sirenMutedForCurrent) { stop(); return; }
+            playPulse(vol);
+            pulsesLeft -= 1;
+          }, 950);
+        }
+      }
+      return { trigger, stop };
+    })();
+
+    // پێوەرێن مەترسیێ یێن توندتر
     function computeCurrentDangerEvent() {
       if (demoDangerOverride) return demoDangerOverride;
       const d = tDict();
-      const nearestQuake = (latestQuakes || []).find(q => Number(q.mag) >= 4.5 && q.distKm <= 700);
+      const nearestQuake = (latestQuakes || []).find(q => Number(q.mag) >= 3.8 && q.distKm <= 900);
       if (nearestQuake) {
         const qTs = nearestQuake.time || Date.now();
         return {
           sig: `quake_${nearestQuake.id}`,
-          severity: Number(nearestQuake.mag) >= 5.5 ? 'critical' : 'warn',
+          severity: Number(nearestQuake.mag) >= 5.0 ? 'critical' : 'warn',
           icon: '🔔',
           badge: 'مەترسیدار',
           title: `هێزا بیڤەلەرزێ ${nearestQuake.mag} پلە 🚨`,
@@ -1083,18 +1142,18 @@
       const gust = Number(c?.wind_gusts_10m ?? c?.wind_speed_10m ?? 0);
       const visKm = c?.visibility != null ? Number((c.visibility / 1000).toFixed(1)) : 10;
 
-      if (code >= 95 || rainSum >= 35 || rainNow >= 8 || (code >= 71 && code <= 86 && rainSum >= 12) || gust >= 55 || (aqiValue ?? 0) >= 150 || visKm <= 0.8) {
+      if (code >= 95 || rainSum >= 20 || rainNow >= 4 || (code >= 71 && code <= 86 && rainSum >= 6) || gust >= 40 || (aqiValue ?? 0) >= 110 || visKm <= 1.8) {
         let title = d.newsFlood(cityName, currentCoords.label.split(',')[1]?.trim() || '', rainSum.toFixed(1));
         if (code >= 95) title = '⛈️ بروسکە و ڕەشەبایا مەترسیدار';
         else if ((code >= 71 && code <= 77) || code === 85 || code === 86) title = '❄️ بەفربارینا چڕ و بەستن';
-        else if (gust >= 55) title = `💨 پەلێن بایێ بهێز (${fmtWind(gust)})`;
-        else if ((aqiValue ?? 0) >= 150) title = `🌫️ تۆزا مەترسیدار (AQI ${aqiValue})`;
-        else if (visKm <= 0.8) title = `🌫️ تەما زۆر چڕ (${visKm} km)`;
+        else if (gust >= 40) title = `💨 پەلێن بایێ بهێز (${fmtWind(gust)})`;
+        else if ((aqiValue ?? 0) >= 110) title = `🌫️ تۆزا مەترسیدار (AQI ${aqiValue})`;
+        else if (visKm <= 1.8) title = `🌫️ تەما چڕ (${visKm} km)`;
 
         const nowTs = Date.now();
         return {
-          sig: `wx_${cityName}_${code}_${Math.round(rainSum)}_${Math.round(gust / 10)}`,
-          severity: (code >= 95 || rainSum >= 35 || gust >= 65) ? 'critical' : 'warn',
+          sig: `wx_${cityName}_${code}_${Math.round(rainSum)}_${Math.round(gust / 8)}`,
+          severity: (code >= 95 || rainSum >= 28 || gust >= 52) ? 'critical' : 'warn',
           icon: '🔔',
           badge: 'مەترسیدار',
           title,
@@ -1116,21 +1175,27 @@
       if (!ev) {
         activeDangerSignature = '';
         dismissedDangerSignature = '';
+        sirenMutedForCurrent = false;
+        DangerSiren.stop();
         banner.classList.add('hidden');
         return;
       }
       const isNewDanger = ev.sig !== activeDangerSignature;
       activeDangerSignature = ev.sig;
 
-      // هەتا مەترسی خلاس نەبیت، ل سەرەکی دمینیت و ئەگەر مەترسیەکا نوو چێبوو ئێکسەر دچیتە سەرەکی
       if (isNewDanger) {
         dismissedDangerSignature = '';
+        sirenMutedForCurrent = false;
         switchTab('home');
         showToast(`🚨 ${ev.title} — ${ev.place}`);
+        DangerSiren.trigger(ev.severity === 'critical' ? 5 : 3, Boolean(demoDangerOverride));
       } else if (dismissedDangerSignature === ev.sig) {
         banner.classList.add('hidden');
         return;
       }
+
+      const muteBtn = document.getElementById('btnMuteSiren');
+      if (muteBtn) muteBtn.textContent = sirenMutedForCurrent ? '🔇' : '🔊';
 
       banner.classList.remove('hidden', 'warn');
       if (ev.severity === 'warn') banner.classList.add('warn');
@@ -1226,7 +1291,7 @@
     function resolveCitySoundMode(entry) {
       if (!entry) return 'off';
       const code = Number(entry.code ?? 0);
-      if (Number(entry.rainSum ?? 0) >= 35 || Number(entry.rainNow ?? 0) >= 8) return 'flood';
+      if (Number(entry.rainSum ?? 0) >= 20 || Number(entry.rainNow ?? 0) >= 4) return 'flood';
       if (code >= 95) return 'storm';
       if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
       if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
@@ -1913,7 +1978,7 @@
     ['pointerdown', 'touchstart', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!soundEnabled || batterySaver) return; if (map && !document.getElementById('tab-cities').classList.contains('hidden')) syncSoundOnMapZoom(); else syncLiveWeatherSound(false); }, { passive: true }));
     document.querySelectorAll('#starRatingRow .star-btn').forEach((btn) => btn.addEventListener('click', () => { const score = Number(btn.dataset.star); const votes = JSON.parse(localStorage.getItem(VOTES_KEY) || '[]'); votes.push(score); localStorage.setItem(VOTES_KEY, JSON.stringify(votes)); localStorage.setItem(MY_VOTE_KEY, String(score)); renderRatingUI(); showToast(`⭐ سوپاس! دەنگێ تە (${score}/6) هاتە تۆمارکرن`); }));
     document.getElementById('btnDemoDanger')?.addEventListener('click', () => {
-      if (demoDangerOverride) { demoDangerOverride = null; dismissedDangerSignature = ''; syncLiveDangerBanner(); showToast('✅ تاقیکرنا مەترسیێ هاتە گرتن'); return; }
+      if (demoDangerOverride) { demoDangerOverride = null; dismissedDangerSignature = ''; DangerSiren.stop(); syncLiveDangerBanner(); showToast('✅ تاقیکرنا مەترسیێ هاتە گرتن'); return; }
       const nowTs = Date.now();
       demoDangerOverride = {
         sig: `demo_${nowTs}`, severity: 'critical', icon: '🔔', badge: 'مەترسیدار',
@@ -1927,10 +1992,19 @@
         target: { lat: 38.4891, lon: 43.4089, label: 'Van, Kurdistan' }
       };
       dismissedDangerSignature = '';
+      sirenMutedForCurrent = false;
       switchTab('home');
       syncLiveDangerBanner();
+      DangerSiren.trigger(5, true);
     });
-    document.getElementById('btnDismissDanger')?.addEventListener('click', (e) => { e.stopPropagation(); demoDangerOverride = null; dismissedDangerSignature = activeDangerSignature; document.getElementById('liveDangerBanner')?.classList.add('hidden'); });
+    document.getElementById('btnMuteSiren')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sirenMutedForCurrent = !sirenMutedForCurrent;
+      if (sirenMutedForCurrent) DangerSiren.stop();
+      else DangerSiren.trigger(3, true);
+      e.currentTarget.textContent = sirenMutedForCurrent ? '🔇' : '🔊';
+    });
+    document.getElementById('btnDismissDanger')?.addEventListener('click', (e) => { e.stopPropagation(); demoDangerOverride = null; dismissedDangerSignature = activeDangerSignature; DangerSiren.stop(); document.getElementById('liveDangerBanner')?.classList.add('hidden'); });
     document.getElementById('btnToggleFlights').addEventListener('click', () => { flightsEnabled = !flightsEnabled; applyVisualModes(); refreshLiveFlights(); });
     document.getElementById('btnToggleAirports').addEventListener('click', () => { airportsEnabled = !airportsEnabled; applyVisualModes(); refreshAirportsLayer(); });
     document.getElementById('btnShareWeather').addEventListener('click', shareWeatherCard);
@@ -1939,14 +2013,14 @@
     document.getElementById('btnMapCenterGps').addEventListener('click', () => navigator.geolocation?.getCurrentPosition(p => { loadWeather(p.coords.latitude, p.coords.longitude, 'GPS Location', false); if (map) map.setView([p.coords.latitude, p.coords.longitude], 8); }, () => showToast('⚠️ GPS نەهاتە وەرگرتن')));
     document.getElementById('btnMeasureDist').addEventListener('click', e => { measureMode = !measureMode; measurePoints = []; if (!measureMode && measureLine && map) { map.removeLayer(measureLine); measureLine = null; } e.currentTarget.classList.toggle('active', measureMode); document.getElementById('measureBanner').textContent = measureMode ? '📏 Tap 2 cities on map' : ''; });
     document.getElementById('radarOpacityRange').addEventListener('input', e => { radarOpacity = Number(e.target.value) / 100; localStorage.setItem('wx_radar_opacity', String(e.target.value)); if (radarLayer) radarLayer.setOpacity(radarOpacity); });
-    document.getElementById('btnToggleSound').addEventListener('click', () => { soundEnabled = !soundEnabled; localStorage.setItem('wx_sound', soundEnabled ? 'on' : 'off'); applyVisualModes(); if (map && !document.getElementById('tab-cities').classList.contains('hidden')) { lastZoomSoundKey = ''; lastZoomSoundMode = 'off'; syncSoundOnMapZoom(); } else syncLiveWeatherSound(true); });
+    document.getElementById('btnToggleSound').addEventListener('click', () => { soundEnabled = !soundEnabled; localStorage.setItem('wx_sound', soundEnabled ? 'on' : 'off'); if (!soundEnabled) DangerSiren.stop(); applyVisualModes(); if (map && !document.getElementById('tab-cities').classList.contains('hidden')) { lastZoomSoundKey = ''; lastZoomSoundMode = 'off'; syncSoundOnMapZoom(); } else syncLiveWeatherSound(true); });
     document.getElementById('soundVolumeRange').addEventListener('input', e => { const pct = Number(e.target.value); soundVolume = pct / 100; localStorage.setItem('wx_sound_volume', String(pct)); if (pct > 0 && !soundEnabled) { soundEnabled = true; localStorage.setItem('wx_sound', 'on'); applyVisualModes(); } WeatherSound.setVolume(soundVolume); });
     document.getElementById('btnTogglePmLayer').addEventListener('click', e => { pmLayerEnabled = !pmLayerEnabled; e.currentTarget.classList.toggle('active', pmLayerEnabled); refreshPmLayer(); });
     document.getElementById('btnUnitToggle').addEventListener('click', () => { tempUnit = tempUnit === 'C' ? 'F' : 'C'; localStorage.setItem('wx_unit', tempUnit); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnWindUnitToggle').addEventListener('click', () => { windUnitMode = windUnitMode === 'kmh' ? 'ms' : windUnitMode === 'ms' ? 'mph' : 'kmh'; localStorage.setItem('wx_wind_unit', windUnitMode); applyVisualModes(); if (weatherData) renderDay(selectedDay); refreshCityComparison(); });
     document.getElementById('btnCalmNightToggle').addEventListener('click', () => { calmNight = !calmNight; localStorage.setItem('wx_calm_night', calmNight ? 'on' : 'off'); applyVisualModes(); });
     document.getElementById('btnQuietHoursToggle').addEventListener('click', () => { quietHours = !quietHours; localStorage.setItem('wx_quiet_hours', quietHours ? 'on' : 'off'); applyVisualModes(); syncLiveWeatherSound(false); });
-    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); applyVisualModes(); syncLiveWeatherSound(false); });
+    document.getElementById('btnBatterySaverToggle').addEventListener('click', () => { batterySaver = !batterySaver; localStorage.setItem('wx_battery_saver', batterySaver ? 'on' : 'off'); if (batterySaver) DangerSiren.stop(); applyVisualModes(); syncLiveWeatherSound(false); });
     document.getElementById('btnResetCache').addEventListener('click', async () => { localStorage.clear(); if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } showToast('🗑️ Cache هاتە پاقژکرن'); setTimeout(() => location.reload(), 600); });
     document.getElementById('compareCitySelect').addEventListener('change', refreshCityComparison);
     document.getElementById('btnRefreshCompare').addEventListener('click', refreshCityComparison);
