@@ -502,6 +502,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
           <button id="btnLocate" class="pill" style="color:#fff;cursor:pointer;">Use My Location (GPS)</button>
           <button id="btnEnableNotif" class="pill" style="color:#fff;cursor:pointer;">🔔 Enable Notifications</button>
+          <button id="btnDemoDanger" class="pill" style="color:#fecaca;cursor:pointer;">🚨 Test Live Danger</button>
           <button id="btnRunAudit" class="pill" style="color:#fff;cursor:pointer;">🧪 Audit HTTPS/PWA</button>
           <button id="btnUnitToggle" class="pill" style="color:#fff;cursor:pointer;">🌡️ °C / °F</button>
           <button id="btnWindUnitToggle" class="pill" style="color:#fff;cursor:pointer;">💨 km/h</button>
@@ -693,6 +694,8 @@
       uvHigh: '⚠️ UV بلند/مەترسیدار: ل نیڤڕۆێ دا ل بەر ڕۆژێ کەم بمینە.',
       fogLow: '🌫️ تەم و دیمەنا لاواز: لێخۆڕینێ هێواش بکە و لایتێن تەمێ ڤەکە.',
       fogOk: '👁️ دیمەنا ڕێکێن هاتنوچوونێ ئاسایی یە.',
+      healthGood: '💚 ساخڵەمی: هەوا و کەش بۆ هەمی کەسان گونجایە.',
+      healthCare: '🩺 ساخڵەمی: کەسێن هەستیار ب هەناسەیێ یان تۆزێ هشیار بن.',
       stopRainYes: (t) => `⏳ باران/بەفر تا دەمژمێر ${t} دێ بەردەوام بیت`,
       stopRainNo: '✅ نۆکە هیچ باران یان بەفرەکا بەردەوام نینە',
       actTripOk: '🏕️ گەشت: گونجایە', actTripNo: '🏕️ گەشت: نەگونجایە',
@@ -770,7 +773,7 @@
         newsStorm: (city, country) => `⛈️ Thunderstorms in ${city} (${country})`, newsFlood: (city, country, mm) => `🌊 Flood risk in ${city} (${country}) — ${mm} mm`,
         newsFog: (city, km) => `🌫️ Fog & low visibility in ${city} (${km} km)`, newsTempSwing: (city) => `🌡️ Sharp temperature swing in ${city}`,
         newsQuake: (mag, place) => `🌋 M ${mag} earthquake near ${place}`, newsWhen: (whenText) => `When: ${whenText}`, newsDist: (km) => `Distance: ${km} km`,
-        newsEmpty: 'No active severe alerts right now.', pwaUpdateText: '🔄 A new app version is available', pwaUpdateBtn: 'Update', shareBtn: '📤 Share',
+        newsTempRange: (minT, maxT) => `Temp: ${minT}° / ${maxT}°`, newsEmpty: 'No active severe alerts right now.', pwaUpdateText: '🔄 A new app version is available', pwaUpdateBtn: 'Update', shareBtn: '📤 Share',
         mountainBtn: '⛰️ Mountains', radarOn: '🌧️ Radar: ON', radarOff: '🌧️ Radar: OFF', playBtn: '▶️ Play', pauseBtn: '⏸️ Pause',
         fxOn: '✨ FX: ON', fxOff: '✨ FX: OFF', quakesOn: '🌋 Quakes: ON', quakesOff: '🌋 Quakes: OFF', darkMapBtn: '🌑 Dark Map', scanBtn: '🌡️ Scan View',
         filterAll: 'All', filterFlood: '🌊 Flood', filterQuake: '🌋 Quakes', filterWeather: '🌧️ Weather',
@@ -887,7 +890,7 @@
     let flightsLayer = null, airportsLayer = null, selectedFlightLine = null, flightsTimer = null;
     let autoFlightRoutesLayer = null, liveFlightTracks = [], flightAnimFrame = null;
     let newsLiveTimer = null;
-    let activeDangerSignature = '', dismissedDangerSignature = '';
+    let activeDangerSignature = '', dismissedDangerSignature = '', demoDangerOverride = null;
     let radarOpacity = Number(localStorage.getItem('wx_radar_opacity') || 65) / 100;
     let measureMode = false, measurePoints = [], measureLine = null;
     let alertsEnabled = localStorage.getItem('wx_alerts') !== 'off';
@@ -947,6 +950,7 @@
     }
 
     function computeCurrentDangerEvent() {
+      if (demoDangerOverride) return demoDangerOverride;
       const d = tDict();
       const nearestQuake = (latestQuakes || []).find(q => Number(q.mag) >= 4.5 && q.distKm <= 700);
       if (nearestQuake) {
@@ -1194,11 +1198,7 @@
     }
 
     function moveLatLon(lat, lon, headingDeg, distanceKmStep) {
-      const R = 6371;
-      const brng = (headingDeg * Math.PI) / 180;
-      const lat1 = (lat * Math.PI) / 180;
-      const lon1 = (lon * Math.PI) / 180;
-      const d = distanceKmStep / R;
+      const R = 6371, brng = (headingDeg * Math.PI) / 180, lat1 = (lat * Math.PI) / 180, lon1 = (lon * Math.PI) / 180, d = distanceKmStep / R;
       const lat2 = Math.asin(Math.sin(lat1) * Math.cos(d) + Math.cos(lat1) * Math.sin(d) * Math.cos(brng));
       const lon2 = lon1 + Math.atan2(Math.sin(brng) * Math.sin(d) * Math.cos(lat1), Math.cos(d) - Math.sin(lat1) * Math.sin(lat2));
       return [(lat2 * 180) / Math.PI, (lon2 * 180) / Math.PI];
@@ -1215,24 +1215,11 @@
       const pairs = [['EBL', 'IST'], ['ISU', 'DXB'], ['BGW', 'DOH'], ['IST', 'FRA'], ['DXB', 'LHR']];
       const nowSec = Math.floor(Date.now() / 1000) % 3600;
       return pairs.map(([fromCode, toCode], idx) => {
-        const a = AIRPORTS.find(x => x.code === fromCode);
-        const b = AIRPORTS.find(x => x.code === toCode);
+        const a = AIRPORTS.find(x => x.code === fromCode), b = AIRPORTS.find(x => x.code === toCode);
         if (!a || !b) return null;
-        const t = ((nowSec / 3600) + idx * 0.19) % 1;
-        const lat = a.lat + (b.lat - a.lat) * t;
-        const lon = a.lon + (b.lon - a.lon) * t;
+        const t = ((nowSec / 3600) + idx * 0.19) % 1, lat = a.lat + (b.lat - a.lat) * t, lon = a.lon + (b.lon - a.lon) * t;
         const heading = Math.round(computeBearing(lat, lon, b.lat, b.lon));
-        return {
-          id: `sim-${fromCode}-${toCode}`,
-          callsign: `${fromCode}${200 + idx * 17}`,
-          country: 'Live Route',
-          lat, lon,
-          altM: 10600 + idx * 450,
-          spdKmh: 840,
-          heading,
-          dest: { ...b, distKm: distanceKm(lat, lon, b.lat, b.lon) },
-          simulated: true
-        };
+        return { id: `sim-${fromCode}-${toCode}`, callsign: `${fromCode}${200 + idx * 17}`, country: 'Live Route', lat, lon, altM: 10600 + idx * 450, spdKmh: 840, heading, dest: { ...b, distKm: distanceKm(lat, lon, b.lat, b.lon) }, simulated: true };
       }).filter(Boolean);
     }
 
@@ -1247,115 +1234,55 @@
         const dest = f.dest || predictDestinationAirport(f.lat, f.lon, f.heading);
         let routeLine = null;
         if (dest) {
-          routeLine = L.polyline([[f.lat, f.lon], [dest.lat, dest.lon]], {
-            color: f.simulated ? '#94a3b8' : '#38bdf8',
-            weight: 2.2,
-            opacity: 0.72,
-            dashArray: '8,6'
-          }).addTo(autoFlightRoutesLayer);
+          routeLine = L.polyline([[f.lat, f.lon], [dest.lat, dest.lon]], { color: f.simulated ? '#94a3b8' : '#38bdf8', weight: 2.2, opacity: 0.72, dashArray: '8,6' }).addTo(autoFlightRoutesLayer);
         }
-
         const m = L.marker([f.lat, f.lon], {
-          icon: L.divIcon({
-            className: 'city-tag',
-            html: `<div class="plane-icon-wrap"><span style="display:inline-block;transform:rotate(${f.heading - 45}deg);">✈️</span><span class="plane-callsign">${f.callsign}</span></div>`,
-            iconSize: [54, 46],
-            iconAnchor: [27, 23]
-          }),
+          icon: L.divIcon({ className: 'city-tag', html: `<div class="plane-icon-wrap"><span style="display:inline-block;transform:rotate(${f.heading - 45}deg);">✈️</span><span class="plane-callsign">${f.callsign}</span></div>`, iconSize: [54, 46], iconAnchor: [27, 23] }),
           zIndexOffset: 750
         }).addTo(flightsLayer);
-
-        m.bindPopup(
-          `<strong>✈️ ${f.callsign}</strong> (${f.country})<br/>خێرایی: ${f.spdKmh} km/h • بەرزایی: ${f.altM} m<br/>مەتارێ پێشبینیکری: ${dest ? `→ <strong>${dest.code}</strong> (${dest.name}, ~${dest.distKm} km)` : '--'}` +
-          (f.simulated ? '<br/><span style="color:#94a3b8;">(Fallback route — OpenSky limit)</span>' : '')
-        );
-
+        m.bindPopup(`<strong>✈️ ${f.callsign}</strong> (${f.country})<br/>خێرایی: ${f.spdKmh} km/h • بەرزایی: ${f.altM} m<br/>مەتارێ پێشبینیکری: ${dest ? `→ <strong>${dest.code}</strong> (${dest.name}, ~${dest.distKm} km)` : '--'}` + (f.simulated ? '<br/><span style="color:#94a3b8;">(Fallback route — OpenSky limit)</span>' : ''));
         m.on('click', () => {
           if (selectedFlightLine) { map.removeLayer(selectedFlightLine); selectedFlightLine = null; }
-          if (dest) {
-            selectedFlightLine = L.polyline([[f.lat, f.lon], [dest.lat, dest.lon]], {
-              color: '#facc15',
-              weight: 3.5,
-              dashArray: '10,6'
-            }).addTo(map);
-          }
+          if (dest) selectedFlightLine = L.polyline([[f.lat, f.lon], [dest.lat, dest.lon]], { color: '#facc15', weight: 3.5, dashArray: '10,6' }).addTo(map);
         });
-
         liveFlightTracks.push({ ...f, dest, marker: m, routeLine, lastTs: performance.now() });
       });
 
       let dashOffset = 0;
       const stepAnim = (now) => {
-        if (!flightsEnabled || !map || document.getElementById('tab-cities').classList.contains('hidden')) {
-          flightAnimFrame = requestAnimationFrame(stepAnim);
-          return;
-        }
+        if (!flightsEnabled || !map || document.getElementById('tab-cities').classList.contains('hidden')) { flightAnimFrame = requestAnimationFrame(stepAnim); return; }
         dashOffset = (dashOffset - 0.45) % 28;
         for (const tr of liveFlightTracks) {
-          const dtSec = Math.min(1, (now - tr.lastTs) / 1000);
-          tr.lastTs = now;
-          const stepKm = (tr.spdKmh / 3600) * dtSec * 12;
-          const [nLat, nLon] = moveLatLon(tr.lat, tr.lon, tr.heading, stepKm);
-          tr.lat = nLat;
-          tr.lon = nLon;
-          tr.marker.setLatLng([nLat, nLon]);
-          if (tr.routeLine && tr.dest) {
-            tr.routeLine.setLatLngs([[nLat, nLon], [tr.dest.lat, tr.dest.lon]]);
-            tr.routeLine.setStyle({ dashOffset: String(dashOffset) });
-          }
+          const dtSec = Math.min(1, (now - tr.lastTs) / 1000); tr.lastTs = now;
+          const [nLat, nLon] = moveLatLon(tr.lat, tr.lon, tr.heading, (tr.spdKmh / 3600) * dtSec * 12);
+          tr.lat = nLat; tr.lon = nLon; tr.marker.setLatLng([nLat, nLon]);
+          if (tr.routeLine && tr.dest) { tr.routeLine.setLatLngs([[nLat, nLon], [tr.dest.lat, tr.dest.lon]]); tr.routeLine.setStyle({ dashOffset: String(dashOffset) }); }
         }
         flightAnimFrame = requestAnimationFrame(stepAnim);
       };
       flightAnimFrame = requestAnimationFrame(stepAnim);
 
       const statusEl = document.getElementById('flightsStatusBanner');
-      if (statusEl) {
-        statusEl.textContent = isFallback
-          ? `✈️ ${liveFlightTracks.length} فڕۆکە (Live Route Fallback — OpenSky limit)`
-          : `✈️ ${liveFlightTracks.length} فڕۆکەیێن لایڤ ب هێلا ئۆتۆماتیک یا مەتاری`;
-      }
+      if (statusEl) statusEl.textContent = isFallback ? `✈️ ${liveFlightTracks.length} فڕۆکە (Live Route Fallback — OpenSky limit)` : `✈️ ${liveFlightTracks.length} فڕۆکەیێن لایڤ ب هێلا ئۆتۆماتیک یا مەتاری`;
     }
 
     async function refreshLiveFlights() {
       const statusEl = document.getElementById('flightsStatusBanner');
       if (!map) return;
-      if (!flightsEnabled) {
-        clearFlightsLayers();
-        if (statusEl) statusEl.textContent = '';
-        return;
-      }
+      if (!flightsEnabled) { clearFlightsLayers(); if (statusEl) statusEl.textContent = ''; return; }
       const b = map.getBounds();
       try {
         if (statusEl && !liveFlightTracks.length) statusEl.textContent = '✈️ بارکرنا فڕۆکەیێن لایڤ...';
         const res = await fetchWithTimeout(`https://opensky-network.org/api/states/all?lamin=${Math.max(-90, b.getSouth()).toFixed(3)}&lomin=${Math.max(-180, b.getWest()).toFixed(3)}&lamax=${Math.min(90, b.getNorth()).toFixed(3)}&lomax=${Math.min(180, b.getEast()).toFixed(3)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const states = (data.states || [])
-          .filter(s => typeof s[5] === 'number' && typeof s[6] === 'number' && !s[8])
-          .slice(0, 45)
-          .map(s => ({
-            id: s[0],
-            callsign: (s[1] || 'N/A').trim() || s[0],
-            country: s[2] || 'Unknown',
-            lon: s[5],
-            lat: s[6],
-            altM: Math.round(s[7] ?? s[13] ?? 0),
-            spdKmh: Math.round((s[9] ?? 0) * 3.6),
-            heading: Math.round(s[10] ?? 0)
-          }));
-        if (states.length) {
-          localStorage.setItem(FLIGHTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), states }));
-          renderLiveFlights(states, false);
-          return;
-        }
+        const states = (data.states || []).filter(s => typeof s[5] === 'number' && typeof s[6] === 'number' && !s[8]).slice(0, 45).map(s => ({ id: s[0], callsign: (s[1] || 'N/A').trim() || s[0], country: s[2] || 'Unknown', lon: s[5], lat: s[6], altM: Math.round(s[7] ?? s[13] ?? 0), spdKmh: Math.round((s[9] ?? 0) * 3.6), heading: Math.round(s[10] ?? 0) }));
+        if (states.length) { localStorage.setItem(FLIGHTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), states })); renderLiveFlights(states, false); return; }
         throw new Error('Empty');
       } catch {
         const cached = JSON.parse(localStorage.getItem(FLIGHTS_CACHE_KEY) || 'null');
-        if (cached?.states?.length && Date.now() - cached.ts < 15 * 60 * 1000) {
-          renderLiveFlights(cached.states, true);
-        } else {
-          renderLiveFlights(buildFallbackFlights(), true);
-        }
+        if (cached?.states?.length && Date.now() - cached.ts < 15 * 60 * 1000) renderLiveFlights(cached.states, true);
+        else renderLiveFlights(buildFallbackFlights(), true);
       }
     }
 
@@ -1419,7 +1346,7 @@
     }
     async function checkRouteWeather() {
       const list = GLOBAL_PLACES.slice(0, 12), from = list[Number(document.getElementById('routeFromSelect').value)] || list[0], to = list[Number(document.getElementById('routeToSelect').value)] || list[3], out = document.getElementById('routeCheckResult');
-      out.textContent = '...';
+      out.textContent = '⏳ پشکنین دهێتە کرن...';
       try {
         const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${from.lat},${to.lat}&longitude=${from.lon},${to.lon}&current=temperature_2m,wind_speed_10m,visibility,weather_code&timezone=auto`);
         const json = await res.json(), arr = Array.isArray(json) ? json : [json], a = arr[0]?.current || {}, b = arr[1]?.current || {};
@@ -1429,7 +1356,7 @@
         const valleyDrift = elevDiff >= 300 ? `⛰️ جوداهییا بەرزایی +${elevDiff}m (دەڤەرا شاخاوی سارتر و تەمترە)` : elevDiff <= -300 ? `🏞️ جوداهییا بەرزایی ${elevDiff}m (گەرمتر ل دۆلێ)` : '↔️ بەرزایی نێزیکی هەڤن';
         const warn = Number(visA) <= 2 || Number(visB) <= 2 || (a.weather_code ?? 0) >= 51 || (b.weather_code ?? 0) >= 51;
         out.innerHTML = `${warn ? '⚠️ هشیاری ل سەر ڕێکێ' : '✅ ڕێک ئاسایی یە'} (${dist} km) • ${valleyDrift}<br/>${from.name}: ${fmtTemp(a.temperature_2m)} • 👁️ ${visA} km • 💨 ${fmtWind(a.wind_speed_10m)}<br/>${to.name}: ${fmtTemp(b.temperature_2m)} • 👁️ ${visB} km • 💨 ${fmtWind(b.wind_speed_10m)}`;
-      } catch { out.textContent = '--'; }
+      } catch { out.textContent = '⚠️ پشکنینا ڕێکێ سەرنەکەفت، جارەکە دی هەوڵ بدە.'; }
     }
     function populateCompareSelect() {
       const sel = document.getElementById('compareCitySelect'); if (!sel || sel.options.length) return;
@@ -1480,11 +1407,7 @@
       } else { lastZoomSoundKey = ''; lastZoomSoundMode = 'off'; syncLiveWeatherSound(false); }
       if (tab === 'news') {
         loadEarthquakes().finally(buildAutoNewsFeed);
-        newsLiveTimer = setInterval(() => {
-          if (!batterySaver && !document.getElementById('tab-news').classList.contains('hidden')) {
-            loadEarthquakes().finally(buildAutoNewsFeed);
-          }
-        }, 30000);
+        newsLiveTimer = setInterval(() => { if (!batterySaver && !document.getElementById('tab-news').classList.contains('hidden')) loadEarthquakes().finally(buildAutoNewsFeed); }, 30000);
       }
       if (tab === 'settings') renderRatingUI();
     }
@@ -1554,7 +1477,7 @@
     function applyLanguage(lang) {
       currentLang = TRANSLATIONS[lang] ? lang : 'badini'; localStorage.setItem('wx_lang', currentLang); const d = tDict();
       document.documentElement.lang = d.lang; document.documentElement.dir = d.dir;
-      const keyMap = { nowLabel:'now', hourlyTitle:'hourlyTitle', summaryTitleLabel:'summaryTitle', feelsTitle:'feels', humidityTitle:'humidity', windTitle:'wind', gustsTitle:'gusts', rainTitle:'rain', aqiTitle:'aqi', uvTitle:'uv', visTitle:'vis', sunriseTitle:'sunrise', sunsetTitle:'sunset', compareCitiesTitle:'compareCitiesTitle', routeCheckTitle:'routeCheckTitle', crowdTitle:'crowdTitle', mapTitleLabel:'mapTitle', quakesTitleLabel:'quakesTitle', newsTitleLabel:'newsTitle', settingsTitle:'settings', langLabel:'language' };
+      const keyMap = { nowLabel:'now', hourlyTitle:'hourlyTitle', summaryTitleLabel:'summaryTitle', feelsTitle:'feels', humidityTitle:'humidity', windTitle:'wind', gustsTitle:'gusts', rainTitle:'rain', aqiTitle:'aqi', uvTitle:'uv', visTitle:'vis', sunriseTitle:'sunrise', sunsetTitle:'sunset', compareCitiesTitle:'compareCitiesTitle', routeCheckTitle:'routeCheckTitle', crowdTitle:'crowdTitle', mapTitleLabel:'mapTitle', quakesTitleLabel:'quakesTitle', newsTitleLabel:'newsTitle', settingsTitle:'settings', langLabel:'language', legendFlood:'legendFlood', legendQuake:'legendQuake', legendDustWind:'legendDustWind', legendFog:'legendFog', legendRadar:'legendRadar', legendMountain:'legendMountain' };
       Object.entries(keyMap).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = d[key]; });
       document.getElementById('citySearchInput').placeholder = d.searchPlaceholder;
       document.getElementById('btnLocate').textContent = d.gps; document.getElementById('btnEnableNotif').textContent = d.notifBtn;
@@ -1570,6 +1493,8 @@
       document.getElementById('btnToggleFx').textContent = document.getElementById('btnToggleFx').classList.contains('active') ? d.fxOn : d.fxOff;
       document.getElementById('btnToggleQuakes').textContent = quakesEnabled ? d.quakesOn : d.quakesOff;
       document.getElementById('btnMapTheme').textContent = d.darkMapBtn; document.getElementById('btnScanArea').textContent = d.scanBtn;
+      const filterLabels = { all: d.filterAll, flood: d.filterFlood, quake: d.filterQuake, weather: d.filterWeather };
+      document.querySelectorAll('.news-filter').forEach(btn => { if (filterLabels[btn.dataset.filter]) btn.textContent = filterLabels[btn.dataset.filter]; });
       const navMap = { home: d.tabHome, cities: d.tabCities, news: d.tabNews, settings: d.tabSettings };
       document.querySelectorAll('.nav-btn').forEach(btn => { if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab]; });
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
@@ -1660,6 +1585,9 @@
       document.getElementById('smartTipText').textContent = activeCode >= 95 ? dict.tipStorm : ((activeCode >= 71 && activeCode <= 77) || activeCode === 85 || activeCode === 86) ? dict.tipSnow : ((activeCode >= 51 && activeCode <= 67) || (activeCode >= 80 && activeCode <= 82)) ? dict.tipRain : dict.tipClear;
       document.getElementById('bestWindowText').textContent = computeSmartDepartureText(weatherData.hourly);
       document.getElementById('comfortScoreText').textContent = computeComfortScore(c.temperature_2m ?? 18, windVal, c.relative_humidity_2m ?? 50, aqiValue ?? 30);
+      document.getElementById('healthCardText').textContent = (aqiValue ?? 0) >= 100 ? dict.healthCare : dict.healthGood;
+      document.getElementById('uvTipText').textContent = (uvVal ?? 0) >= 7 ? dict.uvHigh : (uvVal ?? 0) >= 3 ? dict.uvMod : dict.uvLow;
+      document.getElementById('fogTipText').textContent = (visVal ?? 10) <= 2.0 ? dict.fogLow : dict.fogOk;
       document.getElementById('stopRainText').textContent = computeStopRainText(weatherData.hourly);
       const isWet = activeCode >= 51 || rainProb >= 60;
       document.getElementById('actTrip').textContent = (activeCode >= 95 || gustVal >= 55) ? dict.actTripNo : dict.actTripOk;
@@ -1672,23 +1600,14 @@
       const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const text = `${currentCoords.label} (${stamp}): ${document.getElementById('heroTemp').textContent} | ${document.getElementById('summaryText').textContent} | ${document.getElementById('comfortScoreText').textContent}`;
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1080; canvas.height = 1080;
-        const ctx = canvas.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, 1080, 1080);
-        g.addColorStop(0, '#0b1730'); g.addColorStop(1, '#2563eb');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
-        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 34px system-ui, sans-serif';
-        ctx.fillText(`TRIP WEATHER STAMP • ${stamp}`, 80, 115);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 64px system-ui, sans-serif';
-        ctx.fillText(currentCoords.label, 80, 200);
-        ctx.font = 'bold 180px system-ui, sans-serif';
-        ctx.fillText(document.getElementById('heroTemp').textContent, 80, 430);
-        ctx.font = '42px system-ui, sans-serif';
-        ctx.fillText(document.getElementById('summaryText').textContent, 80, 570);
-        ctx.fillText(document.getElementById('comfortScoreText').textContent, 80, 660);
-        ctx.font = '34px system-ui, sans-serif'; ctx.fillStyle = '#bae6fd';
-        ctx.fillText('Weather Map • Open-Meteo & USGS', 80, 960);
+        const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1080;
+        const ctx = canvas.getContext('2d'), g = ctx.createLinearGradient(0, 0, 1080, 1080);
+        g.addColorStop(0, '#0b1730'); g.addColorStop(1, '#2563eb'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 34px system-ui, sans-serif'; ctx.fillText(`TRIP WEATHER STAMP • ${stamp}`, 80, 115);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 64px system-ui, sans-serif'; ctx.fillText(currentCoords.label, 80, 200);
+        ctx.font = 'bold 180px system-ui, sans-serif'; ctx.fillText(document.getElementById('heroTemp').textContent, 80, 430);
+        ctx.font = '42px system-ui, sans-serif'; ctx.fillText(document.getElementById('summaryText').textContent, 80, 570); ctx.fillText(document.getElementById('comfortScoreText').textContent, 80, 660);
+        ctx.font = '34px system-ui, sans-serif'; ctx.fillStyle = '#bae6fd'; ctx.fillText('Weather Map • Open-Meteo & USGS', 80, 960);
         const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
         const file = new File([blob], 'weather-stamp.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ title: 'Weather Map', text, files: [file] }); return; }
@@ -1742,8 +1661,7 @@
           const d = tDict();
           sendMobileAlert(`quake_${nearest.id}`, d.newsQuake(nearest.mag, nearest.place), `${d.newsDist(nearest.distKm)} | ${formatDayHour(nearest.time)}`, { lat: nearest.lat, lon: nearest.lon, label: nearest.place });
         }
-        renderQuakesList();
-        syncLiveDangerBanner();
+        renderQuakesList(); syncLiveDangerBanner();
         if (map) { if (quakeLayer) map.removeLayer(quakeLayer); if (quakesEnabled) { quakeLayer = L.layerGroup().addTo(map); latestQuakes.slice(0, 80).forEach(q => L.circleMarker([q.lat, q.lon], { radius: Math.max(5, Math.min(18, Number(q.mag) * 3.2)), color: '#f97316', fillColor: '#ef4444', fillOpacity: 0.65, weight: 2 }).bindPopup(`🌋 M ${q.mag} — ${q.place}`).addTo(quakeLayer)); } }
       } catch {}
     }
@@ -1774,8 +1692,7 @@
           const aqi = Math.round(aqList[i]?.current?.us_aqi ?? 0), pm10 = Math.round(aqList[i]?.current?.pm10 ?? 0);
           const isWindy = gust >= 40 || wind >= 32, isDusty = aqi >= 100 || pm10 >= 90;
           if (!isWindy && !isDusty) return;
-          const color = isDusty ? '#f59e0b' : '#38bdf8';
-          const label = isDusty && isWindy ? `💨 تۆز و با: ${city.name}` : isDusty ? `🌫️ تۆز: ${city.name}` : `🌬️ با: ${city.name}`;
+          const color = isDusty ? '#f59e0b' : '#38bdf8', label = isDusty && isWindy ? `💨 تۆز و با: ${city.name}` : isDusty ? `🌫️ تۆز: ${city.name}` : `🌬️ با: ${city.name}`;
           if (map && dustWindLayer) L.circleMarker([city.lat, city.lon], { radius: isDusty && isWindy ? 17 : 13, color, fillColor: color, fillOpacity: 0.45, weight: 2.5 }).bindPopup(`<strong>${label}</strong><br/>با: ${fmtWind(wind)} (Gust: ${fmtWind(gust)})<br/>AQI: ${aqi} | PM10: ${pm10}`).on('click', () => loadWeather(city.lat, city.lon, `${city.name}, ${city.country}`, false)).addTo(dustWindLayer);
           alerts.push({ type: 'weather', lat: city.lat, lon: city.lon, label: `${city.name}, ${city.country}`, title: `${label} — AQI ${aqi} | Wind ${fmtWind(gust)}`, meta: `PM10: ${pm10} µg/m³ • با: ${fmtWind(wind)}`, when: tDict().newsWhen(formatDayHour(new Date().toISOString())) });
         });
@@ -1802,37 +1719,18 @@
     }
 
     function buildForecastEventsNews(d) {
-      const items = [];
-      const daily = weatherData?.daily;
-      const cityName = currentCoords.label.split(',')[0].trim();
-      const countryName = currentCoords.label.split(',')[1]?.trim() || '';
-
+      const items = [], daily = weatherData?.daily, cityName = currentCoords.label.split(',')[0].trim(), countryName = currentCoords.label.split(',')[1]?.trim() || '';
       if (daily?.time?.length) {
         const start = Math.max(0, daily.time.length - 7);
         for (let i = start; i < daily.time.length; i++) {
-          const code = Number(daily.weather_code?.[i] ?? 0);
-          const rainSum = Number(daily.precipitation_sum?.[i] ?? 0);
-          const maxT = daily.temperature_2m_max?.[i];
-          const minT = daily.temperature_2m_min?.[i];
-          const dt = new Date(`${daily.time[i]}T12:00:00`);
-          const dayLabel = d.days?.[dt.getDay()] || daily.time[i];
-          const target = { lat: currentCoords.lat, lon: currentCoords.lon, label: currentCoords.label };
-
-          if (code >= 95) {
-            items.push({ type: 'weather', ...target, title: `⛈️ بروسکە و ڕەشەبا ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • باران: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
-          } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-            items.push({ type: 'weather', ...target, title: `❄️ بەفربارین ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • بڕ: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
-          } else if (rainSum >= 22) {
-            items.push({ type: 'flood', ...target, title: d.newsFlood(cityName, countryName, rainSum.toFixed(1)), meta: d.newsTempRange(fmtTemp(minT), fmtTemp(maxT)), when: d.newsWhen(dayLabel) });
-          } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || rainSum >= 4) {
-            items.push({ type: 'weather', ...target, title: `🌧️ باران ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • باران: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
-          }
-
-          if (i > start && typeof maxT === 'number' && typeof daily.temperature_2m_max?.[i - 1] === 'number') {
-            const swing = Math.abs(maxT - daily.temperature_2m_max[i - 1]);
-            if (swing >= 7) {
-              items.push({ type: 'weather', ...target, title: d.newsTempSwing(`${cityName} (${dayLabel})`), meta: d.newsTempRange(fmtTemp(minT), fmtTemp(maxT)), when: d.newsWhen(dayLabel) });
-            }
+          const code = Number(daily.weather_code?.[i] ?? 0), rainSum = Number(daily.precipitation_sum?.[i] ?? 0), maxT = daily.temperature_2m_max?.[i], minT = daily.temperature_2m_min?.[i];
+          const dt = new Date(`${daily.time[i]}T12:00:00`), dayLabel = d.days?.[dt.getDay()] || daily.time[i], target = { lat: currentCoords.lat, lon: currentCoords.lon, label: currentCoords.label };
+          if (code >= 95) items.push({ type: 'weather', ...target, title: `⛈️ بروسکە و ڕەشەبا ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • باران: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
+          else if ((code >= 71 && code <= 77) || code === 85 || code === 86) items.push({ type: 'weather', ...target, title: `❄️ بەفربارین ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • بڕ: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
+          else if (rainSum >= 22) items.push({ type: 'flood', ...target, title: d.newsFlood(cityName, countryName, rainSum.toFixed(1)), meta: d.newsTempRange(fmtTemp(minT), fmtTemp(maxT)), when: d.newsWhen(dayLabel) });
+          else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || rainSum >= 4) items.push({ type: 'weather', ...target, title: `🌧️ باران ل ${cityName} (${dayLabel})`, meta: `${d.newsTempRange(fmtTemp(minT), fmtTemp(maxT))} • باران: ${rainSum.toFixed(1)} mm`, when: d.newsWhen(dayLabel) });
+          if (i > start && typeof maxT === 'number' && typeof daily.temperature_2m_max?.[i - 1] === 'number' && Math.abs(maxT - daily.temperature_2m_max[i - 1]) >= 7) {
+            items.push({ type: 'weather', ...target, title: d.newsTempSwing(`${cityName} (${dayLabel})`), meta: d.newsTempRange(fmtTemp(minT), fmtTemp(maxT)), when: d.newsWhen(dayLabel) });
           }
         }
       }
@@ -1840,36 +1738,19 @@
     }
 
     async function safeAlertsList(fn) {
-      try {
-        const res = await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
-        return Array.isArray(res) ? res : [];
-      } catch { return []; }
+      try { const res = await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]); return Array.isArray(res) ? res : []; } catch { return []; }
     }
 
     async function buildAutoNewsFeed() {
-      const d = tDict();
-      const el = document.getElementById('autoNewsFeed');
-      if (!el) return;
-
-      const quakeItems = (latestQuakes || []).slice(0, 6).map(q => ({
-        type: 'quake', lat: q.lat, lon: q.lon, label: q.place,
-        title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(formatDayHour(q.time))
-      }));
-
+      const d = tDict(), el = document.getElementById('autoNewsFeed'); if (!el) return;
+      const quakeItems = (latestQuakes || []).slice(0, 6).map(q => ({ type: 'quake', lat: q.lat, lon: q.lon, label: q.place, title: d.newsQuake(q.mag, q.place), meta: d.newsDist(q.distKm), when: d.newsWhen(formatDayHour(q.time)) }));
       const forecastItems = buildForecastEventsNews(d);
       const [dustRes, fogRes] = await Promise.allSettled([safeAlertsList(refreshDustWindAlerts), safeAlertsList(refreshFogAlerts)]);
-      const dustAlerts = dustRes.status === 'fulfilled' ? dustRes.value : [];
-      const fogAlerts = fogRes.status === 'fulfilled' ? fogRes.value : [];
-
-      const items = [...forecastItems, ...dustAlerts, ...fogAlerts, ...quakeItems];
+      const items = [...forecastItems, ...(dustRes.status === 'fulfilled' ? dustRes.value : []), ...(fogRes.status === 'fulfilled' ? fogRes.value : []), ...quakeItems];
       allNewsItems = items;
       const filtered = newsFilter === 'all' ? items : items.filter(x => x.type === newsFilter);
       const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const headerHtml = `<div class="news-meta" style="margin-bottom:8px;color:#86efac;">🟢 Live • کۆتا نویکرنەوە: ${stamp}</div>`;
-
-      el.innerHTML = headerHtml + (filtered.length
-        ? filtered.slice(0, 35).map((it, idx) => `<div class="news-card" data-i="${idx}"><div class="news-head"><span>${it.title}</span><span>🗺️</span></div><div class="news-meta">${it.meta}</div><div class="news-time">${it.when}</div></div>`).join('')
-        : `<div class="news-card">${d.newsEmpty}</div>`);
+      el.innerHTML = `<div class="news-meta" style="margin-bottom:8px;color:#86efac;">🟢 Live • کۆتا نویکرنەوە: ${stamp}</div>` + (filtered.length ? filtered.slice(0, 35).map((it, idx) => `<div class="news-card" data-i="${idx}"><div class="news-head"><span>${it.title}</span><span>🗺️</span></div><div class="news-meta">${it.meta}</div><div class="news-time">${it.when}</div></div>`).join('') : `<div class="news-card">${d.newsEmpty}</div>`);
       el.querySelectorAll('[data-i]').forEach(c => c.addEventListener('click', () => openAlertTarget(filtered[Number(c.dataset.i)])));
       syncLiveDangerBanner();
     }
@@ -1902,7 +1783,7 @@
     }
     async function searchAnyCity() {
       const q = document.getElementById('citySearchInput').value.trim(); if (!q) return;
-      try { const data = await (await fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en`)).json(); const r = data.results?.[0]; if (!r) return; await loadWeather(r.latitude, r.longitude, `${r.name}, ${r.country || ''}`.trim(), false); if (map) { map.setView([r.latitude, r.longitude], 7); refreshNearbyCities(true); } } catch {}
+      try { const data = await (await fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en`)).json(); const r = data.results?.[0]; if (!r) { showToast('⚠️ باژێر نەهاتە دیتن'); return; } await loadWeather(r.latitude, r.longitude, `${r.name}, ${r.country || ''}`.trim(), false); if (map) { map.setView([r.latitude, r.longitude], 7); refreshNearbyCities(true); } } catch { showToast('⚠️ گەڕان سەرنەکەفت'); }
     }
     function initMap() {
       if (map) return;
@@ -1921,7 +1802,19 @@
 
     ['pointerdown', 'touchstart', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!soundEnabled || batterySaver) return; if (map && !document.getElementById('tab-cities').classList.contains('hidden')) syncSoundOnMapZoom(); else syncLiveWeatherSound(false); }, { passive: true }));
     document.querySelectorAll('#starRatingRow .star-btn').forEach((btn) => btn.addEventListener('click', () => { const score = Number(btn.dataset.star); const votes = JSON.parse(localStorage.getItem(VOTES_KEY) || '[]'); votes.push(score); localStorage.setItem(VOTES_KEY, JSON.stringify(votes)); localStorage.setItem(MY_VOTE_KEY, String(score)); renderRatingUI(); showToast(`⭐ سوپاس! دەنگێ تە (${score}/6) هاتە تۆمارکرن`); }));
-    document.getElementById('btnDismissDanger')?.addEventListener('click', (e) => { e.stopPropagation(); dismissedDangerSignature = activeDangerSignature; document.getElementById('liveDangerBanner')?.classList.add('hidden'); });
+    document.getElementById('btnDemoDanger')?.addEventListener('click', () => {
+      if (demoDangerOverride) { demoDangerOverride = null; dismissedDangerSignature = ''; syncLiveDangerBanner(); showToast('✅ تاقیکرنا مەترسیێ هاتە گرتن'); return; }
+      demoDangerOverride = {
+        sig: `demo_${Date.now()}`, severity: 'critical', icon: '🚨', badge: 'مەترسیدار • LIVE (TEST)',
+        title: 'هێزا بیڤەلەرزێ 5.8 پلە / بارانا زۆر', place: currentCoords.label,
+        age: 'بەری 2 خولەکان', until: 'تا 04:00 دێ خلاس بیت', extra: '📍 دووری: 18 km',
+        target: { lat: currentCoords.lat, lon: currentCoords.lon, label: currentCoords.label }
+      };
+      dismissedDangerSignature = '';
+      switchTab('home');
+      syncLiveDangerBanner();
+    });
+    document.getElementById('btnDismissDanger')?.addEventListener('click', (e) => { e.stopPropagation(); demoDangerOverride = null; dismissedDangerSignature = activeDangerSignature; document.getElementById('liveDangerBanner')?.classList.add('hidden'); });
     document.getElementById('btnToggleFlights').addEventListener('click', () => { flightsEnabled = !flightsEnabled; applyVisualModes(); refreshLiveFlights(); });
     document.getElementById('btnToggleAirports').addEventListener('click', () => { airportsEnabled = !airportsEnabled; applyVisualModes(); refreshAirportsLayer(); });
     document.getElementById('btnShareWeather').addEventListener('click', shareWeatherCard);
