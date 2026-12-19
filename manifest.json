@@ -1,8 +1,8 @@
 {
   "name": "Weather Map",
   "short_name": "Weather Map",
-  "description": "Live PWA weather map for Kurdistan, Turkey, and Europe with radar, floods, earthquakes, dust/wind, fog alerts, and 8 languages.",
-  "start_url": "./index.html",
+  "description": "نەخشەیێ کەشوهەوا، ڕادار، عەردلەرزە و ئاگەهداریێن خۆکار",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -15,13 +15,7 @@
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
