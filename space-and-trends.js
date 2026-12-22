@@ -422,13 +422,12 @@
       const cx = w * 0.5;
       const cy = h * 0.62 + radius;
 
-      // Atmosphere rim
+      // Atmosphere rim (no ctx.filter blur to avoid Safari/iOS banding)
       ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy, radius + 16, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.strokeStyle = 'rgba(84, 184, 255, 0.55)';
-      ctx.lineWidth = 22;
-      ctx.filter = 'blur(8px)';
+      ctx.arc(cx, cy, radius + 12, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.strokeStyle = 'rgba(110, 198, 255, 0.38)';
+      ctx.lineWidth = 14;
       ctx.stroke();
       ctx.restore();
 
@@ -444,19 +443,29 @@
       ctx.fillStyle = earthGrad;
       ctx.fill();
 
-      // Moving cloud wisps
+      // Moving soft cloud wisps (no rectangular banding)
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2);
       ctx.clip();
-      for (let i = 0; i < 18; i++) {
-        const offset = ((t * 14 + i * 67) % (w + 180)) - 90;
-        const y = h * 0.65 + (i % 6) * 26 + Math.sin(t * 0.4 + i) * 6;
-        const cg = ctx.createRadialGradient(offset, y, 2, offset, y, 70 + (i % 3) * 28);
-        cg.addColorStop(0, 'rgba(255, 240, 215, 0.24)');
-        cg.addColorStop(1, 'rgba(255, 240, 215, 0)');
+      for (let i = 0; i < 10; i++) {
+        const span = w + 260;
+        const offset = ((t * 10 + i * 97) % span) - 130;
+        const y = h * 0.64 + (i % 4) * 22 + Math.sin(t * 0.35 + i) * 5;
+        const rx = 85 + (i % 3) * 32;
+        const ry = 14 + (i % 2) * 8;
+        const cg = ctx.createRadialGradient(offset, y, 2, offset, y, rx);
+        cg.addColorStop(0, 'rgba(235, 244, 255, 0.14)');
+        cg.addColorStop(0.6, 'rgba(180, 215, 255, 0.05)');
+        cg.addColorStop(1, 'rgba(180, 215, 255, 0)');
+        ctx.save();
+        ctx.translate(offset, y);
+        ctx.scale(1, ry / rx);
         ctx.fillStyle = cg;
-        ctx.fillRect(offset - 100, y - 40, 200, 80);
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
       ctx.restore();
     }
