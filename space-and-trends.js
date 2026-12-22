@@ -1,4 +1,4 @@
-/* space-and-trends.js — Real 3D Living Earth (Three.js WebGL + Safe Fallback, Live USGS & EONET, Countries, Cities, Pulses) */
+/* space-and-trends.js — Complete Fixed 3D Living Earth (Dateline Fix, GPU Dispose, Toast Status, Points Cities, Safe Lifecycle) */
 (() => {
   'use strict';
 
@@ -7,11 +7,11 @@
 
   const TEX_URLS = {
     night: [
-      'assets/earth-night.jpg',assets/
+      'assets/earth-night.jpg',
       'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg'
     ],
     day: [
-      'assets/earth-day.jpg',assets/
+      'assets/earth-day.jpg',
       'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg'
     ]
   };
@@ -22,11 +22,11 @@
   ];
 
   const CITY_CHUNKS = [
-    'data/cities-1.json',[["Name","Country","lat","lon","pop"],...])
-    'data/cities-2.json',[["Name","Country","lat","lon","pop"],...])
-    'data/cities-3.json',[["Name","Country","lat","lon","pop"],...])
-]:
-                          
+    'data/cities-1.json',
+    'data/cities-2.json',
+    'data/cities-3.json'
+  ];
+
   const BASE_CITIES = [
     { name: 'دهۆک • Duhok', lat: 36.8669, lon: 42.9503, country: 'Kurdistan / Iraq', pop: 1 },
     { name: 'هەولێر • Erbil', lat: 36.1911, lon: 44.0092, country: 'Kurdistan / Iraq', pop: 1 },
@@ -53,21 +53,21 @@
       sub: (n, max, c, cities) => `${n} بوومەلەرزە • M${max} • ${c} دەولەت • ${cities} باژێڕ`,
       quakes: 'بوومەلەرزە', volcanoes: 'گڕکان', countries: 'دەولەت', cities: 'باژێڕ',
       fires: 'ئاگر', aurora: 'شەفەق', depth: 'کووراتی', dist: 'دووری ژ دهۆکێ',
-      loading: 'بارکرنا گۆیێ 3D یێ زیندی...'
+      webglErr: 'نەشیا WebGL / Three.js بهێتە کارپێکرن.'
     },
     ar: {
       title: 'Living Earth',
       sub: (n, max, c, cities) => `${n} زلزال • M${max} • ${c} دولة • ${cities} مدينة`,
       quakes: 'زلازل', volcanoes: 'براكين', countries: 'دول', cities: 'مدن',
       fires: 'حرائق', aurora: 'شفق', depth: 'العمق', dist: 'البعد عن دهوك',
-      loading: 'جاري تحميل الكرة 3D...'
+      webglErr: 'تعذر تشغيل WebGL / Three.js.'
     },
     en: {
       title: 'Living Earth',
       sub: (n, max, c, cities) => `${n} quakes • M${max} • ${c} countries • ${cities} cities`,
       quakes: 'Quakes', volcanoes: 'Volcanoes', countries: 'Countries', cities: 'Cities',
       fires: 'Fires', aurora: 'Aurora', depth: 'Depth', dist: 'From Duhok',
-      loading: 'Loading live 3D globe...'
+      webglErr: 'Unable to initialize WebGL / Three.js.'
     }
   };
 
@@ -85,6 +85,7 @@
       if (window.THREE) return resolve(window.THREE);
       const existing = document.querySelector(`script[src="${src}"]`);
       if (existing) {
+        if (window.THREE) return resolve(window.THREE);
         existing.addEventListener('load', () => resolve(window.THREE), { once: true });
         existing.addEventListener('error', reject, { once: true });
         return;
@@ -123,23 +124,46 @@
       this.earthMesh = null;
       this.borderGroup = null;
       this.markerGroup = null;
-      this.auroraMesh = null;
+      this.cityPoints = null;
+      this.auroraGroup = null;
       this.dayTex = null;
       this.nightTex = null;
+      this.fallbackTex = null;
       this.pulseMeshes = [];
       this.raycaster = null;
       this.pointerNdc = null;
       this.rafId = null;
       this.pollTimer = null;
-      this.resizeHandler = null;
+      this.toastTimer = null;
+      this.targetDist = 2.75;
+
+      this.pointers = new Map();
+      this.lastPinchDist = null;
       this.dragging = false;
       this.moved = false;
+      this.hadMultiTouch = false;
       this.lastPt = null;
-      this.targetDist = 2.75;
+      this.cleanups = [];
+      this.sharedMats = null;
+      this.sharedGeos = null;
     }
 
     t() {
       return I18N[this.lang] || I18N.ku;
+    }
+
+    on(target, type, fn, opts) {
+      target.addEventListener(type, fn, opts);
+      this.cleanups.push(() => target.removeEventListener(type, fn, opts));
+    }
+
+    showToast(msg) {
+      const el = this.host && this.host.querySelector('#le3dToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('is-open');
+      clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => el.classList.remove('is-open'), 2800);
     }
 
     ensureStyles() {
@@ -155,6 +179,12 @@
         #tab-space .le3d-head { position: absolute; top: 14px; inset-inline: 16px; z-index: 4; pointer-events: none; }
         #tab-space .le3d-h1 { margin: 0; font-size: 25px; font-weight: 800; color: #fff; }
         #tab-space .le3d-sub { margin-top: 3px; font-size: 12px; color: rgba(235,243,255,0.85); }
+        #tab-space .le3d-toast {
+          position: absolute; top: 76px; inset-inline: 16px; z-index: 6; display: none;
+          background: rgba(14,22,36,0.92); border: 1px solid rgba(110,195,255,0.45);
+          color: #eef5ff; border-radius: 12px; padding: 8px 12px; font-size: 12px;
+        }
+        #tab-space .le3d-toast.is-open { display: block; }
         #tab-space .le3d-rail { position: absolute; right: 12px; top: 118px; z-index: 5; display: flex; flex-direction: column; gap: 10px; }
         #tab-space .le3d-fab {
           width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18);
@@ -198,6 +228,7 @@
           <h2 class="le3d-h1" id="le3dH1"></h2>
           <div class="le3d-sub" id="le3dSub"></div>
         </div>
+        <div class="le3d-toast" id="le3dToast" dir="auto"></div>
         <div class="le3d-rail">
           <button type="button" class="le3d-fab is-on" id="bSpin">▶</button>
           <button type="button" class="le3d-fab" id="bTime">⟲</button>
@@ -224,28 +255,29 @@
       `;
       tab.appendChild(this.host);
 
-      this.host.querySelector('#bSpin').addEventListener('click', () => { this.autoSpin = !this.autoSpin; this.syncHUD(); });
-      this.host.querySelector('#bTime').addEventListener('click', () => {
+      this.on(this.host.querySelector('#bSpin'), 'click', () => { this.autoSpin = !this.autoSpin; this.syncHUD(); });
+      this.on(this.host.querySelector('#bTime'), 'click', () => {
         this.hoursFilter = this.hoursFilter === 24 ? 6 : this.hoursFilter === 6 ? 1 : 24;
+        this.showToast(`${this.hoursFilter}h`);
         this.rebuildMarkers();
         this.syncHUD();
       });
-      this.host.querySelector('#bHome').addEventListener('click', () => {
+      this.on(this.host.querySelector('#bHome'), 'click', () => {
         this.focusLatLon(DUHOK.lat, DUHOK.lon);
         this.autoSpin = false;
         this.syncHUD();
       });
-      this.host.querySelector('#bDay').addEventListener('click', () => {
+      this.on(this.host.querySelector('#bDay'), 'click', () => {
         this.dayMode = !this.dayMode;
         this.applyDayNight();
         this.syncHUD();
       });
-      this.host.querySelector('#bZoomIn').addEventListener('click', () => { this.targetDist = Math.max(1.45, this.targetDist - 0.35); });
-      this.host.querySelector('#bZoomOut').addEventListener('click', () => { this.targetDist = Math.min(4.2, this.targetDist + 0.35); });
-      this.host.querySelector('#le3dX').addEventListener('click', () => { this.selected = null; this.syncSheet(); });
+      this.on(this.host.querySelector('#bZoomIn'), 'click', () => { this.targetDist = Math.max(1.45, this.targetDist - 0.35); });
+      this.on(this.host.querySelector('#bZoomOut'), 'click', () => { this.targetDist = Math.min(4.2, this.targetDist + 0.35); });
+      this.on(this.host.querySelector('#le3dX'), 'click', () => { this.selected = null; this.syncSheet(); });
 
       this.host.querySelectorAll('.le3d-pill').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        this.on(btn, 'click', () => {
           const k = btn.getAttribute('data-k');
           this.layers[k] = !this.layers[k];
           btn.classList.toggle('is-on', this.layers[k]);
@@ -309,8 +341,34 @@
 
     focusLatLon(lat, lon) {
       if (!this.earthGroup) return;
-      this.earthGroup.rotation.y = -((lon + 90) * Math.PI) / 180;
-      this.earthGroup.rotation.x = (lat * 0.35) * (Math.PI / 180);
+      const targetDir = this.latLonToVec3(lat, lon, 1).normalize();
+      const camDir = new THREE.Vector3(0, 0, 1);
+      const q = new THREE.Quaternion().setFromUnitVectors(targetDir, camDir);
+      this.earthGroup.quaternion.copy(q);
+    }
+
+    createCanvasFallbackTexture(THREE) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, c.height);
+      g.addColorStop(0, '#091b33');
+      g.addColorStop(0.5, '#0e2d52');
+      g.addColorStop(1, '#071426');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = 'rgba(110, 195, 255, 0.16)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= c.width; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
+      }
+      for (let y = 0; y <= c.height; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
 
     loadTextureFromList(loader, urls, onOk) {
@@ -327,7 +385,9 @@
 
     applyDayNight() {
       if (!this.earthMesh) return;
-      const chosen = this.dayMode ? (this.dayTex || this.nightTex) : (this.nightTex || this.dayTex);
+      const chosen = this.dayMode
+        ? (this.dayTex || this.nightTex || this.fallbackTex)
+        : (this.nightTex || this.dayTex || this.fallbackTex);
       if (chosen) {
         this.earthMesh.material.map = chosen;
         this.earthMesh.material.needsUpdate = true;
@@ -336,12 +396,28 @@
 
     applyLayerVisibility() {
       if (this.borderGroup) this.borderGroup.visible = this.layers.countries;
-      if (this.auroraMesh) this.auroraMesh.visible = this.layers.aurora;
+      if (this.auroraGroup) this.auroraGroup.visible = this.layers.aurora;
+      if (this.cityPoints) this.cityPoints.visible = this.layers.cities;
       this.rebuildMarkers();
     }
 
+    disposeGroup(group) {
+      if (!group) return;
+      while (group.children.length) {
+        const obj = group.children.pop();
+        if (obj.geometry) obj.geometry.dispose();
+        group.remove(obj);
+      }
+    }
+
     async initThree() {
-      const THREE = await loadScriptOnce(THREE_CDN);
+      let THREE;
+      try {
+        THREE = await loadScriptOnce(THREE_CDN);
+      } catch (_) {
+        this.showToast(this.t().webglErr);
+        return;
+      }
       if (!this.mounted || !this.host) return;
       const stage = this.host.querySelector('#le3dStage');
       const rect = stage.getBoundingClientRect();
@@ -350,13 +426,38 @@
       this.camera = new THREE.PerspectiveCamera(45, Math.max(1, rect.width) / Math.max(1, rect.height), 0.1, 100);
       this.camera.position.set(0, 0, this.targetDist);
 
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      try {
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      } catch (_) {
+        this.showToast(this.t().webglErr);
+        return;
+      }
+
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height));
       stage.innerHTML = '';
       stage.appendChild(this.renderer.domElement);
 
-      // Stars
+      this.sharedGeos = {
+        earth: new THREE.SphereGeometry(1, 64, 64),
+        atmo: new THREE.SphereGeometry(1.065, 48, 48),
+        aurora: new THREE.TorusGeometry(0.68, 0.014, 10, 96),
+        volcano: new THREE.SphereGeometry(0.015, 10, 10),
+        fire: new THREE.SphereGeometry(0.011, 8, 8),
+        quakeDot: new THREE.SphereGeometry(0.013, 10, 10),
+        quakeRing: new THREE.RingGeometry(0.02, 0.032, 24)
+      };
+
+      this.sharedMats = {
+        border: new THREE.LineBasicMaterial({ color: 0x7be0ff, transparent: true, opacity: 0.35 }),
+        cityPts: new THREE.PointsMaterial({ color: 0xffe484, size: 0.018, transparent: true, opacity: 0.9 }),
+        volcano: new THREE.MeshBasicMaterial({ color: 0xff6b3d }),
+        fire: new THREE.MeshBasicMaterial({ color: 0xff8c24 }),
+        quakeBig: new THREE.MeshBasicMaterial({ color: 0xff4d36 }),
+        quakeSmall: new THREE.MeshBasicMaterial({ color: 0xff9b54 }),
+        aurora: new THREE.MeshBasicMaterial({ color: 0x38ff9c, transparent: true, opacity: 0.42 })
+      };
+
       const starGeo = new THREE.BufferGeometry();
       const starPts = [];
       for (let i = 0; i < 1200; i++) {
@@ -364,44 +465,40 @@
         starPts.push(v.x, v.y, v.z);
       }
       starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-      this.scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbeaff, size: 0.09 })));
+      const starMat = new THREE.PointsMaterial({ color: 0xdbeaff, size: 0.09 });
+      this.scene.add(new THREE.Points(starGeo, starMat));
+      this.cleanups.push(() => { starGeo.dispose(); starMat.dispose(); });
 
-      // Lighting
       this.scene.add(new THREE.AmbientLight(0x9ec5ff, 1.35));
       const sun = new THREE.DirectionalLight(0xffffff, 1.8);
       sun.position.set(5, 3, 5);
       this.scene.add(sun);
 
-      // Earth group
       this.earthGroup = new THREE.Group();
       this.scene.add(this.earthGroup);
 
-      const earthMat = new THREE.MeshPhongMaterial({ color: 0x1a426e, shininess: 14 });
-      this.earthMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), earthMat);
+      this.fallbackTex = this.createCanvasFallbackTexture(THREE);
+      const earthMat = new THREE.MeshPhongMaterial({ map: this.fallbackTex, shininess: 14 });
+      this.earthMesh = new THREE.Mesh(this.sharedGeos.earth, earthMat);
       this.earthGroup.add(this.earthMesh);
 
-      // Atmosphere halo
-      const atmoMat = new THREE.MeshBasicMaterial({
-        color: 0x4da6ff,
-        transparent: true,
-        opacity: 0.14,
-        side: THREE.BackSide
-      });
-      this.earthGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1.065, 48, 48), atmoMat));
+      const atmoMat = new THREE.MeshBasicMaterial({ color: 0x4da6ff, transparent: true, opacity: 0.14, side: THREE.BackSide });
+      this.earthGroup.add(new THREE.Mesh(this.sharedGeos.atmo, atmoMat));
+      this.cleanups.push(() => { earthMat.dispose(); atmoMat.dispose(); });
 
-      // Aurora ring
-      const auroraGeo = new THREE.TorusGeometry(1.03, 0.018, 12, 96);
-      const auroraMat = new THREE.MeshBasicMaterial({ color: 0x38ff9c, transparent: true, opacity: 0.45 });
-      this.auroraMesh = new THREE.Mesh(auroraGeo, auroraMat);
-      this.auroraMesh.rotation.x = Math.PI / 2;
-      this.auroraMesh.position.y = 0.34;
-      this.auroraMesh.scale.set(0.88, 0.88, 1);
-      this.earthGroup.add(this.auroraMesh);
+      this.auroraGroup = new THREE.Group();
+      const north = new THREE.Mesh(this.sharedGeos.aurora, this.sharedMats.aurora);
+      north.rotation.x = Math.PI / 2;
+      north.position.y = 0.73;
+      const south = new THREE.Mesh(this.sharedGeos.aurora, this.sharedMats.aurora);
+      south.rotation.x = Math.PI / 2;
+      south.position.y = -0.73;
+      this.auroraGroup.add(north, south);
+      this.earthGroup.add(this.auroraGroup);
 
       this.borderGroup = new THREE.Group();
       this.markerGroup = new THREE.Group();
-      this.earthGroup.add(this.borderGroup);
-      this.earthGroup.add(this.markerGroup);
+      this.earthGroup.add(this.borderGroup, this.markerGroup);
 
       const loader = new THREE.TextureLoader();
       this.loadTextureFromList(loader, TEX_URLS.night, (tex) => { this.nightTex = tex; this.applyDayNight(); });
@@ -411,42 +508,70 @@
       this.pointerNdc = new THREE.Vector2();
 
       const dom = this.renderer.domElement;
-      dom.addEventListener('pointerdown', (e) => {
-        this.dragging = true;
-        this.moved = false;
-        this.lastPt = { x: e.clientX, y: e.clientY };
+      this.on(dom, 'pointerdown', (e) => {
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+        if (this.pointers.size === 1) {
+          this.dragging = true;
+          this.moved = false;
+          this.hadMultiTouch = false;
+          this.lastPt = { x: e.clientX, y: e.clientY };
+        } else if (this.pointers.size >= 2) {
+          this.hadMultiTouch = true;
+          this.dragging = false;
+          const pts = Array.from(this.pointers.values());
+          this.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
       });
-      window.addEventListener('pointermove', (e) => {
+
+      this.on(dom, 'pointermove', (e) => {
+        if (!this.pointers.has(e.pointerId)) return;
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.pointers.size >= 2) {
+          const pts = Array.from(this.pointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (this.lastPinchDist) {
+            this.targetDist = Math.max(1.45, Math.min(4.2, this.targetDist * (this.lastPinchDist / dist)));
+          }
+          this.lastPinchDist = dist;
+          return;
+        }
         if (!this.dragging || !this.lastPt || !this.earthGroup) return;
         const dx = e.clientX - this.lastPt.x;
         const dy = e.clientY - this.lastPt.y;
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.moved = true;
-        this.earthGroup.rotation.y += dx * 0.006;
-        this.earthGroup.rotation.x = Math.max(-1.1, Math.min(1.1, this.earthGroup.rotation.x + dy * 0.006));
+        const qY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.006);
+        const qX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), dy * 0.006);
+        this.earthGroup.quaternion.premultiply(qY).premultiply(qX).normalize();
         this.lastPt = { x: e.clientX, y: e.clientY };
       });
-      window.addEventListener('pointerup', (e) => {
-        if (this.dragging && !this.moved) this.pickMarker(e);
-        this.dragging = false;
-        this.lastPt = null;
-      });
-      dom.addEventListener('wheel', (e) => {
+
+      const release = (e, allowTap) => {
+        const wasTap = allowTap && this.pointers.size === 1 && !this.moved && !this.hadMultiTouch;
+        this.pointers.delete(e.pointerId);
+        if (this.pointers.size < 2) this.lastPinchDist = null;
+        if (this.pointers.size === 0) { this.dragging = false; this.hadMultiTouch = false; }
+        if (wasTap) this.pickMarker(e);
+      };
+      this.on(dom, 'pointerup', (e) => release(e, true));
+      this.on(dom, 'pointercancel', (e) => release(e, false));
+      this.on(dom, 'wheel', (e) => {
         e.preventDefault();
         this.targetDist = Math.max(1.45, Math.min(4.2, this.targetDist + (e.deltaY < 0 ? -0.25 : 0.25)));
       }, { passive: false });
 
-      this.resizeHandler = () => {
+      this.on(window, 'resize', () => {
         if (!this.renderer || !this.camera || !this.host) return;
         const r = this.host.querySelector('#le3dStage').getBoundingClientRect();
         this.camera.aspect = Math.max(1, r.width) / Math.max(1, r.height);
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(Math.max(1, r.width), Math.max(1, r.height));
-      };
-      window.addEventListener('resize', this.resizeHandler);
+      });
 
       this.focusLatLon(DUHOK.lat, DUHOK.lon);
       this.loadBorders();
       this.loadCityChunks();
+      this.rebuildCityPoints();
       this.rebuildMarkers();
       this.animate();
     }
@@ -474,10 +599,10 @@
           if (!r.ok) continue;
           const geo = await r.json();
           const feats = Array.isArray(geo.features) ? geo.features : [];
-          if (!feats.length || !this.borderGroup) continue;
-          this.borderGroup.clear();
-          const mat = new THREE.LineBasicMaterial({ color: 0x7be0ff, transparent: true, opacity: 0.35 });
+          if (!feats.length || !this.borderGroup || !this.sharedMats) continue;
+          this.disposeGroup(this.borderGroup);
           let count = 0;
+
           for (const f of feats) {
             const g = f.geometry;
             if (!g) continue;
@@ -486,8 +611,20 @@
             for (const poly of polys) {
               const outer = poly[0] || [];
               if (outer.length < 3) continue;
-              const pts = outer.map((pt) => this.latLonToVec3(pt[1], pt[0], 1.006));
-              this.borderGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+              let seg = [];
+              for (let i = 0; i < outer.length; i++) {
+                const pt = outer[i];
+                if (i > 0 && Math.abs(pt[0] - outer[i - 1][0]) > 180) {
+                  if (seg.length >= 2) {
+                    this.borderGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg), this.sharedMats.border));
+                  }
+                  seg = [];
+                }
+                seg.push(this.latLonToVec3(pt[1], pt[0], 1.006));
+              }
+              if (seg.length >= 2) {
+                this.borderGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg), this.sharedMats.border));
+              }
             }
           }
           this.countryCount = count;
@@ -516,35 +653,40 @@
             this.cityKeys.add(key);
             this.cities.push({ name, country, lat, lon, pop });
           }
-          this.rebuildMarkers();
+          this.rebuildCityPoints();
           this.syncHUD();
         } catch (_) {}
       }
     }
 
-    rebuildMarkers() {
-      if (!this.markerGroup) return;
-      this.markerGroup.clear();
-      this.pulseMeshes = [];
+    rebuildCityPoints() {
+      if (!this.earthGroup || !this.sharedMats) return;
+      if (this.cityPoints) {
+        this.earthGroup.remove(this.cityPoints);
+        if (this.cityPoints.geometry) this.cityPoints.geometry.dispose();
+        this.cityPoints = null;
+      }
+      const pos = [];
+      for (const c of this.cities) {
+        const v = this.latLonToVec3(c.lat, c.lon, 1.009);
+        pos.push(v.x, v.y, v.z);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      this.cityPoints = new THREE.Points(geo, this.sharedMats.cityPts);
+      this.cityPoints.visible = this.layers.cities;
+      this.earthGroup.add(this.cityPoints);
+    }
 
+    rebuildMarkers() {
+      if (!this.markerGroup || !this.sharedGeos || !this.sharedMats) return;
+      this.disposeGroup(this.markerGroup);
+      this.pulseMeshes = [];
       const cut = Date.now() - this.hoursFilter * 3600000;
 
-      if (this.layers.cities) {
-        const geo = new THREE.SphereGeometry(0.008, 8, 8);
-        const mat = new THREE.MeshBasicMaterial({ color: 0xffe484 });
-        for (const c of this.cities.slice(0, 1200)) {
-          const m = new THREE.Mesh(geo, mat);
-          m.position.copy(this.latLonToVec3(c.lat, c.lon, 1.01));
-          m.userData = { item: { kind: 'city', ...c } };
-          this.markerGroup.add(m);
-        }
-      }
-
       if (this.layers.volcanoes) {
-        const geo = new THREE.SphereGeometry(0.015, 10, 10);
-        const mat = new THREE.MeshBasicMaterial({ color: 0xff6b3d });
         for (const v of VOLCANOES) {
-          const m = new THREE.Mesh(geo, mat);
+          const m = new THREE.Mesh(this.sharedGeos.volcano, this.sharedMats.volcano);
           m.position.copy(this.latLonToVec3(v.lat, v.lon, 1.015));
           m.userData = { item: { kind: 'volcano', ...v } };
           this.markerGroup.add(m);
@@ -552,10 +694,8 @@
       }
 
       if (this.layers.fires) {
-        const geo = new THREE.SphereGeometry(0.011, 8, 8);
-        const mat = new THREE.MeshBasicMaterial({ color: 0xff8c24 });
         for (const f of this.fires) {
-          const m = new THREE.Mesh(geo, mat);
+          const m = new THREE.Mesh(this.sharedGeos.fire, this.sharedMats.fire);
           m.position.copy(this.latLonToVec3(f.lat, f.lon, 1.012));
           m.userData = { item: f };
           this.markerGroup.add(m);
@@ -563,18 +703,18 @@
       }
 
       if (this.layers.quakes) {
-        const dotGeo = new THREE.SphereGeometry(0.013, 10, 10);
-        const ringGeo = new THREE.RingGeometry(0.02, 0.032, 24);
         for (const q of this.quakes) {
           if (q.ts && q.ts < cut) continue;
           const pos = this.latLonToVec3(q.lat, q.lon, 1.016);
-          const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: q.mag >= 4.5 ? 0xff4d36 : 0xff9b54 }));
+          const big = q.mag >= 4.5;
+          const dot = new THREE.Mesh(this.sharedGeos.quakeDot, big ? this.sharedMats.quakeBig : this.sharedMats.quakeSmall);
           dot.position.copy(pos);
           dot.userData = { item: q };
           this.markerGroup.add(dot);
 
-          if (q.mag >= 4.5) {
-            const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xff5a3c, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+          if (big) {
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xff5a3c, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+            const ring = new THREE.Mesh(this.sharedGeos.quakeRing, ringMat);
             ring.position.copy(pos);
             ring.lookAt(pos.clone().multiplyScalar(2));
             this.markerGroup.add(ring);
@@ -588,8 +728,9 @@
       if (!this.mounted) return;
       const tick = () => {
         if (!this.mounted) return;
-        if (this.autoSpin && !this.dragging && this.earthGroup) {
-          this.earthGroup.rotation.y += 0.0018;
+        if (this.autoSpin && !this.dragging && this.pointers.size === 0 && this.earthGroup) {
+          const qSpin = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.0018);
+          this.earthGroup.quaternion.premultiply(qSpin).normalize();
         }
         if (this.camera) {
           this.camera.position.z += (this.targetDist - this.camera.position.z) * 0.1;
@@ -657,9 +798,39 @@
     unmount() {
       this.mounted = false;
       if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
-      if (this.resizeHandler) { window.removeEventListener('resize', this.resizeHandler); this.resizeHandler = null; }
       if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
-      if (this.renderer) { this.renderer.dispose(); this.renderer = null; }
+      clearTimeout(this.toastTimer);
+      while (this.cleanups.length) {
+        const fn = this.cleanups.pop();
+        try { fn(); } catch (_) {}
+      }
+      this.pointers.clear();
+      this.disposeGroup(this.borderGroup);
+      this.disposeGroup(this.markerGroup);
+      for (const p of this.pulseMeshes) {
+        if (p.mesh && p.mesh.material) p.mesh.material.dispose();
+      }
+      this.pulseMeshes = [];
+      if (this.cityPoints && this.cityPoints.geometry) this.cityPoints.geometry.dispose();
+      this.cityPoints = null;
+      if (this.sharedGeos) {
+        Object.values(this.sharedGeos).forEach((g) => g && g.dispose && g.dispose());
+        this.sharedGeos = null;
+      }
+      if (this.sharedMats) {
+        Object.values(this.sharedMats).forEach((m) => m && m.dispose && m.dispose());
+        this.sharedMats = null;
+      }
+      if (this.fallbackTex) { this.fallbackTex.dispose(); this.fallbackTex = null; }
+      if (this.dayTex) { this.dayTex.dispose(); this.dayTex = null; }
+      if (this.nightTex) { this.nightTex.dispose(); this.nightTex = null; }
+      if (this.renderer) {
+        this.renderer.dispose();
+        if (this.renderer.domElement && this.renderer.domElement.parentNode) {
+          this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);
+        }
+        this.renderer = null;
+      }
     }
 
     setLang(lang) { if (I18N[lang]) { this.lang = lang; this.syncHUD(); this.syncSheet(); } }
