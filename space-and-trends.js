@@ -1,4 +1,4 @@
-/* space-and-trends.js — Complete Fixed 3D Living Earth (Dateline Fix, GPU Dispose, Toast Status, Points Cities, Safe Lifecycle) */
+/* space-and-trends.js — Living Earth (3D WebGL + 2D Fallback, ResizeObserver, Safe Lifecycle) */
 (() => {
   'use strict';
 
@@ -53,21 +53,21 @@
       sub: (n, max, c, cities) => `${n} بوومەلەرزە • M${max} • ${c} دەولەت • ${cities} باژێڕ`,
       quakes: 'بوومەلەرزە', volcanoes: 'گڕکان', countries: 'دەولەت', cities: 'باژێڕ',
       fires: 'ئاگر', aurora: 'شەفەق', depth: 'کووراتی', dist: 'دووری ژ دهۆکێ',
-      webglErr: 'نەشیا WebGL / Three.js بهێتە کارپێکرن.'
+      fallback2d: 'دۆخێ 2D یێ یەدەگ چالاک بوو (WebGL بەردەست نەبوو).'
     },
     ar: {
       title: 'Living Earth',
       sub: (n, max, c, cities) => `${n} زلزال • M${max} • ${c} دولة • ${cities} مدينة`,
       quakes: 'زلازل', volcanoes: 'براكين', countries: 'دول', cities: 'مدن',
       fires: 'حرائق', aurora: 'شفق', depth: 'العمق', dist: 'البعد عن دهوك',
-      webglErr: 'تعذر تشغيل WebGL / Three.js.'
+      fallback2d: 'تم تفعيل الوضع الاحتياطي 2D (WebGL غير متاح).'
     },
     en: {
       title: 'Living Earth',
       sub: (n, max, c, cities) => `${n} quakes • M${max} • ${c} countries • ${cities} cities`,
       quakes: 'Quakes', volcanoes: 'Volcanoes', countries: 'Countries', cities: 'Cities',
       fires: 'Fires', aurora: 'Aurora', depth: 'Depth', dist: 'From Duhok',
-      webglErr: 'Unable to initialize WebGL / Three.js.'
+      fallback2d: '2D fallback active (WebGL unavailable).'
     }
   };
 
@@ -99,10 +99,12 @@
     });
   }
 
-  class LivingEarth3D {
+  class LivingEarthApp {
     constructor() {
       this.lang = 'ku';
       this.mounted = false;
+      this.mode2d = false;
+      this.initializing = false;
       this.autoSpin = true;
       this.dayMode = false;
       this.hoursFilter = 24;
@@ -112,6 +114,7 @@
       this.fires = [];
       this.cities = BASE_CITIES.slice();
       this.cityKeys = new Set(BASE_CITIES.map((c) => `${c.lat.toFixed(2)},${c.lon.toFixed(2)}`));
+      this.countryRings = [];
       this.countryCount = 0;
       this.maxMag = 0;
       this.selected = null;
@@ -132,9 +135,18 @@
       this.pulseMeshes = [];
       this.raycaster = null;
       this.pointerNdc = null;
+
+      this.canvas2d = null;
+      this.resize2dFn = null;
+      this.rotLon = DUHOK.lon;
+      this.rotLat = DUHOK.lat;
+      this.zoom2d = 1.0;
+      this.pins2d = [];
+
       this.rafId = null;
       this.pollTimer = null;
       this.toastTimer = null;
+      this.resizeObserver = null;
       this.targetDist = 2.75;
 
       this.pointers = new Map();
@@ -172,10 +184,10 @@
       st.id = 'le3d-style';
       st.textContent = `
         #tab-space .le3d-root {
-          position: relative; width: 100%; height: calc(100dvh - 126px); min-height: calc(100dvh - 126px);
+          position: relative; width: 100%; height: calc(100dvh - 126px); min-height: 360px;
           background: #000; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none;
         }
-        #tab-space .le3d-stage { width: 100%; height: 100%; }
+        #tab-space .le3d-stage { width: 100%; height: 100%; min-height: 320px; }
         #tab-space .le3d-head { position: absolute; top: 14px; inset-inline: 16px; z-index: 4; pointer-events: none; }
         #tab-space .le3d-h1 { margin: 0; font-size: 25px; font-weight: 800; color: #fff; }
         #tab-space .le3d-sub { margin-top: 3px; font-size: 12px; color: rgba(235,243,255,0.85); }
@@ -219,6 +231,9 @@
       this.ensureStyles();
       const tab = document.getElementById('tab-space');
       if (!tab) return;
+      tab.hidden = false;
+      if (tab.style.display === 'none') tab.style.display = 'block';
+
       tab.innerHTML = '';
       this.host = document.createElement('div');
       this.host.className = 'le3d-root';
@@ -263,6 +278,8 @@
         this.syncHUD();
       });
       this.on(this.host.querySelector('#bHome'), 'click', () => {
+        this.rotLon = DUHOK.lon;
+        this.rotLat = DUHOK.lat;
         this.focusLatLon(DUHOK.lat, DUHOK.lon);
         this.autoSpin = false;
         this.syncHUD();
@@ -272,8 +289,14 @@
         this.applyDayNight();
         this.syncHUD();
       });
-      this.on(this.host.querySelector('#bZoomIn'), 'click', () => { this.targetDist = Math.max(1.45, this.targetDist - 0.35); });
-      this.on(this.host.querySelector('#bZoomOut'), 'click', () => { this.targetDist = Math.min(4.2, this.targetDist + 0.35); });
+      this.on(this.host.querySelector('#bZoomIn'), 'click', () => {
+        this.targetDist = Math.max(1.45, this.targetDist - 0.35);
+        this.zoom2d = Math.min(2.6, this.zoom2d + 0.25);
+      });
+      this.on(this.host.querySelector('#bZoomOut'), 'click', () => {
+        this.targetDist = Math.min(4.2, this.targetDist + 0.35);
+        this.zoom2d = Math.max(0.75, this.zoom2d - 0.25);
+      });
       this.on(this.host.querySelector('#le3dX'), 'click', () => { this.selected = null; this.syncSheet(); });
 
       this.host.querySelectorAll('.le3d-pill').forEach((btn) => {
@@ -343,8 +366,7 @@
       if (!this.earthGroup) return;
       const targetDir = this.latLonToVec3(lat, lon, 1).normalize();
       const camDir = new THREE.Vector3(0, 0, 1);
-      const q = new THREE.Quaternion().setFromUnitVectors(targetDir, camDir);
-      this.earthGroup.quaternion.copy(q);
+      this.earthGroup.quaternion.setFromUnitVectors(targetDir, camDir);
     }
 
     createCanvasFallbackTexture(THREE) {
@@ -358,14 +380,6 @@
       g.addColorStop(1, '#071426');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = 'rgba(110, 195, 255, 0.16)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= c.width; x += 32) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
-      }
-      for (let y = 0; y <= c.height; y += 32) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
-      }
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
@@ -410,31 +424,196 @@
       }
     }
 
+    resizeNow() {
+      if (!this.host) return;
+      const stage = this.host.querySelector('#le3dStage');
+      if (!stage) return;
+      const r = stage.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(r.width));
+      const h = Math.max(1, Math.floor(r.height));
+      if (this.renderer && this.camera) {
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+      }
+      if (this.resize2dFn) this.resize2dFn();
+    }
+
+    attachResizeObserver() {
+      if (this.resizeObserver) {
+        this.resizeObserver.disconnect();
+        this.resizeObserver = null;
+      }
+      if (typeof ResizeObserver !== 'undefined' && this.host) {
+        this.resizeObserver = new ResizeObserver(() => {
+          if (this.mounted) this.resizeNow();
+        });
+        this.resizeObserver.observe(this.host);
+      }
+    }
+
+    start2dFallback() {
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      this.mode2d = true;
+      this.showToast(this.t().fallback2d);
+      const stage = this.host && this.host.querySelector('#le3dStage');
+      if (!stage) return;
+      stage.innerHTML = '';
+      const canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      stage.appendChild(canvas);
+      this.canvas2d = canvas;
+
+      const ctx = canvas.getContext('2d');
+      let dims = { w: 360, h: 360 };
+      const resize = () => {
+        const r = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(r.width));
+        const h = Math.max(1, Math.floor(r.height));
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        dims = { w, h };
+      };
+      this.resize2dFn = resize;
+      resize();
+      this.on(window, 'resize', resize);
+
+      this.on(canvas, 'pointerdown', (e) => {
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        this.dragging = true;
+        this.moved = false;
+        this.lastPt = { x: e.clientX, y: e.clientY };
+      });
+      this.on(canvas, 'pointermove', (e) => {
+        if (!this.dragging || !this.lastPt) return;
+        const dx = e.clientX - this.lastPt.x;
+        const dy = e.clientY - this.lastPt.y;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.moved = true;
+        this.rotLon -= dx * 0.35;
+        this.rotLat = Math.max(-75, Math.min(75, this.rotLat + dy * 0.35));
+        this.lastPt = { x: e.clientX, y: e.clientY };
+      });
+      this.on(canvas, 'pointerup', (e) => {
+        const wasTap = !this.moved;
+        this.pointers.delete(e.pointerId);
+        this.dragging = false;
+        if (wasTap) {
+          const rect = canvas.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          for (const p of this.pins2d) {
+            if (Math.hypot(p.x - x, p.y - y) < 24) {
+              this.selected = p.item;
+              this.syncSheet();
+              return;
+            }
+          }
+        }
+      });
+
+      const project = (lat, lon, cx, cy, r) => {
+        const rad = Math.PI / 180;
+        const phi = lat * rad, lam = (lon - this.rotLon) * rad, phi0 = this.rotLat * rad;
+        const cosc = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lam);
+        if (cosc <= 0) return null;
+        return {
+          x: cx + r * Math.cos(phi) * Math.sin(lam),
+          y: cy - r * (Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lam))
+        };
+      };
+
+      let t = 0;
+      const loop = () => {
+        if (!this.mounted || !this.mode2d) return;
+        t += 0.016;
+        if (this.autoSpin && !this.dragging) this.rotLon += 0.12;
+        const { w, h } = dims;
+        ctx.fillStyle = '#020409';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5, cy = h * 0.5, r = Math.min(w, h) * 0.42 * this.zoom2d;
+        const g = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r * 1.1);
+        g.addColorStop(0, this.dayMode ? '#2f7fd4' : '#183a63');
+        g.addColorStop(1, '#040914');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+        this.pins2d = [];
+        if (this.layers.countries) {
+          ctx.strokeStyle = 'rgba(123,224,255,0.45)';
+          ctx.lineWidth = 1;
+          for (const ring of this.countryRings) {
+            ctx.beginPath();
+            let started = false;
+            for (let i = 0; i < ring.length; i += 2) {
+              const p = project(ring[i][1], ring[i][0], cx, cy, r);
+              if (!p) { started = false; continue; }
+              if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        }
+
+        const pulse = (t * 0.9) % 1;
+        if (this.layers.quakes) {
+          const cut = Date.now() - this.hoursFilter * 3600000;
+          for (const q of this.quakes) {
+            if (q.ts && q.ts < cut) continue;
+            const p = project(q.lat, q.lon, cx, cy, r);
+            if (!p) continue;
+            if (q.mag >= 4.5) {
+              ctx.strokeStyle = `rgba(255,90,60,${1 - pulse})`;
+              ctx.beginPath(); ctx.arc(p.x, p.y, 5 + pulse * 18, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.fillStyle = q.mag >= 4.5 ? '#ff4d36' : '#ff9b54';
+            ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+            this.pins2d.push({ x: p.x, y: p.y, item: q });
+          }
+        }
+
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    }
+
     async initThree() {
+      if (this.initializing) return;
+      this.initializing = true;
       let THREE;
       try {
         THREE = await loadScriptOnce(THREE_CDN);
       } catch (_) {
-        this.showToast(this.t().webglErr);
+        this.initializing = false;
+        this.start2dFallback();
         return;
       }
-      if (!this.mounted || !this.host) return;
+      if (!this.mounted || !this.host) {
+        this.initializing = false;
+        return;
+      }
       const stage = this.host.querySelector('#le3dStage');
       const rect = stage.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
 
       this.scene = new THREE.Scene();
-      this.camera = new THREE.PerspectiveCamera(45, Math.max(1, rect.width) / Math.max(1, rect.height), 0.1, 100);
+      this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
       this.camera.position.set(0, 0, this.targetDist);
 
       try {
         this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       } catch (_) {
-        this.showToast(this.t().webglErr);
+        this.initializing = false;
+        this.start2dFallback();
         return;
       }
 
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      this.renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height));
+      this.renderer.setSize(w, h);
       stage.innerHTML = '';
       stage.appendChild(this.renderer.domElement);
 
@@ -512,13 +691,10 @@
         this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try { dom.setPointerCapture(e.pointerId); } catch (_) {}
         if (this.pointers.size === 1) {
-          this.dragging = true;
-          this.moved = false;
-          this.hadMultiTouch = false;
+          this.dragging = true; this.moved = false; this.hadMultiTouch = false;
           this.lastPt = { x: e.clientX, y: e.clientY };
         } else if (this.pointers.size >= 2) {
-          this.hadMultiTouch = true;
-          this.dragging = false;
+          this.hadMultiTouch = true; this.dragging = false;
           const pts = Array.from(this.pointers.values());
           this.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         }
@@ -560,19 +736,12 @@
         this.targetDist = Math.max(1.45, Math.min(4.2, this.targetDist + (e.deltaY < 0 ? -0.25 : 0.25)));
       }, { passive: false });
 
-      this.on(window, 'resize', () => {
-        if (!this.renderer || !this.camera || !this.host) return;
-        const r = this.host.querySelector('#le3dStage').getBoundingClientRect();
-        this.camera.aspect = Math.max(1, r.width) / Math.max(1, r.height);
-        this.camera.updateProjectionMatrix();
-        this.renderer.setSize(Math.max(1, r.width), Math.max(1, r.height));
-      });
+      this.on(window, 'resize', () => this.resizeNow());
 
       this.focusLatLon(DUHOK.lat, DUHOK.lon);
-      this.loadBorders();
-      this.loadCityChunks();
       this.rebuildCityPoints();
       this.rebuildMarkers();
+      this.initializing = false;
       this.animate();
     }
 
@@ -599,9 +768,11 @@
           if (!r.ok) continue;
           const geo = await r.json();
           const feats = Array.isArray(geo.features) ? geo.features : [];
-          if (!feats.length || !this.borderGroup || !this.sharedMats) continue;
-          this.disposeGroup(this.borderGroup);
+          if (!feats.length) continue;
+
+          this.countryRings = [];
           let count = 0;
+          if (this.borderGroup && this.sharedMats) this.disposeGroup(this.borderGroup);
 
           for (const f of feats) {
             const g = f.geometry;
@@ -611,19 +782,22 @@
             for (const poly of polys) {
               const outer = poly[0] || [];
               if (outer.length < 3) continue;
-              let seg = [];
-              for (let i = 0; i < outer.length; i++) {
-                const pt = outer[i];
-                if (i > 0 && Math.abs(pt[0] - outer[i - 1][0]) > 180) {
-                  if (seg.length >= 2) {
-                    this.borderGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg), this.sharedMats.border));
+              this.countryRings.push(outer);
+              if (this.borderGroup && this.sharedMats) {
+                let seg = [];
+                for (let i = 0; i < outer.length; i++) {
+                  const pt = outer[i];
+                  if (i > 0 && Math.abs(pt[0] - outer[i - 1][0]) > 180) {
+                    if (seg.length >= 2) {
+                      this.borderGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg), this.sharedMats.border));
+                    }
+                    seg = [];
                   }
-                  seg = [];
+                  seg.push(this.latLonToVec3(pt[1], pt[0], 1.006));
                 }
-                seg.push(this.latLonToVec3(pt[1], pt[0], 1.006));
-              }
-              if (seg.length >= 2) {
-                this.borderGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg), this.sharedMats.border));
+                if (seg.length >= 2) {
+                  this.borderGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg), this.sharedMats.border));
+                }
               }
             }
           }
@@ -725,9 +899,9 @@
     }
 
     animate() {
-      if (!this.mounted) return;
+      if (!this.mounted || this.mode2d) return;
       const tick = () => {
-        if (!this.mounted) return;
+        if (!this.mounted || this.mode2d) return;
         if (this.autoSpin && !this.dragging && this.pointers.size === 0 && this.earthGroup) {
           const qSpin = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.0018);
           this.earthGroup.quaternion.premultiply(qSpin).normalize();
@@ -789,14 +963,31 @@
 
     mount() {
       this.mounted = true;
+      this.mode2d = false;
       this.buildUI();
-      this.initThree();
+      this.attachResizeObserver();
+      this.loadBorders();
+      this.loadCityChunks();
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!this.mounted) return;
+          this.initThree();
+          this.resizeNow();
+        });
+      });
+
       this.fetchLive();
+      if (this.pollTimer) clearInterval(this.pollTimer);
       this.pollTimer = setInterval(() => this.fetchLive(), 60000);
     }
 
     unmount() {
       this.mounted = false;
+      this.mode2d = false;
+      this.initializing = false;
+      this.resize2dFn = null;
+      if (this.resizeObserver) { this.resizeObserver.disconnect(); this.resizeObserver = null; }
       if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
       if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
       clearTimeout(this.toastTimer);
@@ -837,7 +1028,7 @@
     destroy() { this.unmount(); }
   }
 
-  const earth = new LivingEarth3D();
+  const earth = new LivingEarthApp();
   window.SolarMap = {
     mount: () => earth.mount(),
     unmount: () => earth.unmount(),
