@@ -559,7 +559,25 @@
         <div class="card"><div class="stat-title" id="sunsetTitle">ئاڤابوونا ڕۆژێ</div><div id="sunsetVal" class="stat-val">--</div></div>
       </div>
     </section>
-
+<section id="tab-space" class="hidden">
+  <div class="card">
+    <div class="stat-title">🪐 نەخشەیێ زیندی یێ کۆمەڵەی خۆر (Live Solar Map)</div>
+    <div class="map-toolbar">
+      <button type="button" id="btnSolarPlayPause" class="map-btn active">⏸️ Pause</button>
+      <button type="button" id="btnSolarOrbits" class="map-btn active">⭕ Orbits: ON</button>
+      <label class="map-btn" style="display:flex;align-items:center;gap:6px;">
+        <span>Speed</span>
+        <input id="solarSpeedRange" class="range-input" type="range" min="0.1" max="2.5" step="0.1" value="0.6" />
+      </label>
+    </div>
+    <div class="solar-wrap">
+      <canvas id="solarCanvas"></canvas>
+    </div>
+    <div id="planetInfoCard" class="news-meta" style="margin-top:10px;color:#e0f2fe;">
+      🌍 Earth • هەیڤ (Moon) چالاکە • کلیک ل سەر هەر هەسارەیەکێ بکە بۆ زانیارییا
+    </div>
+  </div>
+</section>
     <section id="tab-cities" class="hidden">
       <div class="card">
         <div id="mapTitleLabel" class="stat-title">نەخشەیێ کوردستانێ، تورکیا و ئەوروپا</div>
@@ -697,7 +715,7 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="home">سەرەکی</button>
     <button class="nav-btn" data-tab="cities">باژێر</button>
-    <button class="nav-btn" data-tab="news">نووچە</button>
+    <button class="nav-btn" data-tab="news">نووچە</button><button class="nav-btn" data-tab="space">هەسارە</button>
     <button class="nav-btn" data-tab="settings">ڕێکخستن</button>
   </nav>
 
