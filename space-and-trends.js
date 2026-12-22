@@ -8,9 +8,9 @@
   const COUNTRIES_GEOJSON_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson';
   const LOCAL_COUNTRIES_URL = 'data/countries.geojson';
   const CITY_CHUNKS = [
-    'data/cities-1.json',
-    'data/cities-2.json',
-    'data/cities-3.json'
+    'data/cities-1.json',[["Name","Country",lat,lon,pop],...])
+    'data/cities-2.json',[["Name","Country",lat,lon,pop],...])
+    'data/cities-3.json'[["Name","Country",lat,lon,pop],...])
   ];
 
   const BASE_CITIES = [
