@@ -1,4 +1,4 @@
-/* space-and-trends.js — Complete Live NASA & Space Hub (No Error 153, Full Telemetry, X-Ray/Proton Flux, Crew Split, PHA Details, Ephemeris, Multi-Wavelength SDO, Local Rise/Set & Twilight, Orbital Velocity, Aurora %, Constellations, LEO, Missions, L2, Space Weather Score, Alert Toggle) */
+/* space-and-trends.js — Complete Live NASA & Space Hub (No Error 153, Full Telemetry, Clean Cinema Canvas & HUD) */
 (() => {
   'use strict';
 
@@ -300,6 +300,7 @@
       this.lastTime = 0;
       this.elapsed = 0;
       this.stars = [];
+      this.nebulaBlobs = [];
       this.meteors = [];
 
       this.host = null;
@@ -372,7 +373,7 @@
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          padding: 86px 12px 184px;
+          padding: 92px 12px 210px;
           box-sizing: border-box;
           gap: 10px;
           background: radial-gradient(circle at 50% 25%, #0c1b36 0%, #03060f 75%);
@@ -398,6 +399,7 @@
           align-items: center;
           justify-content: space-between;
           gap: 6px;
+          flex-wrap: wrap;
           pointer-events: none;
         }
         #tab-space .nasa-alert {
@@ -406,7 +408,7 @@
           inset-inline: 10px;
           z-index: 5;
           display: none;
-          background: rgba(155, 38, 28, 0.88);
+          background: rgba(155, 38, 28, 0.9);
           border: 1px solid rgba(255, 175, 160, 0.55);
           color: #fff6f4;
           border-radius: 10px;
@@ -418,7 +420,7 @@
         }
         #tab-space .nasa-pill {
           pointer-events: auto;
-          background: rgba(7, 12, 24, 0.76);
+          background: rgba(7, 12, 24, 0.8);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
           border: 1px solid rgba(255, 255, 255, 0.16);
@@ -426,6 +428,7 @@
           border-radius: 999px;
           padding: 5px 10px;
           font-size: 11px;
+          line-height: 1.3;
           white-space: nowrap;
         }
         #tab-space .nasa-controls {
@@ -434,7 +437,7 @@
           pointer-events: auto;
         }
         #tab-space .nasa-btn {
-          background: rgba(12, 22, 42, 0.86);
+          background: rgba(12, 22, 42, 0.88);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
           border: 1px solid rgba(125, 185, 255, 0.35);
@@ -462,21 +465,22 @@
         #tab-space .nasa-chips {
           display: flex;
           flex-wrap: wrap;
-          gap: 5px;
-          max-height: 116px;
+          gap: 6px;
+          max-height: 110px;
           overflow-y: auto;
+          padding-bottom: 2px;
         }
         #tab-space .nasa-note {
           pointer-events: auto;
-          background: rgba(6, 10, 18, 0.82);
+          background: rgba(6, 10, 18, 0.85);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          border: 1px solid rgba(255, 255, 255, 0.14);
           color: #dce8fb;
           border-radius: 12px;
           padding: 8px 12px;
           font-size: 12px;
-          line-height: 1.45;
+          line-height: 1.5;
         }
       `;
       document.head.appendChild(style);
@@ -503,17 +507,17 @@
       this.host.innerHTML = `
         <div class="nasa-stage" id="nasaStage"></div>
         <div class="nasa-topbar">
-          <div class="nasa-pill" id="nasaTitlePill"></div>
+          <div class="nasa-pill" id="nasaTitlePill" dir="auto"></div>
           <div class="nasa-controls">
             <button type="button" class="nasa-btn is-active" id="nasaAutoBtn"></button>
             <button type="button" class="nasa-btn is-active" id="nasaAlertBtn"></button>
             <button type="button" class="nasa-btn" id="nasaNextBtn"></button>
           </div>
         </div>
-        <div class="nasa-alert" id="nasaAlert"></div>
+        <div class="nasa-alert" id="nasaAlert" dir="auto"></div>
         <div class="nasa-bottom">
-          <div class="nasa-chips" id="nasaChips"></div>
-          <div class="nasa-note" id="nasaNote"></div>
+          <div class="nasa-chips" id="nasaChips" dir="auto"></div>
+          <div class="nasa-note" id="nasaNote" dir="auto"></div>
         </div>
       `;
 
@@ -555,6 +559,12 @@
         a: 0.25 + Math.random() * 0.75,
         twinkle: 0.6 + Math.random() * 2.4,
         phase: Math.random() * Math.PI * 2
+      }));
+      this.nebulaBlobs = Array.from({ length: 7 }, (_, i) => ({
+        fx: 0.15 + (i * 0.12) % 0.75,
+        fy: 0.18 + ((i * 0.17) % 0.55),
+        fr: 0.18 + (i % 3) * 0.08,
+        color: i % 2 === 0 ? 'rgba(62, 118, 210, 0.08)' : 'rgba(130, 86, 185, 0.06)'
       }));
       this.meteors = [];
     }
@@ -609,6 +619,21 @@
         bg.addColorStop(1, '#040914');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
+
+        // Soft nebula clouds (no rectangular strips)
+        const baseR = Math.max(w, h);
+        for (const b of this.nebulaBlobs) {
+          const bx = (b.fx + Math.sin(this.elapsed * 0.05 + b.fx * 6) * 0.04) * w;
+          const by = (b.fy + Math.cos(this.elapsed * 0.04 + b.fy * 5) * 0.03) * h;
+          const rad = b.fr * baseR;
+          const ng = ctx.createRadialGradient(bx, by, 4, bx, by, rad);
+          ng.addColorStop(0, b.color);
+          ng.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = ng;
+          ctx.beginPath();
+          ctx.arc(bx, by, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         for (const s of this.stars) {
           const alpha = s.a * (0.6 + 0.4 * Math.sin(this.elapsed * s.twinkle + s.phase));
@@ -672,7 +697,7 @@
           return;
         }
 
-        if (Math.random() < dt * 0.65) this.spawnMeteor(w, h);
+        if (Math.random() < dt * 0.55) this.spawnMeteor(w, h);
         for (let i = this.meteors.length - 1; i >= 0; i--) {
           const m = this.meteors[i];
           m.x += m.vx * dt;
@@ -690,41 +715,45 @@
           ctx.stroke();
         }
 
+        // Sun glow
         const sunX = w * 0.82;
-        const sunY = h * 0.17;
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, Math.min(w, h) * 0.26);
-        sunGrad.addColorStop(0, 'rgba(255, 250, 224, 1)');
-        sunGrad.addColorStop(0.18, 'rgba(255, 198, 102, 0.72)');
+        const sunY = h * 0.19;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, Math.min(w, h) * 0.28);
+        sunGrad.addColorStop(0, 'rgba(255, 252, 232, 1)');
+        sunGrad.addColorStop(0.2, 'rgba(255, 202, 112, 0.75)');
         sunGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = sunGrad;
         ctx.fillRect(0, 0, w, h);
 
+        // Moon with realistic illumination
         const moonInfo = getMoonPhaseInfo(new Date());
-        const mx = w * 0.66 + Math.sin(this.elapsed * 0.18) * 12;
+        const mx = w * 0.65 + Math.sin(this.elapsed * 0.16) * 10;
         const my = h * 0.30;
         const mr = Math.min(w, h) * 0.095;
         ctx.save();
         ctx.beginPath();
         ctx.arc(mx, my, mr, 0, Math.PI * 2);
         ctx.clip();
-        const mg = ctx.createLinearGradient(mx - mr, my - mr, mx + mr, my + mr);
-        mg.addColorStop(0, '#f3f6fb');
-        mg.addColorStop(0.7, '#95a0b2');
-        mg.addColorStop(1, '#1d2432');
+        const mg = ctx.createRadialGradient(mx - mr * 0.35, my - mr * 0.35, mr * 0.1, mx, my, mr * 1.15);
+        mg.addColorStop(0, '#f8fafd');
+        mg.addColorStop(0.65, '#b6c0cf');
+        mg.addColorStop(1, '#3c4657');
         ctx.fillStyle = mg;
         ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
-        ctx.fillStyle = 'rgba(3, 6, 13, 0.72)';
+        const shadowAlpha = Math.max(0.08, 0.62 - (moonInfo.illum / 100) * 0.52);
+        ctx.fillStyle = `rgba(4, 8, 16, ${shadowAlpha.toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(mx + (moonInfo.frac - 0.5) * mr * 2.1, my, mr * 1.02, 0, Math.PI * 2);
+        ctx.arc(mx + (moonInfo.frac - 0.5) * mr * 2.2, my, mr * 1.02, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        const er = Math.min(w, h) * (mode === 'earth' ? 0.36 : 0.31);
-        const ex = w * 0.36;
-        const ey = h * 0.68;
-        const atm = ctx.createRadialGradient(ex, ey, er * 0.9, ex, ey, er * 1.24);
-        atm.addColorStop(0, 'rgba(72, 178, 255, 0.38)');
-        atm.addColorStop(1, 'rgba(72, 178, 255, 0)');
+        // Full Earth globe
+        const er = Math.min(w, h) * (mode === 'earth' ? 0.34 : 0.29);
+        const ex = w * 0.42;
+        const ey = h * 0.63;
+        const atm = ctx.createRadialGradient(ex, ey, er * 0.92, ex, ey, er * 1.24);
+        atm.addColorStop(0, 'rgba(84, 188, 255, 0.38)');
+        atm.addColorStop(1, 'rgba(84, 188, 255, 0)');
         ctx.fillStyle = atm;
         ctx.beginPath();
         ctx.arc(ex, ey, er * 1.24, 0, Math.PI * 2);
@@ -734,20 +763,20 @@
         ctx.beginPath();
         ctx.arc(ex, ey, er, 0, Math.PI * 2);
         ctx.clip();
-        const eg = ctx.createRadialGradient(ex + er * 0.45, ey - er * 0.42, er * 0.12, ex, ey, er * 1.15);
-        eg.addColorStop(0, '#72c8ff');
-        eg.addColorStop(0.45, '#1958a6');
-        eg.addColorStop(0.84, '#081529');
-        eg.addColorStop(1, '#03060f');
+        const eg = ctx.createRadialGradient(ex + er * 0.42, ey - er * 0.42, er * 0.12, ex, ey, er * 1.15);
+        eg.addColorStop(0, '#7bd0ff');
+        eg.addColorStop(0.45, '#1b5eb0');
+        eg.addColorStop(0.84, '#09182e');
+        eg.addColorStop(1, '#040914');
         ctx.fillStyle = eg;
         ctx.fillRect(ex - er, ey - er, er * 2, er * 2);
 
-        ctx.strokeStyle = 'rgba(235, 246, 255, 0.22)';
-        ctx.lineWidth = Math.max(2, er * 0.045);
-        for (let i = 0; i < 6; i++) {
-          const start = (this.elapsed * 0.12 + i * 1.05) % (Math.PI * 2);
+        ctx.strokeStyle = 'rgba(238, 248, 255, 0.2)';
+        ctx.lineWidth = Math.max(1.8, er * 0.04);
+        for (let i = 0; i < 5; i++) {
+          const start = (this.elapsed * 0.1 + i * 1.25) % (Math.PI * 2);
           ctx.beginPath();
-          ctx.arc(ex, ey, er * (0.32 + i * 0.12), start, start + 1.15);
+          ctx.arc(ex, ey, er * (0.36 + i * 0.13), start, start + 1.05);
           ctx.stroke();
         }
         ctx.restore();
@@ -943,9 +972,9 @@
         }
       } catch (_) {}
 
-      // 2. People in space (ISS vs other)
+      // 2. People in space (HTTPS-safe fallback)
       try {
-        const r = await fetch('http://api.open-notify.org/astros.json', { cache: 'no-store' });
+        const r = await fetch('https://corquaid.github.io/awake-astros/astros.json', { cache: 'no-store' });
         if (r.ok) {
           const d = await r.json();
           if (Array.isArray(d.people)) {
