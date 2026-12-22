@@ -8,10 +8,9 @@
   const COUNTRIES_GEOJSON_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson';
   const LOCAL_COUNTRIES_URL = 'data/countries.geojson';
   const CITY_CHUNKS = [
-    'data/cities-1.json',[["Name","Country",lat,lon,pop],...])
-    'data/cities-2.json',[["Name","Country",lat,lon,pop],...])
-    'data/cities-3.json'[["Name","Country",lat,lon,pop],...])
-  ];
+    'data/cities-1.json',[["Name","Country","lat","lon","pop"],...])
+    'data/cities-2.json',[["Name","Country","lat","lon","pop"],...])
+    'data/cities-3.json'[["Name","Country","lat","lon","pop"],...])
 
   const BASE_CITIES = [
     { name: 'دهۆک • Duhok', lat: 36.8669, lon: 42.9503, country: 'Kurdistan / Iraq', pop: 1 },
