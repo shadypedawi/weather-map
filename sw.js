@@ -1,10 +1,11 @@
-const CACHE_NAME = 'wx-map-v10';
+const CACHE_NAME = 'wx-map-v11';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+ './icon.svg'
+'./space-and-trends.js'
 ];
 
 self.addEventListener('install', (event) => {
