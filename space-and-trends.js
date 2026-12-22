@@ -1,4 +1,4 @@
-/* space-and-trends.js — Living Earth 3D Globe (Real Earth Textures, Live USGS + EONET, Pulses, Inspector Card, Right & Bottom Controls) */
+/* space-and-trends.js — Living Earth 3D Globe (Clean Fixed Single Build) */
 (() => {
   'use strict';
 
@@ -9,19 +9,17 @@
   const I18N = {
     ku: {
       title: 'Living Earth',
-      subtitle: (n, max) => `${n} بوومەلەرزە د ٢٤ دەمژمێران دا • مەزنترین M${max}`,
+      subtitle: (n, max) => `${n} بوومەلەرزە لە ٢٤ کاتژمێردا • گەورەترین M${max}`,
       quakes: 'بوومەلەرزە',
       volcanoes: 'گڕکان',
       plates: 'تەکتۆنیک',
       storms: 'زریان',
       fires: 'ئاگر',
       aurora: 'شەفەق',
-      autoOn: 'خۆکار: ON',
-      autoOff: 'خۆکار: OFF',
-      depth: 'کووراتی',
-      dist: 'دووری ژ دهۆکێ',
-      loading: 'بارکرنا داتایێن زیندی...',
-      info: 'گۆیێ زیندی یێ عەردی • USGS + EONET • ب تلیێ بزڤڕینە و Zoom بکە'
+      depth: 'قووڵی',
+      dist: 'دووری لە دهۆکەوە',
+      loading: 'بارکردنی داتای زیندوو...',
+      info: 'گۆی زیندووی زەوی • USGS + EONET • ڕابکێشە بۆ سووڕانەوە و زووم بکە'
     },
     ar: {
       title: 'Living Earth',
@@ -32,8 +30,6 @@
       storms: 'عواصف',
       fires: 'حرائق',
       aurora: 'شفق',
-      autoOn: 'تلقائي: ON',
-      autoOff: 'تلقائي: OFF',
       depth: 'العمق',
       dist: 'البعد عن دهوك',
       loading: 'جاري تحميل البيانات المباشرة...',
@@ -48,8 +44,6 @@
       storms: 'Storms',
       fires: 'Fires',
       aurora: 'Aurora',
-      autoOn: 'Auto: ON',
-      autoOff: 'Auto: OFF',
       depth: 'Depth',
       dist: 'From Duhok',
       loading: 'Loading live telemetry...',
@@ -79,7 +73,9 @@
     const rad = Math.PI / 180;
     const dLat = (lat2 - lat1) * rad;
     const dLon = (lon2 - lon1) * rad;
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
     return Math.round(2 * R * Math.asin(Math.sqrt(a)));
   }
 
@@ -95,10 +91,9 @@
       this.mounted = false;
       this.autoSpin = true;
       this.dayMode = false;
-      this.showInfoBanner = false;
       this.hoursFilter = 24;
       this.zoom = 1.0;
-      this.rotLon = 36; // Centered around Middle East / Europe / Africa on start
+      this.rotLon = 36;
       this.rotLat = 24;
 
       this.layers = {
@@ -122,6 +117,7 @@
       this.lastPointer = null;
       this.pointers = new Map();
       this.lastPinchDist = null;
+      this.hadMultiTouch = false;
 
       this.texCanvas = document.createElement('canvas');
       this.texCanvas.width = 1024;
@@ -143,6 +139,7 @@
 
       this.rafId = null;
       this.pollTimer = null;
+      this.toastTimer = null;
       this.elapsed = 0;
       this.lastTime = 0;
       this.host = null;
@@ -158,11 +155,16 @@
       const load = (url, cb) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.onload = () => { cb(img); this.texDirty = true; };
+        img.onload = () => {
+          cb(img);
+          this.texReady = true;
+          this.texDirty = true;
+        };
+        img.onerror = () => {};
         img.src = url;
       };
-      load(DAY_TEX_URL, (img) => { this.dayImg = img; this.texReady = true; });
-      load(NIGHT_TEX_URL, (img) => { this.nightImg = img; this.texReady = true; });
+      load(DAY_TEX_URL, (img) => { this.dayImg = img; });
+      load(NIGHT_TEX_URL, (img) => { this.nightImg = img; });
     }
 
     ensureStyles() {
@@ -290,7 +292,6 @@
         this.syncHUD();
       });
       this.host.querySelector('#btnInfo').addEventListener('click', () => {
-        this.showInfoBanner = !this.showInfoBanner;
         this.showToast(this.t().info);
       });
 
@@ -309,12 +310,15 @@
 
       this.canvas.addEventListener('pointerdown', (e) => {
         this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        this.canvas.setPointerCapture(e.pointerId);
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
         if (this.pointers.size === 1) {
           this.dragging = true;
           this.moved = false;
+          this.hadMultiTouch = false;
           this.lastPointer = { x: e.clientX, y: e.clientY };
-        } else if (this.pointers.size === 2) {
+        } else if (this.pointers.size >= 2) {
+          this.hadMultiTouch = true;
+          this.dragging = false;
           const pts = Array.from(this.pointers.values());
           this.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         }
@@ -324,7 +328,7 @@
         if (!this.pointers.has(e.pointerId)) return;
         this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-        if (this.pointers.size === 2) {
+        if (this.pointers.size >= 2) {
           const pts = Array.from(this.pointers.values());
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (this.lastPinchDist) {
@@ -343,13 +347,19 @@
         this.lastPointer = { x: e.clientX, y: e.clientY };
       });
 
-      this.canvas.addEventListener('pointerup', (e) => {
-        const wasTap = this.pointers.size === 1 && !this.moved;
+      const releasePointer = (e, allowTap) => {
+        const wasSingleTap = allowTap && this.pointers.size === 1 && !this.moved && !this.hadMultiTouch;
         this.pointers.delete(e.pointerId);
         if (this.pointers.size < 2) this.lastPinchDist = null;
-        if (this.pointers.size === 0) this.dragging = false;
-        if (wasTap) this.handleTap(e);
-      });
+        if (this.pointers.size === 0) {
+          this.dragging = false;
+          this.hadMultiTouch = false;
+        }
+        if (wasSingleTap) this.handleTap(e);
+      };
+
+      this.canvas.addEventListener('pointerup', (e) => releasePointer(e, true));
+      this.canvas.addEventListener('pointercancel', (e) => releasePointer(e, false));
 
       this.canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
@@ -371,6 +381,7 @@
     }
 
     handleTap(e) {
+      if (!this.canvas) return;
       const rect = this.canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -441,8 +452,13 @@
 
       const img = this.dayMode ? (this.dayImg || this.nightImg) : (this.nightImg || this.dayImg);
       if (img) {
-        ctx.drawImage(img, 0, 0, w, h);
-      } else {
+        try {
+          ctx.drawImage(img, 0, 0, w, h);
+        } catch (_) {
+          this.texReady = false;
+        }
+      }
+      if (!img || !this.texReady) {
         const g = ctx.createLinearGradient(0, 0, 0, h);
         g.addColorStop(0, '#132a46');
         g.addColorStop(0.5, '#0b1e36');
@@ -468,12 +484,7 @@
     drawTexturedSphere(ctx, cx, cy, r) {
       if (this.texDirty) this.rebuildGlobeTexture();
 
-      // Software spherical UV mapping via vertical strips for smooth mobile performance
       const strips = 72;
-      const rad = Math.PI / 180;
-      const phi0 = this.rotLat * rad;
-      const lam0 = this.rotLon * rad;
-
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -492,7 +503,6 @@
           const sx = ((lonDeg + 180) / 360) * sw;
           ctx.drawImage(this.texCanvas, sx, 0, Math.max(2, sw / strips), sh, x0, cy - r, (x1 - x0) + 0.6, r * 2);
         }
-        // Darken sphere edges for 3D depth
         const shade = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.2, cx, cy, r * 1.05);
         shade.addColorStop(0, 'rgba(0,0,0,0)');
         shade.addColorStop(0.75, 'rgba(0,6,16,0.22)');
@@ -508,7 +518,6 @@
         ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
       }
 
-      // Subtle latitude/longitude reference when zoomed
       ctx.strokeStyle = 'rgba(130, 195, 255, 0.08)';
       ctx.lineWidth = 1;
       for (let lat = -60; lat <= 60; lat += 30) {
@@ -521,7 +530,6 @@
         }
         ctx.stroke();
       }
-      void phi0; void lam0;
       ctx.restore();
     }
 
@@ -556,7 +564,6 @@
         ctx.fillStyle = '#020409';
         ctx.fillRect(0, 0, w, h);
 
-        // Stars + Moon in sky
         for (const s of this.stars) {
           const a = s.a * (0.6 + 0.4 * Math.sin(this.elapsed * s.tw + s.ph));
           ctx.fillStyle = `rgba(235,246,255,${a.toFixed(3)})`;
@@ -585,7 +592,6 @@
         const cy = h * 0.50;
         const r = Math.min(w, h) * 0.43 * this.zoom;
 
-        // Blue atmosphere rim
         const atm = ctx.createRadialGradient(cx, cy, r * 0.94, cx, cy, r * 1.15);
         atm.addColorStop(0, 'rgba(85,175,255,0.45)');
         atm.addColorStop(1, 'rgba(0,0,0,0)');
@@ -601,7 +607,6 @@
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.clip();
 
-        // Aurora rays
         if (this.layers.aurora) {
           for (let lon = -180; lon < 180; lon += 7) {
             const p = this.project(69 + Math.sin(lon * 0.08 + this.elapsed) * 3, lon, cx, cy, r);
@@ -618,7 +623,6 @@
           }
         }
 
-        // Tectonic plates
         if (this.layers.plates) {
           ctx.strokeStyle = 'rgba(92,235,225,0.5)';
           ctx.lineWidth = 1.5;
@@ -637,7 +641,6 @@
         this.pins = [];
         const pulse = (this.elapsed * 0.95) % 1;
 
-        // Live Earthquakes (USGS)
         if (this.layers.quakes) {
           for (const q of this.getQuakesFiltered()) {
             const p = this.project(q.lat, q.lon, cx, cy, r);
@@ -658,7 +661,6 @@
           }
         }
 
-        // Active Volcanoes
         if (this.layers.volcanoes) {
           for (const v of VOLCANOES) {
             const p = this.project(v.lat, v.lon, cx, cy, r);
@@ -676,7 +678,6 @@
           }
         }
 
-        // Fires (NASA EONET)
         if (this.layers.fires) {
           for (const f of this.fires) {
             const p = this.project(f.lat, f.lon, cx, cy, r);
@@ -689,7 +690,6 @@
           }
         }
 
-        // Storms
         if (this.layers.storms) {
           for (const s of this.storms) {
             const p = this.project(s.lat, s.lon, cx, cy, r);
@@ -775,6 +775,7 @@
       if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
       if (this.resizeHandler) { window.removeEventListener('resize', this.resizeHandler); this.resizeHandler = null; }
       if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
+      if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
     }
 
     setLang(lang) {
