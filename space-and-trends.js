@@ -1,82 +1,68 @@
-/* space-and-trends.js — Full-bleed Live Space View (Auto-Cycle + Telemetry) */
+/* space-and-trends.js — Live NASA Space Hub (Stream + EPIC/APOD/DONKI/NeoWs + ISS + Full-Earth Fallback) */
 (() => {
   'use strict';
 
+  const NASA_API_KEY = 'DEMO_KEY';
+
   const I18N = {
     ku: {
-      title: 'دیمەنێ زیندی یێ بۆشاییێ',
+      title: 'NASA Live • بۆشایی',
       autoOn: 'Auto: ON',
       autoOff: 'Auto: OFF',
       next: 'دیمەن',
-      sceneHorizon: 'ئۆربیتا عەردی',
-      sceneMoon: 'عەرد و هەیڤ',
-      sceneSolar: 'کۆمەلەیا خۆرێ',
+      modeLive: 'پەخشا NASA',
+      modeEpic: 'عەرد (EPIC)',
+      modeApod: 'وێنەیێ ڕۆژێ',
+      modeEarth: 'عەرد و هەیڤ',
       issLabel: 'ISS',
       moonPhase: 'هەیڤ',
-      liveNote: 'گوهۆڕینا ئۆتۆماتیک چالاکە • کلیک بکە بۆ گوهۆڕینا دیمەنی',
-      offlineIss: 'ISS: چاوەڕێی داتایێ',
-      bodies: {
-        sun: { name: 'خۆر (Sun)', info: 'ناوەندا کۆمەلەیا خۆرێ ب تیشک و پلازمایێ.' },
-        mercury: { name: 'عطارد (Mercury)', info: 'نێزیکترین هەسارە ل خۆرێ.' },
-        venus: { name: 'زوهەرە (Venus)', info: 'هەسارەکا گەرم ب هەورێن ستوور.' },
-        earth: { name: 'عەرد (Earth)', info: 'هەسارا مە ب ئاو، هەوا و ڕووناهیێن شەڤێ.' },
-        moon: { name: 'هەیڤ (Moon)', info: 'پاشکۆیێ سروشتی یێ عەردی.' },
-        mars: { name: 'مەریخ (Mars)', info: 'هەسارا سوور.' },
-        jupiter: { name: 'موشتەری (Jupiter)', info: 'مەزنترین هەسارا کۆمەلەیا خۆرێ.' },
-        saturn: { name: 'زوحەل (Saturn)', info: 'هەسارا خاوەن ئەڵقەیێن جوان.' },
-        uranus: { name: 'ئۆرانۆس (Uranus)', info: 'هەسارا شین-کەسک یا سەهۆڵی.' },
-        neptune: { name: 'نیپتون (Neptune)', info: 'دویرترین هەسارا سەرەکی.' }
-      }
+      solarStorms: 'خۆر (DONKI)',
+      nearAsteroids: 'بەردێن نێزیک',
+      loading: 'بارکرنا داتایێن NASA...',
+      liveNote: 'گوهۆڕینا ئۆتۆماتیک چالاکە • پەخش و داتایێن NASA ل ژێرێ نە',
+      fallbackNote: 'پەخشا ڕاستەوخۆ نەهاتە ڤەکرن — دیمەنێ عەرد و هەیڤ و داتایێن NASA چالاکن'
     },
     ar: {
-      title: 'عرض الفضاء المباشر',
+      title: 'NASA Live • الفضاء',
       autoOn: 'تلقائي: يعمل',
       autoOff: 'تلقائي: متوقف',
       next: 'المشهد',
-      sceneHorizon: 'أفق الأرض',
-      sceneMoon: 'الأرض والقمر',
-      sceneSolar: 'المجموعة الشمسية',
+      modeLive: 'بث NASA',
+      modeEpic: 'الأرض (EPIC)',
+      modeApod: 'صورة اليوم',
+      modeEarth: 'الأرض والقمر',
       issLabel: 'ISS',
       moonPhase: 'القمر',
-      liveNote: 'التبديل التلقائي مفعل • اضغط لتغيير المشهد',
-      offlineIss: 'ISS: بانتظار البيانات',
-      bodies: {
-        sun: { name: 'الشمس', info: 'نجم المجموعة الشمسية.' },
-        earth: { name: 'الأرض', info: 'كوكبنا.' },
-        moon: { name: 'القمر', info: 'قمر الأرض الطبيعي.' }
-      }
+      solarStorms: 'الشمس',
+      nearAsteroids: 'الكويكبات',
+      loading: 'جاري تحميل بيانات NASA...',
+      liveNote: 'التبديل التلقائي مفعل • بث وبيانات NASA المباشرة',
+      fallbackNote: 'تعذر تشغيل البث — عرض الأرض والقمر وبيانات NASA نشط'
     },
     en: {
-      title: 'Live Space View',
+      title: 'NASA Live • Space',
       autoOn: 'Auto: ON',
       autoOff: 'Auto: OFF',
       next: 'Scene',
-      sceneHorizon: 'Earth Horizon',
-      sceneMoon: 'Earth & Moon',
-      sceneSolar: 'Solar System',
+      modeLive: 'NASA Stream',
+      modeEpic: 'Earth (EPIC)',
+      modeApod: 'APOD',
+      modeEarth: 'Earth & Moon',
       issLabel: 'ISS',
       moonPhase: 'Moon',
-      liveNote: 'Auto-cycle active • Tap to switch scene',
-      offlineIss: 'ISS: awaiting telemetry',
-      bodies: {
-        sun: { name: 'Sun', info: 'Center of the Solar System.' },
-        earth: { name: 'Earth', info: 'Our home planet.' },
-        moon: { name: 'Moon', info: 'Natural satellite of Earth.' }
-      }
+      solarStorms: 'Solar',
+      nearAsteroids: 'NEOs',
+      loading: 'Loading NASA telemetry...',
+      liveNote: 'Auto-cycle active • Live NASA stream & telemetry',
+      fallbackNote: 'Stream unavailable — Earth & Moon view + NASA telemetry active'
     }
   };
 
-  const SCENES = ['horizon', 'moon', 'solar'];
+  const MODES = ['live', 'epic', 'apod', 'earth'];
 
-  const SOLAR_BODIES = [
-    { id: 'mercury', r: 34, size: 3.2, speed: 0.018, color: '#b7b2aa', angle: 0.6 },
-    { id: 'venus',   r: 50, size: 5.2, speed: 0.012, color: '#e6c27a', angle: 1.9 },
-    { id: 'earth',   r: 70, size: 5.8, speed: 0.0085, color: '#4da3ff', angle: 3.1 },
-    { id: 'mars',    r: 90, size: 4.3, speed: 0.0062, color: '#e06d4f', angle: 4.4 },
-    { id: 'jupiter', r: 120, size: 10.5, speed: 0.0036, color: '#d8b08c', angle: 5.3 },
-    { id: 'saturn',  r: 150, size: 8.6, speed: 0.0024, color: '#ebd08c', angle: 0.9, rings: true },
-    { id: 'uranus',  r: 176, size: 6.4, speed: 0.0016, color: '#7ce0e8', angle: 2.5 },
-    { id: 'neptune', r: 200, size: 6.2, speed: 0.0011, color: '#4a78ff', angle: 3.9 }
+  const NASA_LIVE_EMBEDS = [
+    'https://www.youtube.com/embed/21X5lGlDOfg?autoplay=1&mute=1&playsinline=1',
+    'https://www.youtube.com/embed/P9C25Un7f4s?autoplay=1&mute=1&playsinline=1'
   ];
 
   function getMoonPhaseInfo(date = new Date()) {
@@ -98,30 +84,38 @@
     return { frac, illum, label };
   }
 
-  class LiveSpaceView {
+  class NasaLiveSpaceHub {
     constructor() {
       this.lang = 'ku';
       this.mounted = false;
-      this.rafId = null;
-      this.cycleTimer = null;
-      this.issTimer = null;
       this.autoCycle = true;
-      this.sceneIdx = 0;
+      this.modeIdx = 0;
+      this.cycleTimer = null;
+      this.pollTimer = null;
+      this.rafId = null;
       this.lastTime = 0;
       this.elapsed = 0;
       this.stars = [];
-      this.issTelemetry = null;
-      this.selectedBody = null;
 
       this.host = null;
-      this.canvas = null;
-      this.ctx = null;
+      this.stageEl = null;
       this.hudTitle = null;
-      this.hudTelemetry = null;
+      this.hudChips = null;
       this.hudNote = null;
       this.autoBtn = null;
-      this.sceneBtn = null;
-      this.infoBar = null;
+      this.nextBtn = null;
+      this.canvas = null;
+      this.ctx = null;
+
+      this.telemetry = {
+        iss: null,
+        apod: null,
+        epicUrl: null,
+        epicCaption: '',
+        gstCount: null,
+        neoCount: null,
+        streamBlocked: false
+      };
     }
 
     t() {
@@ -129,96 +123,126 @@
     }
 
     ensureStyles() {
-      if (document.getElementById('live-space-style')) return;
+      if (document.getElementById('nasa-live-space-style')) return;
       const style = document.createElement('style');
-      style.id = 'live-space-style';
+      style.id = 'nasa-live-space-style';
       style.textContent = `
-        #tab-space .space-fullbleed {
+        #tab-space .nasa-hub {
           position: relative;
           width: 100%;
-          min-height: calc(100dvh - 130px);
-          height: calc(100dvh - 130px);
-          background: #03050a;
+          min-height: calc(100dvh - 126px);
+          height: calc(100dvh - 126px);
+          background: #020409;
           overflow: hidden;
-          border-radius: 0;
         }
-        #tab-space .space-canvas {
-          display: block;
+        #tab-space .nasa-stage {
+          position: absolute;
+          inset: 0;
           width: 100%;
           height: 100%;
-          touch-action: manipulation;
+          background: #020409;
         }
-        #tab-space .space-topbar {
+        #tab-space .nasa-iframe {
+          width: 100%;
+          height: 100%;
+          border: 0;
+          display: block;
+          background: #020409;
+        }
+        #tab-space .nasa-media-wrap {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 58px 12px 124px;
+          box-sizing: border-box;
+          gap: 10px;
+          background: radial-gradient(circle at 50% 25%, #0c1b36 0%, #03060f 75%);
+        }
+        #tab-space .nasa-media-img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+          border-radius: 14px;
+          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+        }
+        #tab-space .nasa-canvas {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+        #tab-space .nasa-topbar {
           position: absolute;
           top: 10px;
           inset-inline: 10px;
+          z-index: 5;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
-          z-index: 4;
           pointer-events: none;
         }
-        #tab-space .space-pill {
+        #tab-space .nasa-pill {
           pointer-events: auto;
-          background: rgba(8, 13, 24, 0.62);
+          background: rgba(7, 12, 24, 0.68);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          color: #eef4ff;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          color: #eef5ff;
           border-radius: 999px;
           padding: 6px 12px;
           font-size: 12px;
-          line-height: 1.2;
           white-space: nowrap;
         }
-        #tab-space .space-controls {
+        #tab-space .nasa-controls {
           display: flex;
-          align-items: center;
           gap: 6px;
           pointer-events: auto;
         }
-        #tab-space .space-btn {
-          background: rgba(12, 20, 38, 0.72);
+        #tab-space .nasa-btn {
+          background: rgba(12, 22, 42, 0.78);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
-          border: 1px solid rgba(130, 185, 255, 0.28);
-          color: #f3f7ff;
+          border: 1px solid rgba(125, 185, 255, 0.35);
+          color: #f4f8ff;
           border-radius: 999px;
           padding: 6px 11px;
           font-size: 12px;
           cursor: pointer;
           white-space: nowrap;
         }
-        #tab-space .space-btn.is-active {
-          border-color: rgba(96, 196, 255, 0.85);
-          box-shadow: 0 0 12px rgba(72, 165, 255, 0.28);
+        #tab-space .nasa-btn.is-active {
+          border-color: rgba(88, 196, 255, 0.95);
+          box-shadow: 0 0 12px rgba(72, 165, 255, 0.35);
         }
-        #tab-space .space-bottom {
+        #tab-space .nasa-bottom {
           position: absolute;
           bottom: 10px;
           inset-inline: 10px;
-          z-index: 4;
+          z-index: 5;
           display: flex;
           flex-direction: column;
           gap: 6px;
           pointer-events: none;
         }
-        #tab-space .space-telemetry {
+        #tab-space .nasa-chips {
           display: flex;
           flex-wrap: wrap;
           gap: 6px;
         }
-        #tab-space .space-note {
-          background: rgba(6, 10, 18, 0.58);
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          color: rgba(226, 236, 252, 0.9);
-          border-radius: 12px;
-          padding: 7px 11px;
-          font-size: 12px;
+        #tab-space .nasa-note {
           pointer-events: auto;
+          background: rgba(6, 10, 18, 0.72);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          color: #dce8fb;
+          border-radius: 12px;
+          padding: 8px 12px;
+          font-size: 12px;
+          line-height: 1.4;
         }
       `;
       document.head.appendChild(style);
@@ -227,11 +251,11 @@
     findHost() {
       const tab = document.getElementById('tab-space');
       if (!tab) return null;
-      let host = tab.querySelector('.space-fullbleed');
+      let host = tab.querySelector('.nasa-hub');
       if (!host) {
         tab.innerHTML = '';
         host = document.createElement('div');
-        host.className = 'space-fullbleed';
+        host.className = 'nasa-hub';
         tab.appendChild(host);
       }
       return host;
@@ -243,417 +267,345 @@
       if (!this.host) return;
 
       this.host.innerHTML = `
-        <canvas class="space-canvas" id="liveSpaceCanvas"></canvas>
-        <div class="space-topbar">
-          <div class="space-pill" id="spaceTitlePill"></div>
-          <div class="space-controls">
-            <button type="button" class="space-btn is-active" id="spaceAutoBtn"></button>
-            <button type="button" class="space-btn" id="spaceSceneBtn"></button>
+        <div class="nasa-stage" id="nasaStage"></div>
+        <div class="nasa-topbar">
+          <div class="nasa-pill" id="nasaTitlePill"></div>
+          <div class="nasa-controls">
+            <button type="button" class="nasa-btn is-active" id="nasaAutoBtn"></button>
+            <button type="button" class="nasa-btn" id="nasaNextBtn"></button>
           </div>
         </div>
-        <div class="space-bottom">
-          <div class="space-telemetry" id="spaceTelemetry"></div>
-          <div class="space-note" id="spaceNote"></div>
+        <div class="nasa-bottom">
+          <div class="nasa-chips" id="nasaChips"></div>
+          <div class="nasa-note" id="nasaNote"></div>
         </div>
       `;
 
-      this.canvas = this.host.querySelector('#liveSpaceCanvas');
-      this.ctx = this.canvas.getContext('2d');
-      this.hudTitle = this.host.querySelector('#spaceTitlePill');
-      this.hudTelemetry = this.host.querySelector('#spaceTelemetry');
-      this.hudNote = this.host.querySelector('#spaceNote');
-      this.autoBtn = this.host.querySelector('#spaceAutoBtn');
-      this.sceneBtn = this.host.querySelector('#spaceSceneBtn');
+      this.stageEl = this.host.querySelector('#nasaStage');
+      this.hudTitle = this.host.querySelector('#nasaTitlePill');
+      this.hudChips = this.host.querySelector('#nasaChips');
+      this.hudNote = this.host.querySelector('#nasaNote');
+      this.autoBtn = this.host.querySelector('#nasaAutoBtn');
+      this.nextBtn = this.host.querySelector('#nasaNextBtn');
 
       this.autoBtn.addEventListener('click', () => {
         this.autoCycle = !this.autoCycle;
-        this.syncLabels();
-        this.restartAutoCycle();
+        this.syncHUD();
+        this.restartCycle();
       });
 
-      this.sceneBtn.addEventListener('click', () => {
-        this.nextScene();
-        this.restartAutoCycle();
+      this.nextBtn.addEventListener('click', () => {
+        this.nextMode();
+        this.restartCycle();
       });
 
-      this.canvas.addEventListener('click', () => {
-        if (!this.autoCycle) {
-          this.nextScene();
-        } else {
-          this.selectedBody = this.selectedBody === 'earth' ? 'moon' : 'earth';
-          this.syncLabels();
-        }
-      });
-
-      this.resize();
       this.seedStars();
-      this.syncLabels();
+      this.renderStage();
+      this.syncHUD();
     }
 
     seedStars() {
-      this.stars = Array.from({ length: 240 }, () => ({
+      this.stars = Array.from({ length: 220 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        r: 0.5 + Math.random() * 1.6,
-        a: 0.25 + Math.random() * 0.75,
-        twinkle: 0.5 + Math.random() * 2.2,
+        r: 0.6 + Math.random() * 1.6,
+        a: 0.3 + Math.random() * 0.7,
+        twinkle: 0.6 + Math.random() * 2.0,
         phase: Math.random() * Math.PI * 2
       }));
     }
 
-    resize() {
-      if (!this.canvas || !this.host) return;
-      const rect = this.host.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.floor(rect.width));
-      const h = Math.max(1, Math.floor(rect.height));
-      this.canvas.width = Math.floor(w * dpr);
-      this.canvas.height = Math.floor(h * dpr);
-      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.viewW = w;
-      this.viewH = h;
+    stopCanvasLoop() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
     }
 
-    syncLabels() {
-      const dict = this.t();
-      const sceneKey = SCENES[this.sceneIdx];
-      const sceneName =
-        sceneKey === 'horizon' ? dict.sceneHorizon :
-        sceneKey === 'moon' ? dict.sceneMoon :
-        dict.sceneSolar;
+    startCanvasLoop() {
+      this.stopCanvasLoop();
+      if (!this.canvas || !this.stageEl) return;
+      const ctx = this.canvas.getContext('2d');
+      const resize = () => {
+        const rect = this.stageEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        this.canvas.width = Math.floor(w * dpr);
+        this.canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      };
+      let dims = resize();
+      const onResize = () => { dims = resize(); };
+      window.addEventListener('resize', onResize, { once: true });
 
-      if (this.hudTitle) this.hudTitle.textContent = `🛰️ ${dict.title} • ${sceneName}`;
+      const draw = (now = 0) => {
+        if (!this.mounted || MODES[this.modeIdx] !== 'earth') return;
+        const dt = this.lastTime ? Math.min(0.05, (now - this.lastTime) / 1000) : 0.016;
+        this.lastTime = now;
+        this.elapsed += dt;
+
+        const { w, h } = dims;
+        ctx.fillStyle = '#02050d';
+        ctx.fillRect(0, 0, w, h);
+
+        for (const s of this.stars) {
+          const alpha = s.a * (0.65 + 0.35 * Math.sin(this.elapsed * s.twinkle + s.phase));
+          ctx.fillStyle = `rgba(235, 245, 255, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Sun
+        const sunX = w * 0.82;
+        const sunY = h * 0.18;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, Math.min(w, h) * 0.25);
+        sunGrad.addColorStop(0, 'rgba(255, 250, 224, 1)');
+        sunGrad.addColorStop(0.2, 'rgba(255, 198, 102, 0.65)');
+        sunGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Moon
+        const moonInfo = getMoonPhaseInfo(new Date());
+        const mx = w * 0.62 + Math.sin(this.elapsed * 0.2) * 10;
+        const my = h * 0.32;
+        const mr = Math.min(w, h) * 0.095;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.clip();
+        const mg = ctx.createLinearGradient(mx - mr, my - mr, mx + mr, my + mr);
+        mg.addColorStop(0, '#f0f4f9');
+        mg.addColorStop(0.7, '#8f99a8');
+        mg.addColorStop(1, '#1c2330');
+        ctx.fillStyle = mg;
+        ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+        ctx.fillStyle = 'rgba(3, 6, 13, 0.72)';
+        ctx.beginPath();
+        ctx.arc(mx + (moonInfo.frac - 0.5) * mr * 2.1, my, mr * 1.02, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Full Earth globe
+        const er = Math.min(w, h) * 0.34;
+        const ex = w * 0.38;
+        const ey = h * 0.66;
+        const atm = ctx.createRadialGradient(ex, ey, er * 0.9, ex, ey, er * 1.24);
+        atm.addColorStop(0, 'rgba(72, 178, 255, 0.36)');
+        atm.addColorStop(1, 'rgba(72, 178, 255, 0)');
+        ctx.fillStyle = atm;
+        ctx.beginPath();
+        ctx.arc(ex, ey, er * 1.24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ex, ey, er, 0, Math.PI * 2);
+        ctx.clip();
+        const eg = ctx.createRadialGradient(ex + er * 0.45, ey - er * 0.42, er * 0.12, ex, ey, er * 1.15);
+        eg.addColorStop(0, '#72c8ff');
+        eg.addColorStop(0.45, '#1958a6');
+        eg.addColorStop(0.84, '#081529');
+        eg.addColorStop(1, '#03060f');
+        ctx.fillStyle = eg;
+        ctx.fillRect(ex - er, ey - er, er * 2, er * 2);
+
+        // Rotating soft cloud bands (arcs only, no rectangles)
+        ctx.strokeStyle = 'rgba(235, 246, 255, 0.22)';
+        ctx.lineWidth = Math.max(2, er * 0.05);
+        for (let i = 0; i < 5; i++) {
+          const start = (this.elapsed * 0.12 + i * 1.2) % (Math.PI * 2);
+          ctx.beginPath();
+          ctx.arc(ex, ey, er * (0.35 + i * 0.13), start, start + 1.1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    renderStage() {
+      if (!this.stageEl) return;
+      this.stopCanvasLoop();
+      const mode = MODES[this.modeIdx];
+
+      if (mode === 'live') {
+        this.stageEl.innerHTML = `<iframe class="nasa-iframe" src="${NASA_LIVE_EMBEDS[0]}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+        this.canvas = null;
+        return;
+      }
+
+      if (mode === 'epic' && this.telemetry.epicUrl) {
+        this.stageEl.innerHTML = `<div class="nasa-media-wrap"><img class="nasa-media-img" src="${this.telemetry.epicUrl}" alt="NASA EPIC Earth"></div>`;
+        this.canvas = null;
+        return;
+      }
+
+      if (mode === 'apod' && this.telemetry.apod && this.telemetry.apod.url) {
+        this.stageEl.innerHTML = `<div class="nasa-media-wrap"><img class="nasa-media-img" src="${this.telemetry.apod.url}" alt="NASA APOD"></div>`;
+        this.canvas = null;
+        return;
+      }
+
+      this.stageEl.innerHTML = `<canvas class="nasa-canvas" id="nasaEarthCanvas"></canvas>`;
+      this.canvas = this.stageEl.querySelector('#nasaEarthCanvas');
+      this.startCanvasLoop();
+    }
+
+    syncHUD() {
+      const dict = this.t();
+      const mode = MODES[this.modeIdx];
+      const modeLabel =
+        mode === 'live' ? dict.modeLive :
+        mode === 'epic' ? dict.modeEpic :
+        mode === 'apod' ? dict.modeApod :
+        dict.modeEarth;
+
+      if (this.hudTitle) this.hudTitle.textContent = `${dict.title} • ${modeLabel}`;
       if (this.autoBtn) {
         this.autoBtn.textContent = this.autoCycle ? dict.autoOn : dict.autoOff;
         this.autoBtn.classList.toggle('is-active', this.autoCycle);
       }
-      if (this.sceneBtn) this.sceneBtn.textContent = `${dict.next} ↻`;
+      if (this.nextBtn) this.nextBtn.textContent = `${dict.next} ↻`;
 
       const moon = getMoonPhaseInfo(new Date());
-      const issText = this.issTelemetry
-        ? `${dict.issLabel}: ${this.issTelemetry.lat.toFixed(1)}°, ${this.issTelemetry.lon.toFixed(1)}° (${Math.round(this.issTelemetry.alt)} km)`
-        : dict.offlineIss;
+      const issText = this.telemetry.iss
+        ? `${this.telemetry.iss.lat.toFixed(1)}°, ${this.telemetry.iss.lon.toFixed(1)}° • ${Math.round(this.telemetry.iss.alt)} km`
+        : dict.loading;
 
-      if (this.hudTelemetry) {
-        this.hudTelemetry.innerHTML = `
-          <span class="space-pill">🌕 ${dict.moonPhase}: ${moon.label} (${moon.illum}%)</span>
-          <span class="space-pill">📡 ${issText}</span>
+      if (this.hudChips) {
+        const gstText = this.telemetry.gstCount !== null ? this.telemetry.gstCount : '—';
+        const neoText = this.telemetry.neoCount !== null ? this.telemetry.neoCount : '—';
+        this.hudChips.innerHTML = `
+          <span class="nasa-pill">🌕 ${dict.moonPhase}: ${moon.label} (${moon.illum}%)</span>
+          <span class="nasa-pill">📡 ${dict.issLabel}: ${issText}</span>
+          <span class="nasa-pill">☀️ ${dict.solarStorms}: ${gstText}</span>
+          <span class="nasa-pill">☄️ ${dict.nearAsteroids}: ${neoText}</span>
         `;
       }
 
       if (this.hudNote) {
-        if (this.selectedBody && dict.bodies[this.selectedBody]) {
-          const b = dict.bodies[this.selectedBody];
-          this.hudNote.textContent = `${b.name} — ${b.info}`;
+        if (mode === 'apod' && this.telemetry.apod && this.telemetry.apod.title) {
+          this.hudNote.textContent = `🔭 ${this.telemetry.apod.title}`;
+        } else if (mode === 'epic' && this.telemetry.epicCaption) {
+          this.hudNote.textContent = `🌍 ${this.telemetry.epicCaption}`;
         } else {
           this.hudNote.textContent = dict.liveNote;
         }
       }
     }
 
-    nextScene() {
-      this.sceneIdx = (this.sceneIdx + 1) % SCENES.length;
-      this.selectedBody = null;
-      this.syncLabels();
+    nextMode() {
+      this.modeIdx = (this.modeIdx + 1) % MODES.length;
+      this.renderStage();
+      this.syncHUD();
     }
 
-    restartAutoCycle() {
+    restartCycle() {
       if (this.cycleTimer) {
         clearInterval(this.cycleTimer);
         this.cycleTimer = null;
       }
       if (this.autoCycle) {
-        this.cycleTimer = setInterval(() => this.nextScene(), 14000);
+        this.cycleTimer = setInterval(() => this.nextMode(), 22000);
       }
     }
 
-    async fetchIss() {
+    async fetchTelemetry() {
+      // 1. ISS live position
       try {
-        const res = await fetch('https://api.wheretheiss.at/v1/satellites/25544', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (typeof data.latitude === 'number' && typeof data.longitude === 'number') {
-          this.issTelemetry = {
-            lat: data.latitude,
-            lon: data.longitude,
-            alt: data.altitude || 420
-          };
-          this.syncLabels();
+        const r = await fetch('https://api.wheretheiss.at/v1/satellites/25544', { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          if (typeof d.latitude === 'number') {
+            this.telemetry.iss = { lat: d.latitude, lon: d.longitude, alt: d.altitude || 420 };
+          }
         }
-      } catch (_) {
-        // Keep silent fallback when offline
-      }
-    }
+      } catch (_) {}
 
-    drawStars(ctx, w, h, t) {
-      for (const s of this.stars) {
-        const twinkle = 0.65 + 0.35 * Math.sin(t * s.twinkle + s.phase);
-        ctx.fillStyle = `rgba(235, 244, 255, ${(s.a * twinkle).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    drawHorizonScene(ctx, w, h, t) {
-      // Deep space + Milky Way band
-      const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, '#02040a');
-      bg.addColorStop(0.55, '#070e1d');
-      bg.addColorStop(1, '#0b1930');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      this.drawStars(ctx, w, h * 0.72, t);
-
-      // Sun flare on horizon
-      const sunX = w * (0.76 + 0.04 * Math.sin(t * 0.12));
-      const sunY = h * 0.56;
-      const sunGlow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, Math.min(w, h) * 0.42);
-      sunGlow.addColorStop(0, 'rgba(255, 248, 220, 1)');
-      sunGlow.addColorStop(0.14, 'rgba(255, 198, 118, 0.72)');
-      sunGlow.addColorStop(0.45, 'rgba(72, 165, 255, 0.18)');
-      sunGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = sunGlow;
-      ctx.fillRect(0, 0, w, h);
-
-      // Earth curve
-      const radius = Math.max(w, h) * 1.15;
-      const cx = w * 0.5;
-      const cy = h * 0.62 + radius;
-
-      // Atmosphere rim (no ctx.filter blur to avoid Safari/iOS banding)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 12, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.strokeStyle = 'rgba(110, 198, 255, 0.38)';
-      ctx.lineWidth = 14;
-      ctx.stroke();
-      ctx.restore();
-
-      // Earth body
-      const earthGrad = ctx.createLinearGradient(0, h * 0.58, 0, h);
-      earthGrad.addColorStop(0, '#46a6ff');
-      earthGrad.addColorStop(0.18, '#174885');
-      earthGrad.addColorStop(0.55, '#09172b');
-      earthGrad.addColorStop(1, '#040812');
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fillStyle = earthGrad;
-      ctx.fill();
-
-      // Moving soft cloud wisps (no rectangular banding)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2);
-      ctx.clip();
-      for (let i = 0; i < 10; i++) {
-        const span = w + 260;
-        const offset = ((t * 10 + i * 97) % span) - 130;
-        const y = h * 0.64 + (i % 4) * 22 + Math.sin(t * 0.35 + i) * 5;
-        const rx = 85 + (i % 3) * 32;
-        const ry = 14 + (i % 2) * 8;
-        const cg = ctx.createRadialGradient(offset, y, 2, offset, y, rx);
-        cg.addColorStop(0, 'rgba(235, 244, 255, 0.14)');
-        cg.addColorStop(0.6, 'rgba(180, 215, 255, 0.05)');
-        cg.addColorStop(1, 'rgba(180, 215, 255, 0)');
-        ctx.save();
-        ctx.translate(offset, y);
-        ctx.scale(1, ry / rx);
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.arc(0, 0, rx, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    drawMoonScene(ctx, w, h, t) {
-      ctx.fillStyle = '#03050b';
-      ctx.fillRect(0, 0, w, h);
-      this.drawStars(ctx, w, h, t);
-
-      const moonInfo = getMoonPhaseInfo(new Date());
-
-      // Distant sun glow
-      const sx = w * 0.82;
-      const sy = h * 0.16;
-      const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 120);
-      sg.addColorStop(0, 'rgba(255, 250, 232, 0.95)');
-      sg.addColorStop(0.25, 'rgba(255, 215, 150, 0.35)');
-      sg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = sg;
-      ctx.fillRect(0, 0, w, h);
-
-      // Moon
-      const mx = w * 0.56 + Math.sin(t * 0.25) * 14;
-      const my = h * 0.32 + Math.cos(t * 0.2) * 8;
-      const mr = Math.min(w, h) * 0.13;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(mx, my, mr, 0, Math.PI * 2);
-      ctx.clip();
-      const mg = ctx.createLinearGradient(mx - mr, my - mr, mx + mr, my + mr);
-      mg.addColorStop(0, '#eef2f7');
-      mg.addColorStop(0.65, '#8c96a6');
-      mg.addColorStop(1, '#1d2430');
-      ctx.fillStyle = mg;
-      ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
-
-      // Phase shadow
-      const shadowShift = (moonInfo.frac - 0.5) * mr * 2.2;
-      ctx.fillStyle = 'rgba(4, 7, 14, 0.72)';
-      ctx.beginPath();
-      ctx.arc(mx + shadowShift, my, mr * 1.02, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Foreground Earth globe
-      const er = Math.min(w, h) * 0.62;
-      const ex = w * 0.25;
-      const ey = h * 0.94;
-
-      const glow = ctx.createRadialGradient(ex, ey, er * 0.85, ex, ey, er * 1.18);
-      glow.addColorStop(0, 'rgba(72, 175, 255, 0.35)');
-      glow.addColorStop(1, 'rgba(72, 175, 255, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(ex, ey, er * 1.18, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(ex, ey, er, 0, Math.PI * 2);
-      ctx.clip();
-      const eg = ctx.createRadialGradient(ex + er * 0.35, ey - er * 0.45, er * 0.1, ex, ey, er * 1.15);
-      eg.addColorStop(0, '#6bc2ff');
-      eg.addColorStop(0.45, '#19549c');
-      eg.addColorStop(0.82, '#09182e');
-      eg.addColorStop(1, '#040812');
-      ctx.fillStyle = eg;
-      ctx.fillRect(ex - er, ey - er, er * 2, er * 2);
-
-      // Night city lights
-      for (let i = 0; i < 42; i++) {
-        const ang = (i * 1.37 + t * 0.04) % (Math.PI * 2);
-        const dist = (0.25 + (i % 7) * 0.1) * er;
-        const lx = ex + Math.cos(ang) * dist;
-        const ly = ey + Math.sin(ang) * dist;
-        ctx.fillStyle = 'rgba(255, 206, 110, 0.55)';
-        ctx.fillRect(lx, ly, 2, 2);
-      }
-      ctx.restore();
-    }
-
-    drawSolarScene(ctx, w, h, t) {
-      ctx.fillStyle = '#03050a';
-      ctx.fillRect(0, 0, w, h);
-      this.drawStars(ctx, w, h, t);
-
-      const cx = w * 0.5;
-      const cy = h * 0.48;
-      const scale = Math.min(w, h) / 460;
-
-      // Sun
-      const sunR = 24 * scale;
-      const sunGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, sunR * 3.2);
-      sunGrad.addColorStop(0, '#fff7d6');
-      sunGrad.addColorStop(0.35, '#ffb338');
-      sunGrad.addColorStop(0.7, 'rgba(255, 115, 20, 0.25)');
-      sunGrad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = sunGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, sunR * 3.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath();
-      ctx.arc(cx, cy, sunR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Planets
-      for (const p of SOLAR_BODIES) {
-        const r = p.r * scale;
-        const ang = p.angle + t * p.speed * 18;
-        const px = cx + Math.cos(ang) * r;
-        const py = cy + Math.sin(ang) * r * 0.72;
-
-        ctx.strokeStyle = 'rgba(200, 222, 255, 0.14)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r, r * 0.72, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        if (p.rings) {
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(-0.35);
-          ctx.strokeStyle = 'rgba(240, 214, 156, 0.72)';
-          ctx.lineWidth = Math.max(1.5, 2.2 * scale);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size * scale * 1.9, p.size * scale * 0.55, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+      // 2. NASA APOD
+      try {
+        const r = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${NASA_API_KEY}`);
+        if (r.ok) {
+          const d = await r.json();
+          if (d.media_type === 'image' && d.url) {
+            this.telemetry.apod = { title: d.title || '', url: d.url };
+          }
         }
+      } catch (_) {}
 
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(px, py, Math.max(2.2, p.size * scale * 0.75), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+      // 3. NASA EPIC Earth
+      try {
+        const r = await fetch(`https://api.nasa.gov/EPIC/api/natural/images?api_key=${NASA_API_KEY}`);
+        if (r.ok) {
+          const list = await r.json();
+          if (Array.isArray(list) && list.length > 0) {
+            const item = list[0];
+            const [y, m, d] = String(item.date || '').slice(0, 10).split('-');
+            if (y && m && d && item.image) {
+              this.telemetry.epicUrl = `https://epic.gsfc.nasa.gov/archive/natural/${y}/${m}/${d}/png/${item.image}.png`;
+              this.telemetry.epicCaption = item.caption || 'NASA EPIC Earth';
+            }
+          }
+        }
+      } catch (_) {}
 
-    loop(now = 0) {
-      if (!this.mounted) return;
-      const dt = this.lastTime ? Math.min(0.05, (now - this.lastTime) / 1000) : 0.016;
-      this.lastTime = now;
-      this.elapsed += dt;
+      // 4. NASA DONKI Geomagnetic Storms (last 30 days)
+      try {
+        const end = new Date().toISOString().slice(0, 10);
+        const start = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+        const r = await fetch(`https://api.nasa.gov/DONKI/GST?startDate=${start}&endDate=${end}&api_key=${NASA_API_KEY}`);
+        if (r.ok) {
+          const list = await r.json();
+          this.telemetry.gstCount = Array.isArray(list) ? list.length : 0;
+        }
+      } catch (_) {}
 
-      if (this.ctx && this.viewW && this.viewH) {
-        const scene = SCENES[this.sceneIdx];
-        if (scene === 'horizon') this.drawHorizonScene(this.ctx, this.viewW, this.viewH, this.elapsed);
-        else if (scene === 'moon') this.drawMoonScene(this.ctx, this.viewW, this.viewH, this.elapsed);
-        else this.drawSolarScene(this.ctx, this.viewW, this.viewH, this.elapsed);
-      }
+      // 5. NASA NeoWs (today)
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const r = await fetch(`https://api.nasa.gov/neo/rest/v1/feed?start_date=${today}&end_date=${today}&api_key=${NASA_API_KEY}`);
+        if (r.ok) {
+          const d = await r.json();
+          const neo = d && d.near_earth_objects && d.near_earth_objects[today];
+          this.telemetry.neoCount = Array.isArray(neo) ? neo.length : 0;
+        }
+      } catch (_) {}
 
-      this.rafId = requestAnimationFrame((ts) => this.loop(ts));
+      this.syncHUD();
     }
 
     mount() {
-      this.buildUI();
       this.mounted = true;
       this.lastTime = 0;
-
-      this._onResize = () => this.resize();
-      window.addEventListener('resize', this._onResize);
-
-      this.fetchIss();
-      this.issTimer = setInterval(() => this.fetchIss(), 15000);
-      this.restartAutoCycle();
-      this.loop(performance.now());
+      this.buildUI();
+      this.fetchTelemetry();
+      this.pollTimer = setInterval(() => this.fetchTelemetry(), 60000);
+      this.restartCycle();
     }
 
     unmount() {
       this.mounted = false;
-      if (this.rafId) cancelAnimationFrame(this.rafId);
-      if (this.cycleTimer) clearInterval(this.cycleTimer);
-      if (this.issTimer) clearInterval(this.issTimer);
-      this.rafId = null;
-      this.cycleTimer = null;
-      this.issTimer = null;
-      if (this._onResize) {
-        window.removeEventListener('resize', this._onResize);
-        this._onResize = null;
+      this.stopCanvasLoop();
+      if (this.cycleTimer) {
+        clearInterval(this.cycleTimer);
+        this.cycleTimer = null;
+      }
+      if (this.pollTimer) {
+        clearInterval(this.pollTimer);
+        this.pollTimer = null;
       }
     }
 
     setLang(lang) {
       if (I18N[lang]) {
         this.lang = lang;
-        this.syncLabels();
+        this.syncHUD();
       }
     }
 
@@ -662,11 +614,11 @@
     }
   }
 
-  const instance = new LiveSpaceView();
+  const hub = new NasaLiveSpaceHub();
   window.SolarMap = {
-    mount: () => instance.mount(),
-    unmount: () => instance.unmount(),
-    setLang: (lang) => instance.setLang(lang),
-    destroy: () => instance.destroy()
+    mount: () => hub.mount(),
+    unmount: () => hub.unmount(),
+    setLang: (lang) => hub.setLang(lang),
+    destroy: () => hub.destroy()
   };
 })();
