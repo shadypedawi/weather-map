@@ -1,4 +1,4 @@
-/* space-and-trends.js — Complete Live NASA & Space Hub (No Error 153, Full Telemetry, X-Ray/Proton Flux, Crew Split, PHA Details, Ephemeris, Multi-Wavelength SDO, Local Rise/Set & Twilight) */
+/* space-and-trends.js — Complete Live NASA & Space Hub (No Error 153, Full Telemetry, X-Ray/Proton Flux, Crew Split, PHA Details, Ephemeris, Multi-Wavelength SDO, Local Rise/Set & Twilight, Orbital Velocity, Aurora %, Constellations, LEO, Missions, L2, Space Weather Score, Alert Toggle) */
 (() => {
   'use strict';
 
@@ -9,6 +9,8 @@
       title: 'NASA Live • بۆشایی',
       autoOn: 'Auto: ON',
       autoOff: 'Auto: OFF',
+      alertOn: 'Alert: ON',
+      alertOff: 'Alert: OFF',
       next: 'دیمەن',
       modeSky: 'ئاسمان و عەرد',
       modeEpic: 'عەرد (EPIC)',
@@ -23,6 +25,7 @@
       moonPhase: 'هەیڤ',
       moonDist: 'دوورییا هەیڤێ',
       kpLabel: 'شەفەق (Kp)',
+      auroraProb: 'ئەگەرێ شەفەقێ',
       windLabel: 'بایێ خۆرێ',
       xrayLabel: 'X-Ray',
       protonLabel: 'Proton',
@@ -37,6 +40,15 @@
       sunRiseSet: 'خۆر (دهۆک)',
       moonRiseSet: 'هەیڤ (دهۆک)',
       twilight: 'تاریکبوون',
+      earthVel: 'خێرایییا عەردی',
+      constellations: 'کۆمەلەیا ستێران',
+      leoLabel: 'LEO',
+      missionsLabel: 'ئەرکێن NASA',
+      l2Label: 'L2 (JWST)',
+      wxScoreLabel: 'ئاستێ بۆشاییێ',
+      scoreQuiet: 'ئارام',
+      scoreUnsettled: 'جێگیر نینە',
+      scoreStorm: 'زریان',
       loading: 'بارکرنا داتایێن NASA...',
       liveNote: 'زیندی و ئۆتۆماتیک • داتایێن NASA و NOAA و ئاسمان و عەرد و هەیڤ و خۆر',
       epicNote: 'وێنەیێ ڕاستەقینەیێ عەردی ژ NASA EPIC',
@@ -50,6 +62,8 @@
       title: 'NASA Live • الفضاء',
       autoOn: 'تلقائي: يعمل',
       autoOff: 'تلقائي: متوقف',
+      alertOn: 'تنبيه: يعمل',
+      alertOff: 'تنبيه: متوقف',
       next: 'المشهد',
       modeSky: 'السماء والأرض',
       modeEpic: 'الأرض (EPIC)',
@@ -64,6 +78,7 @@
       moonPhase: 'القمر',
       moonDist: 'بعد القمر',
       kpLabel: 'الشفق (Kp)',
+      auroraProb: 'احتمال الشفق',
       windLabel: 'رياح شمسية',
       xrayLabel: 'X-Ray',
       protonLabel: 'Proton',
@@ -78,6 +93,15 @@
       sunRiseSet: 'الشمس (دهوك)',
       moonRiseSet: 'القمر (دهوك)',
       twilight: 'الشفق',
+      earthVel: 'سرعة الأرض',
+      constellations: 'الأبراج',
+      leoLabel: 'LEO',
+      missionsLabel: 'مهام NASA',
+      l2Label: 'L2 (JWST)',
+      wxScoreLabel: 'مؤشر الفضاء',
+      scoreQuiet: 'هادئ',
+      scoreUnsettled: 'متقلب',
+      scoreStorm: 'عاصفة',
       loading: 'جاري تحميل بيانات NASA...',
       liveNote: 'مباشر وتلقائي • بيانات NASA و NOAA والسماء والأرض والقمر والشمس',
       epicNote: 'صورة حقيقية للأرض من NASA EPIC',
@@ -91,6 +115,8 @@
       title: 'NASA Live • Space',
       autoOn: 'Auto: ON',
       autoOff: 'Auto: OFF',
+      alertOn: 'Alert: ON',
+      alertOff: 'Alert: OFF',
       next: 'Scene',
       modeSky: 'Sky & Earth',
       modeEpic: 'Earth (EPIC)',
@@ -105,6 +131,7 @@
       moonPhase: 'Moon',
       moonDist: 'Moon Dist',
       kpLabel: 'Aurora Kp',
+      auroraProb: 'Aurora %',
       windLabel: 'Solar Wind',
       xrayLabel: 'X-Ray',
       protonLabel: 'Proton',
@@ -119,6 +146,15 @@
       sunRiseSet: 'Sun (Duhok)',
       moonRiseSet: 'Moon (Duhok)',
       twilight: 'Twilight',
+      earthVel: 'Earth Vel',
+      constellations: 'Constellations',
+      leoLabel: 'LEO',
+      missionsLabel: 'NASA Missions',
+      l2Label: 'L2 (JWST)',
+      wxScoreLabel: 'Space Score',
+      scoreQuiet: 'Quiet',
+      scoreUnsettled: 'Unsettled',
+      scoreStorm: 'Storm',
       loading: 'Loading NASA telemetry...',
       liveNote: 'Live & auto • NASA & NOAA telemetry, stars, Earth, Moon & Sun',
       epicNote: 'Real Earth imagery from NASA EPIC',
@@ -186,6 +222,14 @@
     return 'Deep Space Meteors';
   }
 
+  function getSeasonalConstellations(date = new Date()) {
+    const m = date.getUTCMonth() + 1;
+    if (m === 12 || m <= 2) return 'Orion, Taurus, Sirius';
+    if (m >= 3 && m <= 5) return 'Leo, Virgo, Ursa Major';
+    if (m >= 6 && m <= 8) return 'Cygnus, Lyra, Scorpius';
+    return 'Pegasus, Andromeda, Cassiopeia';
+  }
+
   function estimateRegion(lat, lon) {
     if (lat > 66) return 'Arctic';
     if (lat < -60) return 'Southern Ocean';
@@ -208,6 +252,11 @@
     return `A${(flux / 1e-8).toFixed(1)}`;
   }
 
+  function computeAuroraProbability(kp) {
+    if (typeof kp !== 'number' || Number.isNaN(kp)) return null;
+    return Math.max(2, Math.min(99, Math.round((kp / 9) * 100)));
+  }
+
   function computeLocalSunMoonTimes(lat = 36.86, lon = 42.99, date = new Date()) {
     const rad = Math.PI / 180;
     const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 0);
@@ -216,7 +265,7 @@
     const latR = lat * rad;
     const cosH = Math.max(-1, Math.min(1, -Math.tan(latR) * Math.tan(decl)));
     const hourAngleDeg = Math.acos(cosH) / rad;
-    const eqTimeMin = 4 * (lon - 45); // UTC+3 approx around Iraq
+    const eqTimeMin = 4 * (lon - 45);
     const solarNoonMin = 12 * 60 + 180 - eqTimeMin;
     const halfSpanMin = (hourAngleDeg / 15) * 60;
 
@@ -242,6 +291,7 @@
       this.lang = 'ku';
       this.mounted = false;
       this.autoCycle = true;
+      this.alertsEnabled = true;
       this.modeIdx = 0;
       this.sdoIdx = 0;
       this.cycleTimer = null;
@@ -259,6 +309,7 @@
       this.hudChips = null;
       this.hudNote = null;
       this.autoBtn = null;
+      this.alertBtn = null;
       this.nextBtn = null;
       this.canvas = null;
 
@@ -282,7 +333,11 @@
         phaCount: null,
         phaSummary: '',
         neoDetails: [],
-        marsSummary: '—'
+        marsSummary: '—',
+        earthOrbitalVel: 29.78,
+        leoStatus: 'Active (~38k+ tracked)',
+        missionsActive: 'JWST • Perseverance',
+        l2DistanceKm: 1500000
       };
     }
 
@@ -317,7 +372,7 @@
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          padding: 86px 12px 176px;
+          padding: 86px 12px 184px;
           box-sizing: border-box;
           gap: 10px;
           background: radial-gradient(circle at 50% 25%, #0c1b36 0%, #03060f 75%);
@@ -342,7 +397,7 @@
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 8px;
+          gap: 6px;
           pointer-events: none;
         }
         #tab-space .nasa-alert {
@@ -375,7 +430,7 @@
         }
         #tab-space .nasa-controls {
           display: flex;
-          gap: 6px;
+          gap: 5px;
           pointer-events: auto;
         }
         #tab-space .nasa-btn {
@@ -385,8 +440,8 @@
           border: 1px solid rgba(125, 185, 255, 0.35);
           color: #f4f8ff;
           border-radius: 999px;
-          padding: 6px 11px;
-          font-size: 12px;
+          padding: 5px 10px;
+          font-size: 11.5px;
           cursor: pointer;
           white-space: nowrap;
         }
@@ -408,7 +463,7 @@
           display: flex;
           flex-wrap: wrap;
           gap: 5px;
-          max-height: 106px;
+          max-height: 116px;
           overflow-y: auto;
         }
         #tab-space .nasa-note {
@@ -451,6 +506,7 @@
           <div class="nasa-pill" id="nasaTitlePill"></div>
           <div class="nasa-controls">
             <button type="button" class="nasa-btn is-active" id="nasaAutoBtn"></button>
+            <button type="button" class="nasa-btn is-active" id="nasaAlertBtn"></button>
             <button type="button" class="nasa-btn" id="nasaNextBtn"></button>
           </div>
         </div>
@@ -467,12 +523,18 @@
       this.hudChips = this.host.querySelector('#nasaChips');
       this.hudNote = this.host.querySelector('#nasaNote');
       this.autoBtn = this.host.querySelector('#nasaAutoBtn');
+      this.alertBtn = this.host.querySelector('#nasaAlertBtn');
       this.nextBtn = this.host.querySelector('#nasaNextBtn');
 
       this.autoBtn.addEventListener('click', () => {
         this.autoCycle = !this.autoCycle;
         this.syncHUD();
         this.restartCycle();
+      });
+
+      this.alertBtn.addEventListener('click', () => {
+        this.alertsEnabled = !this.alertsEnabled;
+        this.syncHUD();
       });
 
       this.nextBtn.addEventListener('click', () => {
@@ -750,11 +812,16 @@
         this.autoBtn.textContent = this.autoCycle ? dict.autoOn : dict.autoOff;
         this.autoBtn.classList.toggle('is-active', this.autoCycle);
       }
+      if (this.alertBtn) {
+        this.alertBtn.textContent = this.alertsEnabled ? dict.alertOn : dict.alertOff;
+        this.alertBtn.classList.toggle('is-active', this.alertsEnabled);
+      }
       if (this.nextBtn) this.nextBtn.textContent = `${dict.next} ↻`;
 
       const now = new Date();
       const moon = getMoonPhaseInfo(now);
       const shower = getSeasonalMeteorShower(now);
+      const constellations = getSeasonalConstellations(now);
       const sunMoonTimes = computeLocalSunMoonTimes(36.86, 42.99, now);
 
       const issText = this.telemetry.iss
@@ -766,9 +833,16 @@
         : '—';
 
       const kp = this.telemetry.kpIndex;
+      const auroraPct = computeAuroraProbability(kp);
       const pha = this.telemetry.phaCount || 0;
+
+      const scoreText =
+        typeof kp === 'number' && kp >= 5 ? dict.scoreStorm :
+        typeof kp === 'number' && kp >= 3.5 ? dict.scoreUnsettled :
+        dict.scoreQuiet;
+
       if (this.alertEl) {
-        const highAlert = (typeof kp === 'number' && kp >= 5) || pha > 0;
+        const highAlert = this.alertsEnabled && ((typeof kp === 'number' && kp >= 5) || pha > 0);
         this.alertEl.classList.toggle('is-visible', highAlert);
         if (highAlert) {
           const parts = [];
@@ -781,15 +855,18 @@
       if (this.hudChips) {
         const fmt = (v) => (v !== null && v !== undefined ? v : '—');
         this.hudChips.innerHTML = `
+          <span class="nasa-pill">🧭 ${dict.wxScoreLabel}: ${scoreText}</span>
           <span class="nasa-pill">🌕 ${dict.moonPhase}: ${moon.label} (${moon.illum}%)</span>
           <span class="nasa-pill">📏 ${dict.moonDist}: ${moon.distanceKm.toLocaleString()} km</span>
           <span class="nasa-pill">⏳ ${dict.countdown}: ~${moon.hoursToFull}h</span>
           <span class="nasa-pill">🌅 ${dict.sunRiseSet}: ${sunMoonTimes.sunrise}–${sunMoonTimes.sunset}</span>
           <span class="nasa-pill">🌙 ${dict.moonRiseSet}: ${sunMoonTimes.moonRise}–${sunMoonTimes.moonSet}</span>
           <span class="nasa-pill">🌌 ${dict.twilight}: ${sunMoonTimes.twilightEnd}</span>
+          <span class="nasa-pill">🛸 ${dict.earthVel}: ${this.telemetry.earthOrbitalVel} km/s</span>
           <span class="nasa-pill">📡 ${dict.issLabel}: ${issText}</span>
           <span class="nasa-pill">👨‍🚀 ${dict.crewLabel}: ${crewText}</span>
           <span class="nasa-pill">✨ ${dict.kpLabel}: ${kp !== null ? Number(kp).toFixed(1) : '—'}</span>
+          <span class="nasa-pill">🌈 ${dict.auroraProb}: ${auroraPct !== null ? auroraPct + '%' : '—'}</span>
           <span class="nasa-pill">💨 ${dict.windLabel}: ${this.telemetry.windSpeed ? Math.round(this.telemetry.windSpeed) + ' km/s' : '—'}</span>
           <span class="nasa-pill">🔆 ${dict.xrayLabel}: ${this.telemetry.xrayClass}</span>
           <span class="nasa-pill">⚛️ ${dict.protonLabel}: ${this.telemetry.protonFlux ? Number(this.telemetry.protonFlux).toFixed(2) : '—'}</span>
@@ -800,6 +877,10 @@
           <span class="nasa-pill">☄️ ${dict.nearAsteroids}: ${fmt(this.telemetry.neoCount)}</span>
           <span class="nasa-pill">⚠️ ${dict.hazardous}: ${fmt(this.telemetry.phaCount)}</span>
           <span class="nasa-pill">🔴 ${dict.marsLabel}: ${this.telemetry.marsSummary}</span>
+          <span class="nasa-pill">🛰️ ${dict.leoLabel}: ${this.telemetry.leoStatus}</span>
+          <span class="nasa-pill">🔭 ${dict.missionsLabel}: ${this.telemetry.missionsActive}</span>
+          <span class="nasa-pill">📍 ${dict.l2Label}: ~${(this.telemetry.l2DistanceKm / 1e6).toFixed(2)}M km</span>
+          <span class="nasa-pill">⭐ ${dict.constellations}: ${constellations}</span>
           <span class="nasa-pill">🌠 ${dict.meteorPrefix}: ${shower}</span>
         `;
       }
@@ -944,7 +1025,7 @@
         }
       } catch (_) {}
 
-      // 9. NASA Mars InSight Weather API (latest available sol if active)
+      // 9. NASA Mars InSight Weather API
       try {
         const r = await fetch(`https://api.nasa.gov/insight_weather/?api_key=${NASA_API_KEY}&feedtype=json&ver=1.0`);
         if (r.ok) {
