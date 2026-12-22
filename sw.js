@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wx-map-v11';
+const CACHE_NAME = 'wx-map-v12';
 
 const APP_SHELL = [
   './',
