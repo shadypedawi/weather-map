@@ -1,4 +1,4 @@
-/* space-and-trends.js — Live NASA Space Hub (No Error 153 + EPIC/APOD/DONKI/NeoWs + ISS + Moon Distance + Full-Bleed Sky) */
+/* space-and-trends.js — Complete Live NASA Space Hub (FLR, CME, GST, Alerts, NeoWs, ISS, Moon, Meteor Showers, EPIC, APOD, Full-Bleed Canvas) */
 (() => {
   'use strict';
 
@@ -17,12 +17,17 @@
       issLabel: 'ISS',
       moonPhase: 'هەیڤ',
       moonDist: 'دوورییا هەیڤێ',
-      solarStorms: 'خۆر (DONKI)',
+      solarStorms: 'زریان (GST)',
+      flares: 'گڕکان (FLR)',
+      cme: 'پلازما (CME)',
+      alerts: 'ئاگەهداری',
       nearAsteroids: 'بەردێن نێزیک',
+      hazardous: 'مەترسیدار',
       loading: 'بارکرنا داتایێن NASA...',
       liveNote: 'زیندی و ئۆتۆماتیک • داتایێن NASA و ئاسمان و عەرد و هەیڤ و خۆر ب بەردەوامی',
       epicNote: 'وێنەیێ ڕاستەقینەیێ عەردی ژ NASA EPIC',
-      apodNote: 'وێنە و هەواڵێ گەردوونی یێ NASA APOD'
+      apodNote: 'وێنە و هەواڵێ گەردوونی یێ NASA APOD',
+      meteorPrefix: 'شهابباران'
     },
     ar: {
       title: 'NASA Live • الفضاء',
@@ -36,12 +41,17 @@
       issLabel: 'ISS',
       moonPhase: 'القمر',
       moonDist: 'بعد القمر',
-      solarStorms: 'الشمس',
+      solarStorms: 'عواصف (GST)',
+      flares: 'توهجات (FLR)',
+      cme: 'انبعاث (CME)',
+      alerts: 'تنبيهات',
       nearAsteroids: 'الكويكبات',
+      hazardous: 'خطرة',
       loading: 'جاري تحميل بيانات NASA...',
       liveNote: 'مباشر وتلقائي • بيانات NASA والسماء والأرض والقمر والشمس',
       epicNote: 'صورة حقيقية للأرض من NASA EPIC',
-      apodNote: 'صورة اليوم الفلكية من NASA APOD'
+      apodNote: 'صورة اليوم الفلكية من NASA APOD',
+      meteorPrefix: 'زخة شهب'
     },
     en: {
       title: 'NASA Live • Space',
@@ -55,12 +65,17 @@
       issLabel: 'ISS',
       moonPhase: 'Moon',
       moonDist: 'Moon Dist',
-      solarStorms: 'Solar',
+      solarStorms: 'GST',
+      flares: 'Flares',
+      cme: 'CME',
+      alerts: 'Alerts',
       nearAsteroids: 'NEOs',
+      hazardous: 'PHA',
       loading: 'Loading NASA telemetry...',
       liveNote: 'Live & auto • NASA telemetry, stars, Earth, Moon & Sun',
       epicNote: 'Real Earth imagery from NASA EPIC',
-      apodNote: 'Daily astronomy image from NASA APOD'
+      apodNote: 'Daily astronomy image from NASA APOD',
+      meteorPrefix: 'Meteor Shower'
     }
   };
 
@@ -86,6 +101,20 @@
     else label = 'هیلالا کێمبووی';
 
     return { frac, illum, label, distanceKm };
+  }
+
+  function getSeasonalMeteorShower(date = new Date()) {
+    const m = date.getUTCMonth() + 1;
+    const d = date.getUTCDate();
+    if (m === 12 && d >= 7 && d <= 20) return 'Geminids';
+    if (m === 12 && d >= 21) return 'Ursids';
+    if (m === 1 && d <= 6) return 'Quadrantids';
+    if (m === 4 && d >= 16 && d <= 25) return 'Lyrids';
+    if (m === 5 && d >= 1 && d <= 10) return 'Eta Aquariids';
+    if (m === 8 && d >= 7 && d <= 18) return 'Perseids';
+    if (m === 10 && d >= 18 && d <= 25) return 'Orionids';
+    if (m === 11 && d >= 14 && d <= 21) return 'Leonids';
+    return 'Deep Space Meteors';
   }
 
   class NasaLiveSpaceHub {
@@ -117,8 +146,12 @@
         epicUrl: null,
         epicCaption: '',
         gstCount: null,
+        flrCount: null,
+        cmeCount: null,
+        alertsCount: null,
         neoCount: null,
-        neoList: []
+        phaCount: null,
+        neoDetails: []
       };
     }
 
@@ -153,7 +186,7 @@
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          padding: 58px 12px 136px;
+          padding: 58px 12px 152px;
           box-sizing: border-box;
           gap: 10px;
           background: radial-gradient(circle at 50% 25%, #0c1b36 0%, #03060f 75%);
@@ -183,14 +216,14 @@
         }
         #tab-space .nasa-pill {
           pointer-events: auto;
-          background: rgba(7, 12, 24, 0.72);
+          background: rgba(7, 12, 24, 0.74);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
           border: 1px solid rgba(255, 255, 255, 0.16);
           color: #eef5ff;
           border-radius: 999px;
-          padding: 6px 12px;
-          font-size: 12px;
+          padding: 5px 11px;
+          font-size: 11.5px;
           white-space: nowrap;
         }
         #tab-space .nasa-controls {
@@ -199,7 +232,7 @@
           pointer-events: auto;
         }
         #tab-space .nasa-btn {
-          background: rgba(12, 22, 42, 0.82);
+          background: rgba(12, 22, 42, 0.84);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
           border: 1px solid rgba(125, 185, 255, 0.35);
@@ -227,11 +260,13 @@
         #tab-space .nasa-chips {
           display: flex;
           flex-wrap: wrap;
-          gap: 6px;
+          gap: 5px;
+          max-height: 78px;
+          overflow-y: auto;
         }
         #tab-space .nasa-note {
           pointer-events: auto;
-          background: rgba(6, 10, 18, 0.76);
+          background: rgba(6, 10, 18, 0.78);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
           border: 1px solid rgba(255, 255, 255, 0.12);
@@ -364,7 +399,6 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // Milky Way diagonal band
         ctx.save();
         ctx.translate(w * 0.5, h * 0.42);
         ctx.rotate(-0.55);
@@ -376,7 +410,6 @@
         ctx.fillRect(-w, -65, w * 2, 130);
         ctx.restore();
 
-        // Stars
         for (const s of this.stars) {
           const alpha = s.a * (0.6 + 0.4 * Math.sin(this.elapsed * s.twinkle + s.phase));
           ctx.fillStyle = `rgba(238, 246, 255, ${alpha.toFixed(3)})`;
@@ -385,8 +418,7 @@
           ctx.fill();
         }
 
-        // Meteors / shooting stars
-        if (Math.random() < dt * 0.55) this.spawnMeteor(w, h);
+        if (Math.random() < dt * 0.65) this.spawnMeteor(w, h);
         for (let i = this.meteors.length - 1; i >= 0; i--) {
           const m = this.meteors[i];
           m.x += m.vx * dt;
@@ -404,7 +436,6 @@
           ctx.stroke();
         }
 
-        // Sun
         const sunX = w * 0.82;
         const sunY = h * 0.17;
         const sunGrad = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, Math.min(w, h) * 0.26);
@@ -414,7 +445,6 @@
         ctx.fillStyle = sunGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Moon with phase & distance indicator
         const moonInfo = getMoonPhaseInfo(new Date());
         const mx = w * 0.66 + Math.sin(this.elapsed * 0.18) * 12;
         const my = h * 0.30;
@@ -435,7 +465,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Full Earth globe
         const er = Math.min(w, h) * (mode === 'earth' ? 0.36 : 0.31);
         const ex = w * 0.36;
         const ey = h * 0.68;
@@ -459,7 +488,6 @@
         ctx.fillStyle = eg;
         ctx.fillRect(ex - er, ey - er, er * 2, er * 2);
 
-        // Rotating soft cloud arcs
         ctx.strokeStyle = 'rgba(235, 246, 255, 0.22)';
         ctx.lineWidth = Math.max(2, er * 0.045);
         for (let i = 0; i < 6; i++) {
@@ -514,25 +542,30 @@
       if (this.nextBtn) this.nextBtn.textContent = `${dict.next} ↻`;
 
       const moon = getMoonPhaseInfo(new Date());
+      const shower = getSeasonalMeteorShower(new Date());
       const issText = this.telemetry.iss
-        ? `${this.telemetry.iss.lat.toFixed(1)}°, ${this.telemetry.iss.lon.toFixed(1)}° • ${Math.round(this.telemetry.iss.alt)} km`
+        ? `${this.telemetry.iss.lat.toFixed(1)}°, ${this.telemetry.iss.lon.toFixed(1)}° • ${Math.round(this.telemetry.iss.alt)} km • ${Math.round(this.telemetry.iss.vel)} km/h`
         : dict.loading;
 
       if (this.hudChips) {
-        const gstText = this.telemetry.gstCount !== null ? this.telemetry.gstCount : '—';
-        const neoText = this.telemetry.neoCount !== null ? this.telemetry.neoCount : '—';
+        const fmt = (v) => (v !== null && v !== undefined ? v : '—');
         this.hudChips.innerHTML = `
           <span class="nasa-pill">🌕 ${dict.moonPhase}: ${moon.label} (${moon.illum}%)</span>
           <span class="nasa-pill">📏 ${dict.moonDist}: ${moon.distanceKm.toLocaleString()} km</span>
           <span class="nasa-pill">📡 ${dict.issLabel}: ${issText}</span>
-          <span class="nasa-pill">☀️ ${dict.solarStorms}: ${gstText}</span>
-          <span class="nasa-pill">☄️ ${dict.nearAsteroids}: ${neoText}</span>
+          <span class="nasa-pill">☀️ ${dict.solarStorms}: ${fmt(this.telemetry.gstCount)}</span>
+          <span class="nasa-pill">🔥 ${dict.flares}: ${fmt(this.telemetry.flrCount)}</span>
+          <span class="nasa-pill">🌋 ${dict.cme}: ${fmt(this.telemetry.cmeCount)}</span>
+          <span class="nasa-pill">🚨 ${dict.alerts}: ${fmt(this.telemetry.alertsCount)}</span>
+          <span class="nasa-pill">☄️ ${dict.nearAsteroids}: ${fmt(this.telemetry.neoCount)}</span>
+          <span class="nasa-pill">⚠️ ${dict.hazardous}: ${fmt(this.telemetry.phaCount)}</span>
+          <span class="nasa-pill">🌠 ${dict.meteorPrefix}: ${shower}</span>
         `;
       }
 
       if (this.hudNote) {
-        const neoSample = this.telemetry.neoList.length
-          ? ` • ${this.telemetry.neoList.slice(0, 2).join(', ')}`
+        const neoSample = this.telemetry.neoDetails.length
+          ? ` • ${this.telemetry.neoDetails.slice(0, 2).join(' | ')}`
           : '';
         if (mode === 'apod' && this.telemetry.apod && this.telemetry.apod.title) {
           this.hudNote.textContent = `${dict.apodNote}: ${this.telemetry.apod.title}${neoSample}`;
@@ -566,7 +599,12 @@
         if (r.ok) {
           const d = await r.json();
           if (typeof d.latitude === 'number') {
-            this.telemetry.iss = { lat: d.latitude, lon: d.longitude, alt: d.altitude || 420 };
+            this.telemetry.iss = {
+              lat: d.latitude,
+              lon: d.longitude,
+              alt: d.altitude || 420,
+              vel: d.velocity || 27600
+            };
           }
         }
       } catch (_) {}
@@ -596,13 +634,38 @@
         }
       } catch (_) {}
 
+      const end = new Date().toISOString().slice(0, 10);
+      const start = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+
       try {
-        const end = new Date().toISOString().slice(0, 10);
-        const start = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
         const r = await fetch(`https://api.nasa.gov/DONKI/GST?startDate=${start}&endDate=${end}&api_key=${NASA_API_KEY}`);
         if (r.ok) {
           const list = await r.json();
           this.telemetry.gstCount = Array.isArray(list) ? list.length : 0;
+        }
+      } catch (_) {}
+
+      try {
+        const r = await fetch(`https://api.nasa.gov/DONKI/FLR?startDate=${start}&endDate=${end}&api_key=${NASA_API_KEY}`);
+        if (r.ok) {
+          const list = await r.json();
+          this.telemetry.flrCount = Array.isArray(list) ? list.length : 0;
+        }
+      } catch (_) {}
+
+      try {
+        const r = await fetch(`https://api.nasa.gov/DONKI/CME?startDate=${start}&endDate=${end}&api_key=${NASA_API_KEY}`);
+        if (r.ok) {
+          const list = await r.json();
+          this.telemetry.cmeCount = Array.isArray(list) ? list.length : 0;
+        }
+      } catch (_) {}
+
+      try {
+        const r = await fetch(`https://api.nasa.gov/DONKI/notifications?startDate=${start}&endDate=${end}&type=all&api_key=${NASA_API_KEY}`);
+        if (r.ok) {
+          const list = await r.json();
+          this.telemetry.alertsCount = Array.isArray(list) ? list.length : 0;
         }
       } catch (_) {}
 
@@ -614,7 +677,12 @@
           const neo = d && d.near_earth_objects && d.near_earth_objects[today];
           if (Array.isArray(neo)) {
             this.telemetry.neoCount = neo.length;
-            this.telemetry.neoList = neo.map((x) => x.name).filter(Boolean);
+            this.telemetry.phaCount = neo.filter((x) => Boolean(x.is_potentially_hazardous_asteroid)).length;
+            this.telemetry.neoDetails = neo.map((x) => {
+              const ca = (x.close_approach_data && x.close_approach_data[0]) || {};
+              const ld = ca.miss_distance && ca.miss_distance.lunar ? Number(ca.miss_distance.lunar).toFixed(1) : '?';
+              return `${x.name} (${ld} LD)`;
+            });
           }
         }
       } catch (_) {}
