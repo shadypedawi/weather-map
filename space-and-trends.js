@@ -1,4 +1,4 @@
-/* space-and-trends.js — Living Earth Live 3D Globe (All 14 Upgrades, Real-time USGS Quakes, Storms, Volcanoes, Plates, Aurora Borealis & Australis, Day/Night Terminator, Moon Shadow, Timeline, Zoom, Mute, Reset) */
+/* space-and-trends.js — Living Earth Live 3D Globe (All 14 Upgrades, Clean Single Build) */
 (() => {
   'use strict';
 
@@ -135,7 +135,7 @@
       this.autoSpin = true;
       this.soundEnabled = true;
       this.zoom = 1.0;
-      this.timelineHours = 24; // 1..24h slider
+      this.timelineHours = 24;
       this.layers = { quakes: true, volcanoes: true, plates: true, aurora: true, storms: true };
       this.rotLon = -35;
       this.rotLat = 28;
@@ -200,15 +200,8 @@
       st.id = 'living-earth-style';
       st.textContent = `
         #tab-space .le-wrap {
-          position: relative;
-          width: 100%;
-          height: calc(100dvh - 126px);
-          min-height: calc(100dvh - 126px);
-          background: #02040a;
-          overflow: hidden;
-          user-select: none;
-          -webkit-user-select: none;
-          touch-action: none;
+          position: relative; width: 100%; height: calc(100dvh - 126px); min-height: calc(100dvh - 126px);
+          background: #02040a; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none;
         }
         #tab-space .le-canvas { width: 100%; height: 100%; display: block; }
         #tab-space .le-header {
@@ -508,7 +501,6 @@
         ctx.fillStyle = '#02040a';
         ctx.fillRect(0, 0, w, h);
 
-        // Stars
         for (const s of this.stars) {
           const a = s.a * (0.55 + 0.45 * Math.sin(this.elapsed * s.tw + s.ph));
           ctx.fillStyle = `rgba(232, 244, 255, ${a.toFixed(3)})`;
@@ -517,7 +509,6 @@
           ctx.fill();
         }
 
-        // Moon
         const nowDate = new Date();
         const moonFrac = getMoonPhase(nowDate);
         const mx = w * 0.82;
@@ -543,7 +534,6 @@
         const cy = h * 0.49;
         const r = Math.min(w, h) * 0.37 * this.zoom;
 
-        // Atmosphere
         const atm = ctx.createRadialGradient(cx, cy, r * 0.92, cx, cy, r * 1.18);
         atm.addColorStop(0, 'rgba(72, 162, 255, 0.42)');
         atm.addColorStop(0.5, 'rgba(42, 108, 200, 0.14)');
@@ -566,7 +556,6 @@
         ctx.fillStyle = eg;
         ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
 
-        // Day / Night terminator shadow
         const sun = getSunSubpoint(nowDate);
         const nightProj = this.project(-sun.lat, sun.lon + 180, cx, cy, r * 0.55);
         if (nightProj) {
@@ -577,7 +566,6 @@
           ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
         }
 
-        // Moon shadow tint on globe
         const ms = this.project(22, (moonFrac * 360) - 180, cx, cy, r * 0.6);
         if (ms) {
           const msg = ctx.createRadialGradient(ms.x, ms.y, 2, ms.x, ms.y, r * 0.25);
@@ -589,7 +577,6 @@
           ctx.fill();
         }
 
-        // City lights
         for (const [lat, lon] of CITY_LIGHTS) {
           const p = this.project(lat, lon, cx, cy, r);
           if (!p) continue;
@@ -599,7 +586,6 @@
           ctx.fill();
         }
 
-        // Aurora Borealis + Australis
         if (this.layers.aurora) {
           for (let lon = -180; lon < 180; lon += 9) {
             const pN = this.project(68 + Math.sin(lon * 0.05 + this.elapsed) * 3, lon, cx, cy, r);
@@ -625,7 +611,6 @@
           }
         }
 
-        // Tectonic Plates
         if (this.layers.plates) {
           ctx.strokeStyle = 'rgba(92, 232, 224, 0.42)';
           ctx.lineWidth = 1.4;
@@ -645,7 +630,6 @@
         this.projectedPins = [];
         const pulse = (this.elapsed * 0.9) % 1;
 
-        // Live Earthquakes with depth tint, red pulse, tsunami ring, and NEW white badge
         if (this.layers.quakes) {
           for (const q of this.getFilteredQuakes()) {
             const p = this.project(q.lat, q.lon, cx, cy, r);
@@ -686,7 +670,6 @@
           }
         }
 
-        // Active Volcanoes
         if (this.layers.volcanoes) {
           for (const v of VOLCANOES) {
             const p = this.project(v.lat, v.lon, cx, cy, r);
@@ -706,7 +689,6 @@
           }
         }
 
-        // Storms
         if (this.layers.storms) {
           for (const st of this.storms) {
             const p = this.project(st.lat, st.lon, cx, cy, r);
@@ -776,7 +758,6 @@
         }
       } catch (_) {}
 
-      // Light live storm markers around active tropical basins (non-blocking)
       this.storms = [
         { kind: 'storm', name: 'Atlantic Basin System', lat: 18.5, lon: -58.0, wind: 95 },
         { kind: 'storm', name: 'West Pacific Depression', lat: 16.0, lon: 136.0, wind: 110 }
