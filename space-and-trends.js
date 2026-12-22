@@ -7,11 +7,11 @@
 
   const TEX_URLS = {
     night: [
-      'assets/earth-night.jpg',/assets
+      'assets/earth-night.jpg',
       'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg'
     ],
     day: [
-      'assets/earth-day.jpg',/assets
+      'assets/earth-day.jpg',
       'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg'
     ]
   };
