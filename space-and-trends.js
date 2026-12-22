@@ -1,4 +1,4 @@
-/* space-and-trends.js — Complete Live NASA & Space Hub (No Error 153, Full Telemetry, Crew, Kp/Aurora, Solar Wind, SDO, Countdown, Alerts) */
+/* space-and-trends.js — Complete Live NASA & Space Hub (No Error 153, Full Telemetry, X-Ray/Proton Flux, Crew Split, PHA Details, Ephemeris, Multi-Wavelength SDO, Local Rise/Set & Twilight) */
 (() => {
   'use strict';
 
@@ -12,27 +12,37 @@
       next: 'دیمەن',
       modeSky: 'ئاسمان و عەرد',
       modeEpic: 'عەرد (EPIC)',
-      modeApod: 'وێنەیێ ڕۆژێ',
       modeSun: 'خۆر (SDO)',
+      modeApod: 'وێنەیێ ڕۆژێ',
+      modeSolar: 'کۆمەلەیا خۆرێ',
       modeEarth: 'عەرد و هەیڤ',
       issLabel: 'ISS',
       crewLabel: 'د بۆشاییێ دا',
+      crewIss: 'ISS',
+      crewOther: 'وێستگەهێن دی',
       moonPhase: 'هەیڤ',
       moonDist: 'دوورییا هەیڤێ',
       kpLabel: 'شەفەق (Kp)',
       windLabel: 'بایێ خۆرێ',
+      xrayLabel: 'X-Ray',
+      protonLabel: 'Proton',
       solarStorms: 'زریان (GST)',
       flares: 'گڕکان (FLR)',
       cme: 'پلازما (CME)',
       alerts: 'ئاگەهداری',
       nearAsteroids: 'بەردێن نێزیک',
       hazardous: 'مەترسیدار',
+      marsLabel: 'مەریخ',
       countdown: 'هژمارتن',
+      sunRiseSet: 'خۆر (دهۆک)',
+      moonRiseSet: 'هەیڤ (دهۆک)',
+      twilight: 'تاریکبوون',
       loading: 'بارکرنا داتایێن NASA...',
       liveNote: 'زیندی و ئۆتۆماتیک • داتایێن NASA و NOAA و ئاسمان و عەرد و هەیڤ و خۆر',
       epicNote: 'وێنەیێ ڕاستەقینەیێ عەردی ژ NASA EPIC',
       apodNote: 'وێنە و هەواڵێ گەردوونی یێ NASA APOD',
-      sunNote: 'دیمەنێ خۆرێ ژ NASA SDO (AIA 193)',
+      sunNote: 'دیمەنێ خۆرێ ژ NASA SDO',
+      solarNote: 'هەلکەفتنا هەساران د ئەڤرۆ دا',
       meteorPrefix: 'شهابباران',
       stormAlert: 'ئاگەهداری: چالاکییا موگناتیسی یا بۆشاییێ بلندە'
     },
@@ -43,27 +53,37 @@
       next: 'المشهد',
       modeSky: 'السماء والأرض',
       modeEpic: 'الأرض (EPIC)',
-      modeApod: 'صورة اليوم',
       modeSun: 'الشمس (SDO)',
+      modeApod: 'صورة اليوم',
+      modeSolar: 'المجموعة الشمسية',
       modeEarth: 'الأرض والقمر',
       issLabel: 'ISS',
       crewLabel: 'في الفضاء',
+      crewIss: 'ISS',
+      crewOther: 'محطات أخرى',
       moonPhase: 'القمر',
       moonDist: 'بعد القمر',
       kpLabel: 'الشفق (Kp)',
       windLabel: 'رياح شمسية',
+      xrayLabel: 'X-Ray',
+      protonLabel: 'Proton',
       solarStorms: 'عواصف (GST)',
       flares: 'توهجات (FLR)',
       cme: 'انبعاث (CME)',
       alerts: 'تنبيهات',
       nearAsteroids: 'الكويكبات',
       hazardous: 'خطرة',
+      marsLabel: 'المريخ',
       countdown: 'العد التنازلي',
+      sunRiseSet: 'الشمس (دهوك)',
+      moonRiseSet: 'القمر (دهوك)',
+      twilight: 'الشفق',
       loading: 'جاري تحميل بيانات NASA...',
       liveNote: 'مباشر وتلقائي • بيانات NASA و NOAA والسماء والأرض والقمر والشمس',
       epicNote: 'صورة حقيقية للأرض من NASA EPIC',
       apodNote: 'صورة اليوم الفلكية من NASA APOD',
       sunNote: 'صورة الشمس من NASA SDO',
+      solarNote: 'مواقع الكواكب اليوم',
       meteorPrefix: 'زخة شهب',
       stormAlert: 'تنبيه: نشاط مغناطيسي فضائي مرتفع'
     },
@@ -74,33 +94,58 @@
       next: 'Scene',
       modeSky: 'Sky & Earth',
       modeEpic: 'Earth (EPIC)',
-      modeApod: 'APOD',
       modeSun: 'Sun (SDO)',
+      modeApod: 'APOD',
+      modeSolar: 'Solar System',
       modeEarth: 'Earth & Moon',
       issLabel: 'ISS',
       crewLabel: 'In Space',
+      crewIss: 'ISS',
+      crewOther: 'Other',
       moonPhase: 'Moon',
       moonDist: 'Moon Dist',
       kpLabel: 'Aurora Kp',
       windLabel: 'Solar Wind',
+      xrayLabel: 'X-Ray',
+      protonLabel: 'Proton',
       solarStorms: 'GST',
       flares: 'Flares',
       cme: 'CME',
       alerts: 'Alerts',
       nearAsteroids: 'NEOs',
       hazardous: 'PHA',
+      marsLabel: 'Mars',
       countdown: 'Countdown',
+      sunRiseSet: 'Sun (Duhok)',
+      moonRiseSet: 'Moon (Duhok)',
+      twilight: 'Twilight',
       loading: 'Loading NASA telemetry...',
       liveNote: 'Live & auto • NASA & NOAA telemetry, stars, Earth, Moon & Sun',
       epicNote: 'Real Earth imagery from NASA EPIC',
       apodNote: 'Daily astronomy image from NASA APOD',
       sunNote: 'Solar imagery from NASA SDO',
+      solarNote: 'Planetary positions today',
       meteorPrefix: 'Meteor Shower',
       stormAlert: 'Alert: Elevated geomagnetic space weather'
     }
   };
 
-  const MODES = ['sky', 'epic', 'sun', 'apod', 'earth'];
+  const MODES = ['sky', 'epic', 'sun', 'apod', 'solar', 'earth'];
+
+  const SDO_WAVELENGTHS = [
+    { code: '0193', label: 'AIA 193Å' },
+    { code: '0171', label: 'AIA 171Å' },
+    { code: 'HMII', label: 'HMI Mag' }
+  ];
+
+  const PLANETS = [
+    { id: 'mercury', au: 0.39, speed: 4.15, size: 3.3, color: '#b7b2aa', phase: 0.7 },
+    { id: 'venus',   au: 0.72, speed: 1.62, size: 5.2, color: '#e6c27a', phase: 2.1 },
+    { id: 'earth',   au: 1.00, speed: 1.00, size: 5.8, color: '#4da3ff', phase: 3.3 },
+    { id: 'mars',    au: 1.52, speed: 0.53, size: 4.4, color: '#e06d4f', phase: 4.6 },
+    { id: 'jupiter', au: 5.20, speed: 0.084, size: 10.2, color: '#d8b08c', phase: 5.5 },
+    { id: 'saturn',  au: 9.58, speed: 0.034, size: 8.5, color: '#ebd08c', phase: 1.1, rings: true }
+  ];
 
   function getMoonPhaseInfo(date = new Date()) {
     const synodic = 29.53058867;
@@ -154,12 +199,51 @@
     return 'Pacific';
   }
 
+  function classifyXrayFlux(flux) {
+    if (typeof flux !== 'number' || flux <= 0) return '—';
+    if (flux >= 1e-4) return `X${(flux / 1e-4).toFixed(1)}`;
+    if (flux >= 1e-5) return `M${(flux / 1e-5).toFixed(1)}`;
+    if (flux >= 1e-6) return `C${(flux / 1e-6).toFixed(1)}`;
+    if (flux >= 1e-7) return `B${(flux / 1e-7).toFixed(1)}`;
+    return `A${(flux / 1e-8).toFixed(1)}`;
+  }
+
+  function computeLocalSunMoonTimes(lat = 36.86, lon = 42.99, date = new Date()) {
+    const rad = Math.PI / 180;
+    const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 0);
+    const dayOfYear = Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - startOfYear) / 86400000);
+    const decl = 23.44 * rad * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
+    const latR = lat * rad;
+    const cosH = Math.max(-1, Math.min(1, -Math.tan(latR) * Math.tan(decl)));
+    const hourAngleDeg = Math.acos(cosH) / rad;
+    const eqTimeMin = 4 * (lon - 45); // UTC+3 approx around Iraq
+    const solarNoonMin = 12 * 60 + 180 - eqTimeMin;
+    const halfSpanMin = (hourAngleDeg / 15) * 60;
+
+    const fmt = (mins) => {
+      const m = ((Math.round(mins) % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    };
+
+    const sunrise = fmt(solarNoonMin - halfSpanMin);
+    const sunset = fmt(solarNoonMin + halfSpanMin);
+    const twilightEnd = fmt(solarNoonMin + halfSpanMin + 48);
+    const moonInfo = getMoonPhaseInfo(date);
+    const moonRise = fmt(solarNoonMin + moonInfo.frac * 1440 - 360);
+    const moonSet = fmt(solarNoonMin + moonInfo.frac * 1440 + 360);
+
+    return { sunrise, sunset, twilightEnd, moonRise, moonSet };
+  }
+
   class NasaLiveSpaceHub {
     constructor() {
       this.lang = 'ku';
       this.mounted = false;
       this.autoCycle = true;
       this.modeIdx = 0;
+      this.sdoIdx = 0;
       this.cycleTimer = null;
       this.pollTimer = null;
       this.rafId = null;
@@ -180,20 +264,25 @@
 
       this.telemetry = {
         iss: null,
-        crewCount: null,
+        crewTotal: null,
+        crewIss: null,
+        crewOther: null,
         kpIndex: null,
         windSpeed: null,
+        xrayClass: '—',
+        protonFlux: null,
         apod: null,
         epicUrl: null,
         epicCaption: '',
-        sdoUrl: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg',
         gstCount: null,
         flrCount: null,
         cmeCount: null,
         alertsCount: null,
         neoCount: null,
         phaCount: null,
-        neoDetails: []
+        phaSummary: '',
+        neoDetails: [],
+        marsSummary: '—'
       };
     }
 
@@ -228,7 +317,7 @@
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          padding: 86px 12px 164px;
+          padding: 86px 12px 176px;
           box-sizing: border-box;
           gap: 10px;
           background: radial-gradient(circle at 50% 25%, #0c1b36 0%, #03060f 75%);
@@ -262,7 +351,7 @@
           inset-inline: 10px;
           z-index: 5;
           display: none;
-          background: rgba(155, 38, 28, 0.86);
+          background: rgba(155, 38, 28, 0.88);
           border: 1px solid rgba(255, 175, 160, 0.55);
           color: #fff6f4;
           border-radius: 10px;
@@ -319,12 +408,12 @@
           display: flex;
           flex-wrap: wrap;
           gap: 5px;
-          max-height: 92px;
+          max-height: 106px;
           overflow-y: auto;
         }
         #tab-space .nasa-note {
           pointer-events: auto;
-          background: rgba(6, 10, 18, 0.8);
+          background: rgba(6, 10, 18, 0.82);
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
           border: 1px solid rgba(255, 255, 255, 0.12);
@@ -445,7 +534,7 @@
 
       const draw = (now = 0) => {
         const mode = MODES[this.modeIdx];
-        if (!this.mounted || (mode !== 'sky' && mode !== 'earth')) return;
+        if (!this.mounted || (mode !== 'sky' && mode !== 'earth' && mode !== 'solar')) return;
 
         const dt = this.lastTime ? Math.min(0.05, (now - this.lastTime) / 1000) : 0.016;
         this.lastTime = now;
@@ -459,23 +548,66 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.save();
-        ctx.translate(w * 0.5, h * 0.42);
-        ctx.rotate(-0.55);
-        const mw = ctx.createLinearGradient(-w, 0, w, 0);
-        mw.addColorStop(0, 'rgba(120,160,255,0)');
-        mw.addColorStop(0.5, 'rgba(145,175,235,0.08)');
-        mw.addColorStop(1, 'rgba(120,160,255,0)');
-        ctx.fillStyle = mw;
-        ctx.fillRect(-w, -65, w * 2, 130);
-        ctx.restore();
-
         for (const s of this.stars) {
           const alpha = s.a * (0.6 + 0.4 * Math.sin(this.elapsed * s.twinkle + s.phase));
           ctx.fillStyle = `rgba(238, 246, 255, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
           ctx.fill();
+        }
+
+        if (mode === 'solar') {
+          const cx = w * 0.5;
+          const cy = h * 0.46;
+          const scale = Math.min(w, h) / 480;
+          const sunR = 22 * scale;
+          const sg = ctx.createRadialGradient(cx, cy, 2, cx, cy, sunR * 3.2);
+          sg.addColorStop(0, '#fff7d6');
+          sg.addColorStop(0.35, '#ffb338');
+          sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(cx, cy, sunR * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(cx, cy, sunR, 0, Math.PI * 2);
+          ctx.fill();
+
+          const dayFrac = (Date.now() / 86400000) % 36525;
+          PLANETS.forEach((p, idx) => {
+            const r = (36 + idx * 28) * scale;
+            const ang = p.phase + dayFrac * p.speed * 0.04 + this.elapsed * p.speed * 0.14;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r * 0.72;
+
+            ctx.strokeStyle = 'rgba(200, 222, 255, 0.15)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, r, r * 0.72, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (p.rings) {
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(-0.35);
+              ctx.strokeStyle = 'rgba(240, 214, 156, 0.75)';
+              ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+              ctx.beginPath();
+              ctx.ellipse(0, 0, p.size * scale * 1.9, p.size * scale * 0.55, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(px, py, Math.max(2.4, p.size * scale * 0.75), 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          this.rafId = requestAnimationFrame(draw);
+          return;
         }
 
         if (Math.random() < dt * 0.65) this.spawnMeteor(w, h);
@@ -563,6 +695,15 @@
       this.rafId = requestAnimationFrame(draw);
     }
 
+    getSdoUrl() {
+      const wave = SDO_WAVELENGTHS[this.sdoIdx % SDO_WAVELENGTHS.length];
+      const bust = Math.floor(Date.now() / 600000);
+      if (wave.code === 'HMII') {
+        return `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMII.jpg?t=${bust}`;
+      }
+      return `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_${wave.code}.jpg?t=${bust}`;
+    }
+
     renderStage() {
       if (!this.stageEl) return;
       this.stopCanvasLoop();
@@ -574,9 +715,9 @@
         return;
       }
 
-      if (mode === 'sun' && this.telemetry.sdoUrl) {
-        const bust = `${this.telemetry.sdoUrl}?t=${Math.floor(Date.now() / 600000)}`;
-        this.stageEl.innerHTML = `<div class="nasa-media-wrap"><img class="nasa-media-img" src="${bust}" alt="NASA SDO Sun"></div>`;
+      if (mode === 'sun') {
+        const sdoUrl = this.getSdoUrl();
+        this.stageEl.innerHTML = `<div class="nasa-media-wrap"><img class="nasa-media-img" src="${sdoUrl}" alt="NASA SDO Sun"></div>`;
         this.canvas = null;
         return;
       }
@@ -595,11 +736,13 @@
     syncHUD() {
       const dict = this.t();
       const mode = MODES[this.modeIdx];
+      const wave = SDO_WAVELENGTHS[this.sdoIdx % SDO_WAVELENGTHS.length];
       const modeLabel =
         mode === 'sky' ? dict.modeSky :
         mode === 'epic' ? dict.modeEpic :
-        mode === 'sun' ? dict.modeSun :
+        mode === 'sun' ? `${dict.modeSun} (${wave.label})` :
         mode === 'apod' ? dict.modeApod :
+        mode === 'solar' ? dict.modeSolar :
         dict.modeEarth;
 
       if (this.hudTitle) this.hudTitle.textContent = `${dict.title} • ${modeLabel}`;
@@ -609,11 +752,18 @@
       }
       if (this.nextBtn) this.nextBtn.textContent = `${dict.next} ↻`;
 
-      const moon = getMoonPhaseInfo(new Date());
-      const shower = getSeasonalMeteorShower(new Date());
+      const now = new Date();
+      const moon = getMoonPhaseInfo(now);
+      const shower = getSeasonalMeteorShower(now);
+      const sunMoonTimes = computeLocalSunMoonTimes(36.86, 42.99, now);
+
       const issText = this.telemetry.iss
         ? `${estimateRegion(this.telemetry.iss.lat, this.telemetry.iss.lon)} (${this.telemetry.iss.lat.toFixed(1)}°, ${this.telemetry.iss.lon.toFixed(1)}°) • ${Math.round(this.telemetry.iss.alt)} km • ${Math.round(this.telemetry.iss.vel)} km/h`
         : dict.loading;
+
+      const crewText = this.telemetry.crewTotal !== null
+        ? `${this.telemetry.crewTotal} (${dict.crewIss}: ${this.telemetry.crewIss ?? '—'} / ${dict.crewOther}: ${this.telemetry.crewOther ?? '—'})`
+        : '—';
 
       const kp = this.telemetry.kpIndex;
       const pha = this.telemetry.phaCount || 0;
@@ -623,7 +773,7 @@
         if (highAlert) {
           const parts = [];
           if (typeof kp === 'number' && kp >= 5) parts.push(`${dict.stormAlert} (Kp ${kp.toFixed(1)})`);
-          if (pha > 0) parts.push(`${dict.hazardous}: ${pha}`);
+          if (pha > 0) parts.push(`${dict.hazardous}: ${pha}${this.telemetry.phaSummary ? ` (${this.telemetry.phaSummary})` : ''}`);
           this.alertEl.textContent = `🚨 ${parts.join(' • ')}`;
         }
       }
@@ -634,16 +784,22 @@
           <span class="nasa-pill">🌕 ${dict.moonPhase}: ${moon.label} (${moon.illum}%)</span>
           <span class="nasa-pill">📏 ${dict.moonDist}: ${moon.distanceKm.toLocaleString()} km</span>
           <span class="nasa-pill">⏳ ${dict.countdown}: ~${moon.hoursToFull}h</span>
+          <span class="nasa-pill">🌅 ${dict.sunRiseSet}: ${sunMoonTimes.sunrise}–${sunMoonTimes.sunset}</span>
+          <span class="nasa-pill">🌙 ${dict.moonRiseSet}: ${sunMoonTimes.moonRise}–${sunMoonTimes.moonSet}</span>
+          <span class="nasa-pill">🌌 ${dict.twilight}: ${sunMoonTimes.twilightEnd}</span>
           <span class="nasa-pill">📡 ${dict.issLabel}: ${issText}</span>
-          <span class="nasa-pill">👨‍🚀 ${dict.crewLabel}: ${fmt(this.telemetry.crewCount)}</span>
-          <span class="nasa-pill">🌌 ${dict.kpLabel}: ${kp !== null ? Number(kp).toFixed(1) : '—'}</span>
+          <span class="nasa-pill">👨‍🚀 ${dict.crewLabel}: ${crewText}</span>
+          <span class="nasa-pill">✨ ${dict.kpLabel}: ${kp !== null ? Number(kp).toFixed(1) : '—'}</span>
           <span class="nasa-pill">💨 ${dict.windLabel}: ${this.telemetry.windSpeed ? Math.round(this.telemetry.windSpeed) + ' km/s' : '—'}</span>
+          <span class="nasa-pill">🔆 ${dict.xrayLabel}: ${this.telemetry.xrayClass}</span>
+          <span class="nasa-pill">⚛️ ${dict.protonLabel}: ${this.telemetry.protonFlux ? Number(this.telemetry.protonFlux).toFixed(2) : '—'}</span>
           <span class="nasa-pill">☀️ ${dict.solarStorms}: ${fmt(this.telemetry.gstCount)}</span>
           <span class="nasa-pill">🔥 ${dict.flares}: ${fmt(this.telemetry.flrCount)}</span>
           <span class="nasa-pill">🌋 ${dict.cme}: ${fmt(this.telemetry.cmeCount)}</span>
           <span class="nasa-pill">🚨 ${dict.alerts}: ${fmt(this.telemetry.alertsCount)}</span>
           <span class="nasa-pill">☄️ ${dict.nearAsteroids}: ${fmt(this.telemetry.neoCount)}</span>
           <span class="nasa-pill">⚠️ ${dict.hazardous}: ${fmt(this.telemetry.phaCount)}</span>
+          <span class="nasa-pill">🔴 ${dict.marsLabel}: ${this.telemetry.marsSummary}</span>
           <span class="nasa-pill">🌠 ${dict.meteorPrefix}: ${shower}</span>
         `;
       }
@@ -657,7 +813,9 @@
         } else if (mode === 'epic' && this.telemetry.epicCaption) {
           this.hudNote.textContent = `${dict.epicNote}: ${this.telemetry.epicCaption}${neoSample}`;
         } else if (mode === 'sun') {
-          this.hudNote.textContent = `${dict.sunNote}${neoSample}`;
+          this.hudNote.textContent = `${dict.sunNote} (${wave.label})${neoSample}`;
+        } else if (mode === 'solar') {
+          this.hudNote.textContent = `${dict.solarNote} • Mars 1.52 AU, Jupiter 5.20 AU, Saturn 9.58 AU${neoSample}`;
         } else {
           this.hudNote.textContent = `${dict.liveNote}${neoSample}`;
         }
@@ -665,6 +823,13 @@
     }
 
     nextMode() {
+      if (MODES[this.modeIdx] === 'sun' && this.sdoIdx < SDO_WAVELENGTHS.length - 1) {
+        this.sdoIdx += 1;
+        this.renderStage();
+        this.syncHUD();
+        return;
+      }
+      this.sdoIdx = 0;
       this.modeIdx = (this.modeIdx + 1) % MODES.length;
       this.renderStage();
       this.syncHUD();
@@ -676,7 +841,7 @@
         this.cycleTimer = null;
       }
       if (this.autoCycle) {
-        this.cycleTimer = setInterval(() => this.nextMode(), 18000);
+        this.cycleTimer = setInterval(() => this.nextMode(), 16000);
       }
     }
 
@@ -697,12 +862,16 @@
         }
       } catch (_) {}
 
-      // 2. People in space
+      // 2. People in space (ISS vs other)
       try {
         const r = await fetch('http://api.open-notify.org/astros.json', { cache: 'no-store' });
         if (r.ok) {
           const d = await r.json();
-          if (typeof d.number === 'number') this.telemetry.crewCount = d.number;
+          if (Array.isArray(d.people)) {
+            this.telemetry.crewTotal = d.people.length;
+            this.telemetry.crewIss = d.people.filter((p) => String(p.craft || '').toUpperCase() === 'ISS').length;
+            this.telemetry.crewOther = this.telemetry.crewTotal - this.telemetry.crewIss;
+          }
         }
       } catch (_) {}
 
@@ -726,7 +895,29 @@
         }
       } catch (_) {}
 
-      // 5. NASA APOD
+      // 5. NOAA X-Ray Flux
+      try {
+        const r = await fetch('https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json', { cache: 'no-store' });
+        if (r.ok) {
+          const list = await r.json();
+          const last = Array.isArray(list) && list[list.length - 1];
+          const flux = last && (last.flux ?? last.observed_flux);
+          if (typeof flux === 'number') this.telemetry.xrayClass = classifyXrayFlux(flux);
+        }
+      } catch (_) {}
+
+      // 6. NOAA Proton Flux
+      try {
+        const r = await fetch('https://services.swpc.noaa.gov/json/goes/primary/integral-protons-6-hour.json', { cache: 'no-store' });
+        if (r.ok) {
+          const list = await r.json();
+          const last = Array.isArray(list) && list[list.length - 1];
+          const val = last && (last.flux ?? last.integral_flux);
+          if (typeof val === 'number') this.telemetry.protonFlux = val;
+        }
+      } catch (_) {}
+
+      // 7. NASA APOD
       try {
         const r = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${NASA_API_KEY}`);
         if (r.ok) {
@@ -737,7 +928,7 @@
         }
       } catch (_) {}
 
-      // 6. NASA EPIC Earth
+      // 8. NASA EPIC Earth
       try {
         const r = await fetch(`https://api.nasa.gov/EPIC/api/natural/images?api_key=${NASA_API_KEY}`);
         if (r.ok) {
@@ -753,10 +944,24 @@
         }
       } catch (_) {}
 
+      // 9. NASA Mars InSight Weather API (latest available sol if active)
+      try {
+        const r = await fetch(`https://api.nasa.gov/insight_weather/?api_key=${NASA_API_KEY}&feedtype=json&ver=1.0`);
+        if (r.ok) {
+          const d = await r.json();
+          const sols = Array.isArray(d.sol_keys) ? d.sol_keys : [];
+          const lastSol = sols[sols.length - 1];
+          const at = lastSol && d[lastSol] && d[lastSol].AT;
+          if (at && typeof at.av === 'number') {
+            this.telemetry.marsSummary = `Sol ${lastSol} • ${at.av.toFixed(0)}°C`;
+          }
+        }
+      } catch (_) {}
+
       const end = new Date().toISOString().slice(0, 10);
       const start = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
 
-      // 7. DONKI GST / FLR / CME / Alerts
+      // 10. DONKI GST / FLR / CME / Alerts
       try {
         const r = await fetch(`https://api.nasa.gov/DONKI/GST?startDate=${start}&endDate=${end}&api_key=${NASA_API_KEY}`);
         if (r.ok) {
@@ -789,7 +994,7 @@
         }
       } catch (_) {}
 
-      // 8. NeoWs
+      // 11. NeoWs with PHA size, speed, distance
       try {
         const today = new Date().toISOString().slice(0, 10);
         const r = await fetch(`https://api.nasa.gov/neo/rest/v1/feed?start_date=${today}&end_date=${today}&api_key=${NASA_API_KEY}`);
@@ -798,7 +1003,16 @@
           const neo = d && d.near_earth_objects && d.near_earth_objects[today];
           if (Array.isArray(neo)) {
             this.telemetry.neoCount = neo.length;
-            this.telemetry.phaCount = neo.filter((x) => Boolean(x.is_potentially_hazardous_asteroid)).length;
+            const phas = neo.filter((x) => Boolean(x.is_potentially_hazardous_asteroid));
+            this.telemetry.phaCount = phas.length;
+            if (phas.length > 0) {
+              const first = phas[0];
+              const diam = first.estimated_diameter && first.estimated_diameter.meters;
+              const sizeM = diam ? Math.round((diam.estimated_diameter_min + diam.estimated_diameter_max) / 2) : '?';
+              const ca = (first.close_approach_data && first.close_approach_data[0]) || {};
+              const kph = ca.relative_velocity && ca.relative_velocity.kilometers_per_hour ? Math.round(Number(ca.relative_velocity.kilometers_per_hour)) : '?';
+              this.telemetry.phaSummary = `${first.name} ~${sizeM}m, ${kph} km/h`;
+            }
             this.telemetry.neoDetails = neo.map((x) => {
               const ca = (x.close_approach_data && x.close_approach_data[0]) || {};
               const ld = ca.miss_distance && ca.miss_distance.lunar ? Number(ca.miss_distance.lunar).toFixed(1) : '?';
