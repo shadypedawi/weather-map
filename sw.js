@@ -1,5 +1,5 @@
-/* sw.js — Clean PWA Service Worker (wx-map-v34) */
-const CACHE_NAME = 'wx-map-v34';
+/* sw.js — Clean PWA Service Worker (wx-map-v35) */
+const CACHE_NAME = 'wx-map-v35';
 
 const CORE_ASSETS = [
   './',
@@ -16,9 +16,7 @@ self.addEventListener('install', (event) => {
       for (const url of CORE_ASSETS) {
         try {
           await cache.add(url);
-        } catch (_) {
-          // ئەگەر فایلەک نەبوو، installـێ هەمیێ نەڕاوەستینە
-        }
+        } catch (_) {}
       }
     })
   );
@@ -51,15 +49,11 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.json');
 
-  // بۆ APIـێن زیندی (USGS / EONET): هەردەم نێتورک، و ئەگەر نەبوو کاش
   if (!isSameOrigin && (url.hostname.includes('earthquake.usgs.gov') || url.hostname.includes('eonet.gsfc.nasa.gov'))) {
-    event.respondWith(
-      fetch(req).catch(() => caches.match(req))
-    );
+    event.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
 
-  // بۆ HTML و JS و JSON: Network-First تا هەردەم کۆدێ نوی بهێت
   if (isSameOrigin && isCodeOrHtml) {
     event.respondWith(
       fetch(req)
@@ -75,7 +69,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // بۆ وێنە و میدیایێن دی: Stale-While-Revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
@@ -87,7 +80,6 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => cached);
-
       return cached || networkFetch;
     })
   );
